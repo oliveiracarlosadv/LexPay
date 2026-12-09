@@ -8,13 +8,13 @@
 
 <br>
 
-<a href="https://oliveiracarlosadv.github.io/LexPay/">
+<a href="https://oliveiracarlosadv.github.io/LexPay/app/">
   <img src="docs/botao-acesse.svg" alt="Acesse o Lex Pay aqui" width="520">
 </a>
 
 <br><br>
 
-**https://oliveiracarlosadv.github.io/LexPay/**
+**App:** https://oliveiracarlosadv.github.io/LexPay/app/ · **Página do projeto:** https://oliveiracarlosadv.github.io/LexPay/
 
 Funciona no computador e no celular · Não precisa de cadastro · Instala como aplicativo
 
@@ -164,7 +164,8 @@ LexPay/
 └── docs/                 ← imagens e exemplo usados neste README
 ```
 
-- **Rodar localmente**: abra o `index.html` no navegador ou sirva a pasta com `python3 -m http.server`.
+- **Estrutura**: `index.html` é a página de apresentação (landing page com SEO: meta tags, Open Graph, dados estruturados e `sitemap.xml`); o aplicativo fica em `app/index.html`.
+- **Rodar localmente**: abra o `app/index.html` no navegador ou sirva a pasta com `python3 -m http.server`.
 - **Bibliotecas**: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (QR Code) e [jsPDF](https://github.com/parallax/jsPDF) (PDF), carregadas do cdnjs.
 - **Armazenamento**: `localStorage` do navegador e, opcionalmente, a [File System Access API](https://developer.mozilla.org/docs/Web/API/File_System_API) para a pasta de cópias.
 - **Pix**: BR Code estático (EMV QRCPS) com valor, TXID e CRC16-CCITT, conforme o Manual de Padrões para Iniciação do Pix do Banco Central.
@@ -180,7 +181,7 @@ Distribuído sob a [licença MIT](LICENSE): use, copie, modifique e distribua li
 
 <div align="center">
 <br>
-<a href="https://oliveiracarlosadv.github.io/LexPay/">
+<a href="https://oliveiracarlosadv.github.io/LexPay/app/">
   <img src="docs/botao-acesse.svg" alt="Acesse o Lex Pay aqui" width="420">
 </a>
 </div>

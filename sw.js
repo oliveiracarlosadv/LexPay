@@ -1,9 +1,11 @@
 // Lex Pay — service worker: guarda o app no aparelho para funcionar sem internet.
 // Não envia nenhum dado para lugar nenhum; apenas armazena os arquivos do próprio app.
-const CACHE = 'lexpay-v2';
+const CACHE = 'lexpay-v3';
 const ARQUIVOS = [
   './',
   './index.html',
+  './app/',
+  './app/index.html',
   './favicon.svg',
   './manifest.webmanifest',
   './icons/icon-180.png',
@@ -34,6 +36,6 @@ self.addEventListener('fetch', e => {
         caches.open(CACHE).then(c => c.put(e.request, copia));
       }
       return r;
-    }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('./index.html')))
+    }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match(new URL(e.request.url).pathname.includes('/app/') ? './app/index.html' : './index.html')))
   );
 });
