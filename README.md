@@ -73,6 +73,7 @@ Depois é só enviar os PDFs ao cliente (há um botão de **WhatsApp** e um de *
 - **Recibo de pagamento em PDF**: com valor por extenso, parcela, data do Pix, saldo remanescente e assinatura, em duas vias.
 - **Balanço financeiro**: entradas, saídas (despesas que você lança), impostos estimados pelo regime tributário e parcelas em atraso, mês a mês, com **planilha para o contador** (abre no Excel) e PDF.
 - **Mensagem pronta para o WhatsApp** com a chave Pix cadastrada no perfil.
+- **Manual completo dentro do app** (aba Manual): todas as rotinas passo a passo, com busca, impressão e o guia para usar os mesmos dados no PC e no celular por meio do backup.
 - **Atualizações automáticas**: ao abrir o Lex Pay com internet, ele já carrega a versão mais nova.
 - **Painel**: quanto há a receber, o que está vencido e o que foi recebido no mês.
 - **Histórico completo**: cadastros, carnês, boletos emitidos e pagamentos, com busca e filtro.

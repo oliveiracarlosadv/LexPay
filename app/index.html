@@ -157,6 +157,21 @@ legend{font:700 15px var(--f-head);margin-bottom:12px;padding:0;color:var(--gold
 .prox .pr .d{font-weight:800;font-variant-numeric:tabular-nums;min-width:86px}
 .prox .pr .hj{color:var(--due)}
 .prox .pr .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+a.lnk{text-decoration:none;display:inline-flex;align-items:center}
+.mtoc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.mtoc a{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px;text-decoration:none;color:var(--ink);background:var(--surface)}
+.mtoc a.hl{border-color:var(--gold);color:var(--gold);font-weight:700}
+.manual details{border:1px solid var(--line);border-radius:14px;padding:4px 18px;margin-bottom:10px;background:var(--bg)}
+.manual details[open]{padding-bottom:14px}
+.manual summary{cursor:pointer;font:700 17px var(--f-head);padding:12px 0;list-style-position:outside}
+.manual details[open] summary{color:var(--gold)}
+.manual ol,.manual ul{padding-left:22px;display:grid;gap:7px;margin:8px 0}
+.manual ul ul{margin-top:6px}
+.manual h4{margin:16px 0 4px;font:700 15px var(--f-head)}
+.manual p{margin:8px 0}
+.manual code{background:var(--surface);border-radius:5px;padding:1px 5px;font-size:13px}
+.manual mark{background:#f6e7b4;color:inherit;border-radius:3px}
+@media print{body.pm header,body.pm main>section:not(#v-manual),body.pm .mtoc,body.pm #mBusca,body.pm #v-manual .head .actions,body.pm #toast{display:none!important}body.pm #v-manual{display:block!important}body.pm .manual details{break-inside:avoid;border:0;padding:0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips span.a{border-color:var(--gold);color:var(--ink)}
@@ -293,10 +308,11 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <a href="#historico" data-tab="historico">Histórico</a>
       <a href="#balanco" data-tab="balanco">Balanço</a>
       <a href="#perfil" data-tab="perfil">Perfil</a>
+      <a href="#manual" data-tab="manual">Manual</a>
       <a href="#sobre" data-tab="sobre">Sobre</a>
     </nav>
     <div class="sync"><span><i></i><span id="sync">Dados salvos só neste dispositivo</span></span><span id="dirState"></span>
-      <span class="hbtns"><button type="button" class="lnk" data-open="welcome">Como funciona</button><button type="button" class="lnk gold" data-open="install" id="btnInstall">Instalar no dispositivo</button></span></div>
+      <span class="hbtns"><button type="button" class="lnk" data-open="welcome">Como funciona</button><a class="lnk" href="#manual">Manual</a><button type="button" class="lnk gold" data-open="install" id="btnInstall">Instalar no dispositivo</button></span></div>
   </div>
 </header>
 
@@ -434,7 +450,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
           <div class="actions" style="margin:0" id="dirActs"></div>
         </div>
         <div class="box" style="margin-top:12px">
-          <div><b>Backup manual</b><div class="hint">Baixe um arquivo com perfil, clientes, carnês e histórico, ou restaure a partir dele em outro aparelho.</div></div>
+          <div><b>Backup manual</b><div class="hint">Baixe um arquivo com perfil, clientes, carnês e histórico, ou restaure a partir dele em outro aparelho. <a href="#manual" data-man="m-pc-celular">Como usar os mesmos dados no PC e no celular</a></div></div>
           <div class="actions" style="margin:0">
             <button type="button" class="btn sm" id="btnExport">Baixar backup (.json)</button>
             <label class="btn sm" for="importFile">Restaurar backup</label><input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -446,6 +462,204 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     <h3 style="margin:8px 0 10px">Prévia do boleto</h3>
     <div id="perfilPreview"></div>
     <p class="sample">Cliente, valor e datas da prévia são exemplos.</p>
+  </section>
+
+  <!-- MANUAL -->
+  <section id="v-manual" hidden>
+    <div class="head"><div><h2>Manual do Lex Pay</h2><p>Passo a passo de todas as rotinas, do primeiro acesso ao balanço.</p></div>
+      <div class="actions" style="margin:0"><button class="btn" type="button" id="mAll">Abrir tudo</button><button class="btn" type="button" id="mPrint">Imprimir / salvar em PDF</button></div></div>
+    <input id="mBusca" type="search" placeholder="Buscar no manual (ex.: backup, recibo, atraso, celular)" aria-label="Buscar no manual" style="margin-bottom:14px">
+    <nav class="mtoc" aria-label="Índice do manual">
+      <a href="#m-inicio">Primeiros passos</a><a href="#m-perfil">Perfil</a><a href="#m-qr">QR Code</a><a href="#m-clientes">Clientes</a><a href="#m-parcelado">Cobrança parcelada</a><a href="#m-mensal">Cliente fixo</a><a href="#m-carne">Carnê</a><a href="#m-atraso">Informar atraso</a><a href="#m-pago">Pagamento e recibo</a><a href="#m-painel">Painel</a><a href="#m-hist">Histórico</a><a href="#m-balanco">Balanço</a><a href="#m-arquivos">Onde ficam os arquivos</a><a href="#m-backup">Backup</a><a href="#m-pc-celular" class="hl">PC e celular</a><a href="#m-instalar">Instalar</a><a href="#m-problemas">Problemas comuns</a>
+    </nav>
+    <div class="manual" id="manual">
+
+<details id="m-inicio" open><summary>1. Primeiros passos</summary>
+<p>O Lex Pay emite <b>boletos de cobrança pagos somente via Pix</b>. Ele funciona no navegador do computador e do celular, sem cadastro e sem login. Tudo o que você cadastra fica guardado <b>só no aparelho que você está usando</b>.</p>
+<ol>
+<li>Abra a aba <b>Perfil</b> e preencha seus dados e sua chave Pix. Clique em <b>Salvar perfil</b>.</li>
+<li>Na aba <b>Clientes</b>, cadastre quem vai receber os boletos.</li>
+<li>Na aba <b>Cobranças</b>, clique em <b>+ Nova cobrança</b>, escolha o cliente, o valor e as parcelas. Os boletos saem em PDF na hora.</li>
+<li>Envie o boleto ao cliente (PDF ou WhatsApp). Quando ele pagar, clique em <b>Marcar paga</b> e, se quiser, em <b>Emitir recibo</b>.</li>
+<li>Faça <b>backup</b> com frequência (veja a seção Backup). Sem backup, limpar os dados do navegador apaga tudo.</li>
+</ol>
+</details>
+
+<details id="m-perfil"><summary>2. Perfil do prestador</summary>
+<p>Os dados do Perfil aparecem em todos os boletos e recibos.</p>
+<ol>
+<li><b>Identificação:</b> razão social ou nome, responsável (sai em destaque no boleto e assina o recibo), CPF/CNPJ, conselho de classe (OAB, CRC, CREA…) e número de inscrição, telefone e e-mail.</li>
+<li><b>Logo:</b> clique em <b>Enviar logo</b> (PNG ou JPG). Ele aparece no canto do boleto e do recibo.</li>
+<li><b>Pix:</b> escolha o <b>tipo da chave</b> (CPF, CNPJ, telefone, e-mail ou aleatória) e digite a <b>chave Pix</b> exatamente como está cadastrada no seu banco. Confira o tipo: um CPF marcado como “Telefone” gera uma chave errada.</li>
+<li><b>Endereço do escritório:</b> a <b>cidade</b> é obrigatória, porque entra no QR Code Pix.</li>
+<li><b>Regras das cobranças:</b> multa (%) e juros ao mês (%) padrão, feriados locais da sua cidade (ex.: 15/08, 08/12) e instruções extras que aparecem em todos os boletos.</li>
+<li>Clique em <b>Salvar perfil</b> e confira a <b>Prévia do boleto</b> no fim da página.</li>
+</ol>
+</details>
+
+<details id="m-qr"><summary>3. QR Code do Pix: automático ou do seu banco</summary>
+<p>Em <b>Perfil › QR Code no boleto</b> você escolhe:</p>
+<ul>
+<li><b>Gerar automático (recomendado):</b> o Lex Pay cria um QR Code no padrão do Banco Central com a sua chave e <b>o valor de cada parcela</b>, além do código Pix copia e cola. O cliente só confirma o pagamento.</li>
+<li><b>Usar a imagem do QR Code do banco:</b> você gera o QR Code no app do banco e anexa. O cliente digita o valor ao pagar.</li>
+</ul>
+<p><b>Para gerar o QR Code no app do banco:</b> entre em <b>Pix › Receber</b> (ou Cobrar), escolha a sua chave, <b>deixe o valor em branco</b>, marque como reutilizável se houver a opção, salve a imagem (ou tire um print e recorte só o QR) e, no Lex Pay, clique em <b>Perfil › Enviar QR Code</b>. Depois clique em <b>Salvar perfil</b>.</p>
+<p><b>Antes de usar com clientes:</b> leia o QR Code de um boleto com o app do seu banco em outro celular e confira se aparece o seu nome como recebedor.</p>
+</details>
+
+<details id="m-clientes"><summary>4. Clientes</summary>
+<ol>
+<li>Na aba <b>Clientes</b>, clique em <b>+ Novo cliente</b>.</li>
+<li>Preencha nome, CPF/CNPJ, telefone/WhatsApp (necessário para o botão WhatsApp), e-mail e endereço.</li>
+<li>Se o cliente paga todo mês, marque <b>Cliente fixo</b> e informe o <b>valor da mensalidade</b> e o <b>dia do vencimento</b>. Ao salvar, o Lex Pay já abre a geração das mensalidades.</li>
+<li>Clique em um cliente da lista para editar, ver o histórico de cobranças dele, criar uma nova cobrança ou excluir (só é possível excluir cliente sem cobranças).</li>
+</ol>
+</details>
+
+<details id="m-parcelado"><summary>5. Cobrança parcelada (carnê) e saldo devedor</summary>
+<ol>
+<li>Em <b>Cobranças</b>, clique em <b>+ Nova cobrança</b> e deixe marcado <b>Parcelado</b>.</li>
+<li>Escolha o cliente e descreva o serviço (ex.: “Honorários advocatícios - processo nº …”).</li>
+<li>Informe o <b>valor total / saldo devedor</b>, o <b>nº de parcelas</b> e o <b>1º vencimento</b>.</li>
+<li><b>Parcelas iguais:</b> deixe “Valor fixo por parcela” em branco e o total é dividido igualmente.</li>
+<li><b>Valor fixo com quitação na última:</b> preencha “Valor fixo por parcela”. Exemplo: saldo de R$ 3.242,00, 6 parcelas, valor fixo R$ 500,00 → 5 parcelas de R$ 500,00 e a 6ª de R$ 742,00, que quita o saldo.</li>
+<li>Confira o quadro de simulação (parcelas e datas) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
+</ol>
+<p>Cada boleto mostra a parcela paga com ele (ex.: “3 de 6” ou “Parcela final”), o saldo devedor antes do pagamento e o saldo que resta depois.</p>
+<p><b>Vencimentos:</b> as datas são calculadas mês a mês. Se caírem em sábado, domingo ou feriado (nacionais, Carnaval, Sexta-feira Santa, Corpus Christi e os feriados locais do Perfil), são <b>antecipadas</b> para o dia útil anterior.</p>
+</details>
+
+<details id="m-mensal"><summary>6. Cliente fixo: mensalidades</summary>
+<ol>
+<li>Em <b>+ Nova cobrança</b>, marque <b>Cliente fixo</b> (ou use o botão <b>Gerar mensalidades</b> na ficha do cliente).</li>
+<li>Informe o <b>valor da mensalidade</b>, quantos <b>meses gerar agora</b> (ex.: 12) e o <b>1º vencimento</b>.</li>
+<li>Os boletos mostram a <b>competência</b> (ex.: “Mensalidade janeiro/2027”) em vez de saldo devedor.</li>
+<li>Quando as mensalidades estiverem acabando, abra o carnê e clique em <b>+ Gerar mais 12 mensalidades</b>. Depois use <b>Emitir boletos em aberto</b> para gerar os PDFs.</li>
+</ol>
+</details>
+
+<details id="m-carne"><summary>7. O carnê: ver, emitir, enviar e editar</summary>
+<p>Clique em uma cobrança na aba <b>Cobranças</b> para abrir o carnê. Em cada parcela:</p>
+<ul>
+<li><b>Ver:</b> mostra o boleto na tela.</li>
+<li><b>Boleto PDF:</b> gera de novo o PDF daquela parcela.</li>
+<li><b>Copiar mensagem:</b> copia um texto pronto com valor, vencimento, saldo, a <b>sua chave Pix</b> e o código Pix copia e cola.</li>
+<li><b>WhatsApp:</b> abre o WhatsApp do cliente com essa mensagem (o cliente precisa ter telefone cadastrado). Anexe o PDF na conversa, se quiser.</li>
+<li><b>Editar data ou valor:</b> altere direto nos campos da parcela. A data é ajustada para dia útil automaticamente.</li>
+<li><b>Emitir boletos em aberto:</b> no topo do carnê, gera de uma vez os PDFs de todas as parcelas não pagas.</li>
+<li><b>Excluir:</b> apaga o carnê inteiro (clique duas vezes para confirmar).</li>
+</ul>
+</details>
+
+<details id="m-atraso"><summary>8. Informar atraso (multa e juros)</summary>
+<ol>
+<li>No carnê, clique em <b>Informar atraso</b> na parcela.</li>
+<li>Escolha a <b>nova data para pagamento</b> e confira a multa (%) e os juros ao mês (%).</li>
+<li>O Lex Pay calcula: multa uma única vez sobre o valor + juros proporcionais aos dias de atraso. Exemplo: R$ 500,00 com 30 dias de atraso, multa 2% e juros 1% → R$ 515,00.</li>
+<li>Clique em <b>Atualizar boleto com os encargos (PDF)</b>. O novo boleto sai com o vencimento novo, os campos “(+) Mora / Multa” e “(=) Valor cobrado” preenchidos e o <b>QR Code já no valor atualizado</b>.</li>
+<li>Para desfazer, abra de novo e clique em <b>Voltar ao valor original</b>.</li>
+</ol>
+</details>
+
+<details id="m-pago"><summary>9. Pagamento recebido e recibo</summary>
+<ol>
+<li>Confira no extrato do banco que o Pix entrou.</li>
+<li>No carnê, clique em <b>Marcar paga</b>. A data de hoje fica como data do pagamento (se houve atraso informado, vale o valor atualizado).</li>
+<li>Clique em <b>Emitir recibo</b>: sai um PDF em duas vias (pagador e beneficiário) com valor por extenso, parcela, data do Pix, saldo remanescente e assinatura do responsável.</li>
+<li>Marcou por engano? Clique em <b>Desfazer pagamento</b>.</li>
+</ol>
+</details>
+
+<details id="m-painel"><summary>10. Painel de cobranças</summary>
+<ul>
+<li><b>A vencer nos próximos 10 dias:</b> quadro dourado no topo com as parcelas que vão vencer. As que vencem hoje ou amanhã aparecem em vermelho. Clique para abrir o carnê.</li>
+<li><b>A receber, Vencidas e Recebido neste mês:</b> resumo do que está em aberto, atrasado e recebido.</li>
+<li>A lista mostra cada carnê com o progresso de pagamento. Clientes fixos aparecem com a etiqueta <b>FIXO</b>.</li>
+</ul>
+</details>
+
+<details id="m-hist"><summary>11. Histórico</summary>
+<p>A aba <b>Histórico</b> registra tudo o que foi feito: clientes, carnês, boletos emitidos, valores atualizados, pagamentos, recibos, saídas, balanços e backups. Use a busca e o filtro por tipo. O botão <b>Abrir</b> leva ao carnê.</p>
+</details>
+
+<details id="m-balanco"><summary>12. Balanço financeiro, impostos e planilha para o contador</summary>
+<ol>
+<li>Abra a aba <b>Balanço</b> e escolha o período (este mês, mês passado, trimestre, ano ou personalizado).</li>
+<li><b>Entradas</b> são os pagamentos marcados como pagos no período.</li>
+<li><b>Saídas</b> são as despesas que você lança em <b>+ Lançar saída (despesa)</b>: data, valor, categoria e descrição. Lance os impostos pagos (DAS, DARF, ISS) na categoria <b>Impostos e taxas</b>.</li>
+<li><b>Impostos:</b> escolha o regime tributário e ajuste a alíquota estimada. O Lex Pay mostra o imposto estimado, o já pago e o que falta provisionar. É uma estimativa: confirme com seu contador.</li>
+<li><b>Em atraso:</b> parcelas vencidas e não pagas, com os dias de atraso.</li>
+<li>Clique em <b>Exportar planilha (Excel / CSV)</b> para enviar ao contador, ou em <b>Balanço em PDF</b> para guardar ou imprimir.</li>
+</ol>
+</details>
+
+<details id="m-arquivos"><summary>13. Onde ficam os boletos, recibos e relatórios</summary>
+<ul>
+<li><b>Computador com Chrome ou Edge:</b> em <b>Perfil › Cópias automáticas e backup</b>, clique em <b>Escolher pasta</b>. O Lex Pay salva sozinho:
+  <ul><li><code>Boletos/nome do cliente/</code> — boletos em PDF</li><li><code>Recibos/nome do cliente/</code> — recibos</li><li><code>Relatórios/</code> — balanços em PDF</li><li><code>Dados/</code> — <code>lexpay-backup.json</code> e planilhas de clientes, parcelas e histórico, sempre atualizados</li></ul>
+  Se a pasta estiver dentro do Google Drive ou OneDrive do computador, tudo vai para a nuvem automaticamente. O navegador pode pedir autorização de novo: clique em <b>Reconectar pasta</b>.</li>
+<li><b>Celular, Safari, Firefox:</b> os PDFs são baixados (pasta Downloads/Arquivos) ou abrem a tela de compartilhar, onde você escolhe onde salvar.</li>
+</ul>
+</details>
+
+<details id="m-backup"><summary>14. Backup e restauração</summary>
+<p>O backup é um arquivo <code>Lex Pay backup AAAA-MM-DD.json</code> com <b>tudo</b>: perfil (com logo e QR), clientes, carnês, pagamentos, histórico e saídas.</p>
+<ol>
+<li><b>Fazer backup:</b> <b>Perfil › Backup manual › Baixar backup (.json)</b>. Guarde o arquivo em local seguro (Google Drive, e-mail para você mesmo, pen drive).</li>
+<li><b>Restaurar:</b> <b>Perfil › Restaurar backup</b>, escolha o arquivo e confirme em <b>Substituir pelos dados do backup</b>.</li>
+</ol>
+<p><b>Atenção:</b> restaurar <b>substitui</b> todos os dados do aparelho pelos do arquivo. Faça backup com frequência, principalmente antes de limpar o navegador, trocar de computador ou de celular.</p>
+</details>
+
+<details id="m-pc-celular"><summary>15. Usar os mesmos dados no PC e no celular</summary>
+<p>Como o Lex Pay não tem servidor, cada aparelho guarda os próprios dados. Para trabalhar com <b>os mesmos dados</b> no computador e no celular, você leva o arquivo de backup de um para o outro.</p>
+<h4>Do computador para o celular</h4>
+<ol>
+<li>No computador, abra o Lex Pay e clique em <b>Perfil › Baixar backup (.json)</b>.</li>
+<li>Envie o arquivo para o celular por um destes caminhos:
+  <ul><li><b>Google Drive / OneDrive / iCloud:</b> coloque o arquivo numa pasta da nuvem.</li><li><b>WhatsApp:</b> envie o arquivo para você mesmo (“Conversar comigo” ou um grupo só seu).</li><li><b>E-mail:</b> mande como anexo para o seu e-mail.</li></ul></li>
+<li>No celular, <b>baixe/salve o arquivo</b> no aparelho (no iPhone: “Salvar em Arquivos”; no Android: “Baixar”).</li>
+<li>Abra o Lex Pay no celular (o mesmo endereço ou o app instalado) e toque em <b>Perfil › Restaurar backup</b>.</li>
+<li>Escolha o arquivo <code>Lex Pay backup ….json</code> e toque em <b>Substituir pelos dados do backup</b>. Pronto: o celular fica igual ao computador.</li>
+</ol>
+<h4>Do celular para o computador</h4>
+<ol>
+<li>No celular, toque em <b>Perfil › Baixar backup (.json)</b> e escolha onde salvar ou compartilhe (Drive, WhatsApp, e-mail).</li>
+<li>No computador, baixe o arquivo e abra o Lex Pay.</li>
+<li>Clique em <b>Perfil › Restaurar backup</b>, escolha o arquivo e confirme.</li>
+</ol>
+<h4>Atalho com a pasta automática no Google Drive</h4>
+<p>Se no computador a pasta de cópias automáticas estiver dentro do Google Drive, o arquivo <code>Dados/lexpay-backup.json</code> é atualizado sozinho a cada alteração. No celular, abra o app do Google Drive, baixe esse arquivo e restaure no Lex Pay.</p>
+<h4>Regras de ouro para não perder nada</h4>
+<ul>
+<li><b>Os dados não se sincronizam sozinhos.</b> O que você fizer no celular só vai para o computador quando você levar um backup novo.</li>
+<li><b>Trabalhe num aparelho de cada vez.</b> Antes de mudar de aparelho, faça backup no que você usou por último e restaure no outro.</li>
+<li><b>Use sempre o backup mais recente</b> (veja a data no nome do arquivo e no aviso antes de restaurar). Restaurar um backup antigo apaga o que foi feito depois dele.</li>
+<li>Se lançou coisas nos dois aparelhos sem levar o backup, escolha um como principal e refaça no outro o que faltou antes de restaurar.</li>
+</ul>
+</details>
+
+<details id="m-instalar"><summary>16. Instalar como aplicativo e atualizações</summary>
+<ul>
+<li>Clique em <b>Instalar no dispositivo</b> (no topo) e siga as instruções do seu aparelho: no iPhone, Compartilhar › Adicionar à Tela de Início; no Android, menu ⋮ › Instalar app; no computador, ícone de instalar na barra de endereço.</li>
+<li>O app instalado usa os <b>mesmos dados</b> do navegador onde foi instalado.</li>
+<li><b>Atualizações são automáticas:</b> ao abrir o Lex Pay com internet, ele carrega a versão mais nova e avisa “Lex Pay atualizado”. Seus dados continuam intactos.</li>
+<li>Sem internet, o app abre com a última versão guardada no aparelho.</li>
+</ul>
+</details>
+
+<details id="m-problemas"><summary>17. Problemas comuns</summary>
+<ul>
+<li><b>Meus dados sumiram:</b> o navegador foi limpo ou você está em outro navegador/aparelho/aba anônima. Restaure o último backup (Perfil › Restaurar backup).</li>
+<li><b>O PDF não foi gerado:</b> na primeira vez o Lex Pay precisa de internet para carregar o gerador de PDF. Conecte-se e tente de novo.</li>
+<li><b>O QR Code não lê ou dá erro no banco:</b> confira o tipo e a chave Pix no Perfil e a cidade. Teste com outro app de banco.</li>
+<li><b>A pasta automática parou de salvar:</b> clique em <b>Reconectar pasta</b> no Perfil (o navegador pede autorização de tempos em tempos).</li>
+<li><b>O WhatsApp não aparece:</b> cadastre o telefone do cliente com DDD.</li>
+<li><b>Valor do boleto errado:</b> edite o valor da parcela no carnê e gere o PDF de novo.</li>
+</ul>
+</details>
+
+    </div>
   </section>
 
   <!-- SOBRE -->
@@ -472,7 +686,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.3 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.4 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -580,7 +794,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.3';
+const APP_VER = '1.4';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1006,7 +1220,7 @@ function mensagem(cob, p) {
 }
 
 /* ======================= telas ======================= */
-const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'perfil', 'sobre'];
+const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'perfil', 'manual', 'sobre'];
 function route() {
   let h = location.hash.slice(1); if (!TABS.includes(h)) h = S.perfil.razao ? 'cobrancas' : 'perfil';
   TABS.forEach(t => { $('#v-' + t).hidden = t !== h; const a = document.querySelector(`[data-tab="${t}"]`); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1470,6 +1684,15 @@ function fillImp() { $('#rReg').value = S.perfil.impRegimeK || ''; $('#rAliq').v
 $('#rReg').addEventListener('change', async e => { const r = REGIMES[e.target.value]; const p = {...S.perfil, impRegimeK: e.target.value, impRegime: r ? r[0] : ''}; if (r && r[1]) { p.impAliq = String(r[1]).replace('.', ','); $('#rAliq').value = p.impAliq; } await put('perfil', p, true); renderRel(); });
 $('#rAliq').addEventListener('change', async e => { await put('perfil', {...S.perfil, impAliq: e.target.value.trim()}, true); renderRel(); });
 
+/* ---------- manual ---------- */
+const mDet = () => [...document.querySelectorAll('#manual details')];
+document.addEventListener('click', e => { const a = e.target.closest('[data-man]'); if (a) { e.preventDefault(); abrirManual(a.dataset.man); } });
+$('#mAll').addEventListener('click', () => { const open = !mDet().every(d => d.open); mDet().forEach(d => d.open = open); $('#mAll').textContent = open ? 'Fechar tudo' : 'Abrir tudo'; });
+$('#mPrint').addEventListener('click', () => { const st = mDet().map(d => d.open); mDet().forEach(d => d.open = true); document.body.classList.add('pm'); setTimeout(() => { window.print(); document.body.classList.remove('pm'); mDet().forEach((d, i) => d.open = st[i]); }, 50); });
+$('#mBusca').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(); mDet().forEach(d => { const hit = !q || d.textContent.toLowerCase().includes(q); d.hidden = !hit; d.open = q ? hit : d.id === 'm-inicio'; }); });
+document.querySelector('.mtoc').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); const d = $(a.getAttribute('href')); if (d) { d.hidden = false; d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); } });
+function abrirManual(sec) { location.hash = 'manual'; setTimeout(() => { const d = sec && $('#' + sec); if (d) { d.open = true; d.scrollIntoView({block: 'start'}); } }, 60); }
+
 /* ---------- boas-vindas e instalação como web app ---------- */
 const WK = 'lexpay.welcome.v1';
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1486,14 +1709,15 @@ function welcome() {
     <div class="points">
       <div><b class="n">1</b><p><strong>Nada fica on-line</strong>O app não tem servidor, cadastro nem login. Seus dados ficam guardados só neste aparelho, no próprio navegador. Ninguém mais tem acesso, nem o criador do sistema.</p></div>
       <div><b class="n">2</b><p><strong>Você cuida das cópias</strong>No computador (Chrome ou Edge), escolha uma pasta para cópias automáticas de boletos e dados. Em qualquer aparelho, use “Baixar backup” no Perfil. Sem backup, limpar o navegador apaga tudo.</p></div>
-      <div><b class="n">3</b><p><strong>Cada aparelho é independente</strong>O que você cadastra no computador não aparece no celular. Para levar os dados, baixe o backup em um e restaure no outro.</p></div>
+      <div><b class="n">3</b><p><strong>Cada aparelho é independente</strong>O que você cadastra no computador não aparece no celular. Para levar os dados, baixe o backup em um e restaure no outro (veja o passo a passo no Manual).</p></div>
       <div><b class="n">4</b><p><strong>Não é boleto bancário</strong>É uma cobrança emitida por você, sem código de barras. O cliente paga pelo QR Code ou Pix copia e cola, e o dinheiro cai direto na sua chave Pix, sem taxas do app.</p></div>
     </div>
     <label class="chk"><input type="checkbox" id="wNo" checked> Não mostrar esta apresentação de novo</label>
-    <div class="actions" style="margin-top:14px"><button type="button" class="btn pri" id="wGo">${S.perfil.razao ? 'Continuar' : 'Começar pelo meu perfil'}</button>${standalone() ? '' : '<button type="button" class="btn" id="wInst">Instalar no dispositivo</button>'}</div></div>`);
+    <div class="actions" style="margin-top:14px"><button type="button" class="btn pri" id="wGo">${S.perfil.razao ? 'Continuar' : 'Começar pelo meu perfil'}</button><button type="button" class="btn" id="wMan">Ler o manual</button>${standalone() ? '' : '<button type="button" class="btn" id="wInst">Instalar no dispositivo</button>'}</div></div>`);
   const done = () => { try { if ($('#wNo').checked) localStorage.setItem(WK, '1'); else localStorage.removeItem(WK); } catch {} };
   $('#wGo').onclick = () => { done(); closeSheet(); if (!S.perfil.razao) location.hash = 'perfil'; };
   if ($('#wInst')) $('#wInst').onclick = () => { done(); installGuide(); };
+  $('#wMan').onclick = () => { done(); closeSheet(); abrirManual(); };
 }
 function installGuide() {
   const blocks = {
@@ -1513,7 +1737,8 @@ function installGuide() {
     <p class="hint" style="margin:6px 0 4px">Instalado como web app, o Lex Pay ganha ícone próprio, abre em tela cheia como um aplicativo e funciona mesmo sem internet. Não é preciso loja de apps e nada é enviado para fora do aparelho.</p>
     ${standalone() ? '<div class="calc"><b>O Lex Pay já está instalado neste aparelho.</b></div>' : installEvt ? '<div class="actions" style="margin:14px 0"><button type="button" class="btn pri" id="iNow">Instalar agora</button><span class="hint">Seu navegador permite instalar com um toque.</span></div>' : ''}
     ${order.map(d => blocks[d]).join('')}
-    <p class="hint" style="margin-top:14px">Os dados ficam no navegador em que você instalou. Se instalar em outro aparelho, leve seus dados com “Baixar backup” e “Restaurar backup”, no Perfil.</p></div>`);
+    <p class="hint" style="margin-top:14px">Os dados ficam no navegador em que você instalou. Se instalar em outro aparelho, leve seus dados com “Baixar backup” e “Restaurar backup”, no Perfil. <a href="#" id="iMan">Ver o passo a passo no Manual</a>.</p></div>`);
+  $('#iMan').onclick = e => { e.preventDefault(); closeSheet(); abrirManual('m-pc-celular'); };
   if ($('#iNow')) $('#iNow').onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const r = await ev.userChoice.catch(() => null); if (r && r.outcome === 'accepted') closeSheet(); else installGuide(); };
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; b.dataset.open === 'install' ? installGuide() : welcome(); });
