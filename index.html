@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lex Pay</title>
+<meta name="description" content="Emissor gratuito e open source de boletos de cobrança pagos somente via Pix. Os dados ficam só no seu dispositivo.">
+<meta name="theme-color" content="#a8832f">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lex Pay">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: sóbria e confiável, ferramenta de escritório para cobrar clientes.
+   IDEA: o boleto de cobrança impresso: recibo do pagador, linha de corte e ficha de pagamento.
+   PICTURE: o próprio boleto Pix, com QR Code no lugar do código de barras.
+   COLOUR/TYPE: papel branco, tinta grafite-oliva, dourado como único acento; Manrope + Inter.
+   LAYOUT: barra superior com marca e abas; uma coluna até 1100px; listas em linhas. */
+:root{
+  --bg:#ffffff; --surface:#f8f6f0; --ink:#1f1d16; --mute:#6b6553; --line:#e8e1cf;
+  --gold:#a8832f; --gold-ink:#ffffff;
+  --ok:#2e7650; --ok-bg:#e5f2ea; --due:#b13a29; --due-bg:#f9e6e2; --open:#8a6a1e; --open-bg:#f6efdc;
+  --shadow:0 1px 2px rgba(40,32,10,.06),0 8px 24px rgba(40,32,10,.06);
+  --f-head:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13120e; --surface:#1c1a15; --ink:#efe9da; --mute:#a49c87; --line:#2f2b22;
+  --gold:#d4b062; --gold-ink:#1a160c;
+  --ok:#7cc79b; --ok-bg:#1a2c21; --due:#ef8d7b; --due-bg:#351d18; --open:#e3c57b; --open-bg:#2f2816;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13120e; --surface:#1c1a15; --ink:#efe9da; --mute:#a49c87; --line:#2f2b22;
+  --gold:#d4b062; --gold-ink:#1a160c;
+  --ok:#7cc79b; --ok-bg:#1a2c21; --due:#ef8d7b; --due-bg:#351d18; --open:#e3c57b; --open-bg:#2f2816;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--f-body);overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+h1,h2,h3{font-family:var(--f-head);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:24px;font-weight:800}
+h3{font-size:17px;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand svg{width:40px;height:40px;flex:none}
+.brand b{font-family:var(--f-head);font-size:21px;font-weight:800;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-top:-2px}
+nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.tabs a{padding:10px 14px;border-radius:10px;color:var(--mute);text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current="page"]{color:var(--ink);background:var(--surface);box-shadow:inset 0 -2px 0 var(--gold)}
+.sync{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px 14px;width:100%;flex-wrap:wrap}
+.sync span{display:inline-flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block}
+main{padding-block:24px 64px}
+.head{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:4px 0 0;color:var(--mute)}
+.btn{font:600 15px var(--f-body);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.danger{color:var(--due)}
+.btn.danger.armed{background:var(--due);color:#fff;border-color:var(--due)}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--surface);border-radius:14px;padding:14px 16px}
+.stat span{font-size:13px;color:var(--mute)}
+.stat b{display:block;font:800 clamp(20px,3.2vw,28px)/1.2 var(--f-head);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{color:var(--mute);font-size:13px}
+.stat.due b{color:var(--due)}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--surface)}
+.row .t{font-weight:600}
+.row .s{color:var(--mute);font-size:13.5px}
+.row .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px;max-width:260px}
+.bar i{display:block;height:100%;background:var(--gold)}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.due{background:var(--due-bg);color:var(--due)}
+.pill.open{background:var(--open-bg);color:var(--open)}
+.empty{padding:36px 20px;text-align:center;color:var(--mute);background:var(--surface);border-radius:14px}
+.empty b{display:block;color:var(--ink);font:700 17px var(--f-head);margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 16px}
+.f{display:flex;flex-direction:column;gap:6px;grid-column:span 6}
+.f.c3{grid-column:span 3}.f.c2{grid-column:span 2}.f.c4{grid-column:span 4}.f.c1{grid-column:span 1}
+label{font-size:13.5px;font-weight:600;color:var(--ink)}
+label em{font-style:normal;color:var(--due)}
+.hint{font-size:12.5px;color:var(--mute)}
+input,select,textarea{font:16px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:72px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 22%,transparent)}
+input.bad{border-color:var(--due)}
+.err{font-size:12.5px;color:var(--due)}
+fieldset{border:0;padding:0;margin:0 0 28px}
+legend{font:700 15px var(--f-head);margin-bottom:12px;padding:0;color:var(--gold)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;gap:14px;min-height:96px;background:var(--surface)}
+.drop img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
+.drop .ph{width:72px;height:72px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);font-size:12px;flex:none;text-align:center;background:var(--bg)}
+.drop>div{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.drop input{display:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.box{background:var(--surface);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.box b{font-weight:600}
+.profile{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:760px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+.ov{position:fixed;inset:0;background:rgba(20,16,6,.45);z-index:40;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 40px max(12px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--bg);border-radius:16px;width:min(1000px,100%);margin:12px auto 0;box-shadow:var(--shadow);padding:22px clamp(14px,3vw,28px) 26px}
+.sheet .x{float:right;margin-left:12px}
+.ptab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ptab th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line)}
+.ptab td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ptab td.num{text-align:right}
+.ptab input{min-height:38px;padding:6px 8px;font-size:15px}
+.ptab .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ptab .adj{display:block;font-size:11.5px;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--mute);margin:8px 0 16px;font-size:14px}
+.meta b{color:var(--ink);font-weight:600}
+.calc{background:var(--surface);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);margin-top:14px}
+.calc b{color:var(--ink);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips span.a{border-color:var(--gold);color:var(--ink)}
+.hist .day{font:700 13px var(--f-head);color:var(--mute);margin:18px 0 6px}
+.hist .ev{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);align-items:baseline}
+.hist .ev time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.filters>*{flex:1 1 200px}
+.hbtns{margin-left:auto;display:inline-flex;gap:4px;flex-wrap:wrap}
+.lnk{font:600 12.5px var(--f-body);background:none;border:0;color:var(--mute);padding:6px 8px;border-radius:8px;cursor:pointer;min-height:32px}
+.lnk:hover{background:var(--surface);color:var(--ink)}
+.lnk.gold{color:var(--gold)}
+.welcome{max-width:640px}
+.sheet:has(.welcome){width:min(700px,100%)}
+.welcome .ahero{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.welcome .ahero svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 4px 16px rgba(242,189,44,.35))}
+.points{display:grid;gap:12px;margin:14px 0 6px}
+.points div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.points b.n{width:28px;height:28px;border-radius:50%;background:var(--surface);color:var(--gold);display:grid;place-items:center;font:800 14px var(--f-head)}
+.points p{margin:0}
+.points p strong{display:block}
+.chk{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--mute);margin-top:14px}
+.chk input{width:20px;height:20px;min-height:0}
+.steps{margin:6px 0 0;padding-left:20px}
+.steps li{margin-bottom:6px}
+.dev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.dev.me{border:1.5px solid var(--gold);border-radius:12px;padding:14px 16px}
+.dev h3 small{font:600 12px var(--f-body);color:var(--gold);margin-left:6px}
+kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.about{max-width:720px}
+.about .ahero{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.about .ahero svg{width:84px;height:84px;flex:none;filter:drop-shadow(0 4px 18px rgba(242,189,44,.35))}
+.about .ahero p{margin:4px 0 0;color:var(--mute)}
+.about h3{margin:26px 0 8px}
+.about p,.about li{max-width:68ch}
+.about ul{padding-left:20px;margin:0}
+.about li{margin-bottom:6px}
+
+/* ---------- Boleto de cobrança Pix: papel impresso, sempre claro ---------- */
+.bol{--p-ink:#141310;--p-mute:#5b5647;--p-line:#2a2720;--p-gold:#a8832f;--p-fill:#f6f1e3;
+  background:#fff;color:var(--p-ink);padding:16px;border-radius:4px;box-shadow:var(--shadow);overflow-x:auto;font:11px/1.3 Arial,Helvetica,sans-serif}
+.bol .in{min-width:620px}
+.bol .bh{display:flex;align-items:stretch;border-bottom:2px solid var(--p-ink);min-height:40px}
+.bol .bh .lg{width:150px;display:flex;align-items:center;padding:4px 8px 4px 0;font-weight:700;font-size:12px;flex:none}
+.bol .bh .lg img{max-height:34px;max-width:140px;object-fit:contain}
+.bol .bh .px{border-left:2px solid var(--p-ink);border-right:2px solid var(--p-ink);padding:0 14px;display:flex;align-items:center;font:800 20px Arial,Helvetica,sans-serif;color:var(--p-gold);flex:none}
+.bol .bh .tt{flex:1;display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:13px;text-align:right;padding-left:12px}
+.bol .bh .tt.mono{font:700 12.5px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.bol table{width:100%;border-collapse:collapse;table-layout:fixed}
+.bol td{border:1px solid var(--p-line);border-top:0;padding:2px 5px 4px;vertical-align:top;overflow-wrap:anywhere}
+.bol td small{display:block;font-size:8.5px;color:var(--p-mute);margin-bottom:1px}
+.bol td.r{background:var(--p-fill)}
+.bol td .m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.bol td .big{font-size:13px}
+.bol td.ins{height:150px}
+.bol td.ins p{margin:2px 0}
+.bol .note{display:flex;justify-content:space-between;gap:12px;margin-top:5px;font-size:10px}
+.bol .note span:last-child{color:var(--p-mute)}
+.bol .cut{border-top:1.5px dashed var(--p-mute);margin:16px -16px 12px;text-align:right;font-size:9px;color:var(--p-mute);padding:2px 16px 0}
+.bol .ft{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+.bol .ft svg,.bol .ft img{width:150px;height:150px;display:block}
+.bol .ft small{display:block;font-size:8.5px;color:var(--p-mute);margin-bottom:2px}
+.bol .ft .fp{font-weight:700;color:var(--p-gold);text-align:right;margin-bottom:6px}
+.bol .cc{font:10.5px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:#f7f3e8;padding:6px 8px;border-radius:3px}
+.bol .how{margin-top:8px}
+.bol .disc{font-size:9px;color:var(--p-mute);margin-top:12px;border-top:1px solid #ddd;padding-top:6px}
+.sample{font-size:12.5px;color:var(--mute);margin-top:8px}
+
+@media (max-width:640px){
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .f.c3,.f.c2,.f.c4,.f.c1{grid-column:span 6}
+  nav.tabs{margin-left:0;width:100%}
+  nav.tabs{gap:2px}
+  nav.tabs a{flex:1 1 auto;justify-content:center;padding:8px 5px;font-size:13px}
+  .stat{padding:10px 14px}
+  .hbtns{margin-left:0}
+  .ptab thead{display:none}
+  .ptab tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .ptab td{border:0;padding:0}
+  .ptab td.num{text-align:left}
+  .ptab td.full{grid-column:1/-1}
+  .ptab .acts{justify-content:flex-start}
+  .hist .ev{grid-template-columns:44px minmax(0,1fr)}
+  .hist .ev .r{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="lpRing" gradientUnits="userSpaceOnUse" x1="10" y1="4" x2="54" y2="60"><stop offset="0" stop-color="#fff1a8"/><stop offset=".35" stop-color="#f2c94c"/><stop offset=".7" stop-color="#c9971c"/><stop offset="1" stop-color="#8a6410"/></linearGradient>
+    <linearGradient id="lpCore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3c37"/><stop offset=".5" stop-color="#1d1c19"/><stop offset=".5" stop-color="#070706"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <linearGradient id="lpSign" gradientUnits="userSpaceOnUse" x1="25" y1="16" x2="40" y2="48"><stop offset="0" stop-color="#ffe680"/><stop offset=".5" stop-color="#f2bd2c"/><stop offset="1" stop-color="#b8860b"/></linearGradient>
+    <symbol id="lpMark" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="30" fill="url(#lpRing)"/>
+      <circle cx="32" cy="32" r="25.8" fill="none" stroke="#7a5a0c" stroke-opacity=".32" stroke-width="7" stroke-dasharray=".34 .5"/>
+      <circle cx="32" cy="32" r="29.6" fill="none" stroke="#fff6c4" stroke-opacity=".7" stroke-width=".8"/>
+      <circle cx="32" cy="32" r="21.6" fill="url(#lpCore)" stroke="#8a6410" stroke-width="1.3"/>
+      <g fill="none" stroke="url(#lpSign)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M32.4 15.8v5.4M32.4 42.6v5.6"/>
+        <path d="M40 25.8c-1.3-2.9-4.4-4-7.5-4c-3.9 0-6.6 2-6.6 5c0 6.7 14.2 3.6 14.2 10.3c0 3.1-2.8 5.2-7.1 5.2c-3.5 0-6.6-1.3-7.8-4.2"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#cobrancas" aria-label="Lex Pay, início">
+      <svg aria-hidden="true"><use href="#lpMark"/></svg>
+      <span><b>Lex Pay</b><small>Boletos de cobrança via Pix</small></span>
+    </a>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#cobrancas" data-tab="cobrancas">Cobranças</a>
+      <a href="#clientes" data-tab="clientes">Clientes</a>
+      <a href="#historico" data-tab="historico">Histórico</a>
+      <a href="#perfil" data-tab="perfil">Perfil</a>
+      <a href="#sobre" data-tab="sobre">Sobre</a>
+    </nav>
+    <div class="sync"><span><i></i><span id="sync">Dados salvos só neste dispositivo</span></span><span id="dirState"></span>
+      <span class="hbtns"><button type="button" class="lnk" data-open="welcome">Como funciona</button><button type="button" class="lnk gold" data-open="install" id="btnInstall">Instalar no dispositivo</button></span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- COBRANÇAS -->
+  <section id="v-cobrancas">
+    <div class="head">
+      <div><h2>Cobranças</h2><p>Carnês de serviços parcelados. Cada parcela vira um boleto em PDF pago somente por Pix.</p></div>
+      <button class="btn pri" id="btnNova" type="button">+ Nova cobrança</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div id="cobList"></div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="v-clientes" hidden>
+    <div class="head">
+      <div><h2>Clientes</h2><p>Quem recebe os boletos de cobrança.</p></div>
+      <button class="btn pri" id="btnNovoCli" type="button">+ Novo cliente</button>
+    </div>
+    <input id="busca" type="search" placeholder="Buscar por nome, CPF/CNPJ ou telefone" aria-label="Buscar clientes" style="margin-bottom:14px">
+    <div id="cliList"></div>
+  </section>
+
+  <!-- HISTÓRICO -->
+  <section id="v-historico" hidden>
+    <div class="head"><div><h2>Histórico</h2><p>Tudo o que foi feito: clientes, carnês, boletos emitidos e pagamentos.</p></div></div>
+    <div class="filters">
+      <input id="hBusca" type="search" placeholder="Buscar no histórico" aria-label="Buscar no histórico">
+      <select id="hTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option><option value="emissao">Boletos emitidos</option><option value="pagamento">Pagamentos</option><option value="cobranca">Carnês</option><option value="cliente">Clientes</option><option value="perfil">Perfil e backup</option></select>
+    </div>
+    <div id="histList" class="hist"></div>
+  </section>
+
+  <!-- PERFIL -->
+  <section id="v-perfil" hidden>
+    <div class="head"><div><h2>Perfil do prestador</h2><p>Esses dados aparecem no cabeçalho de todos os boletos.</p></div></div>
+    <form id="fPerfil" class="profile" novalidate>
+      <fieldset>
+        <legend>Identificação</legend>
+        <div class="grid">
+          <div class="f"><label for="p_razao">Razão social / Nome <em>*</em></label><input id="p_razao" name="razao" required autocomplete="organization"></div>
+          <div class="f c3"><label for="p_resp">Responsável <em>*</em></label><input id="p_resp" name="responsavel" required autocomplete="name"></div>
+          <div class="f c3"><label for="p_doc">CPF / CNPJ <em>*</em></label><input id="p_doc" name="doc" inputmode="numeric" required><span class="err" id="p_doc_err"></span></div>
+          <div class="f c3"><label for="p_cons">Conselho de classe</label><input id="p_cons" name="conselho" list="conselhos" placeholder="Ex.: OAB/PA, CRC/SP, CRM/PA"><span class="hint">Escolha da lista ou digite com a UF.</span>
+            <datalist id="conselhos"><option value="OAB"><option value="CRC"><option value="CREA"><option value="CAU"><option value="CRM"><option value="CRO"><option value="CRP"><option value="CREFITO"><option value="CRN"><option value="COREN"><option value="CRF"><option value="CRMV"><option value="CRECI"><option value="CORECON"><option value="CRA"><option value="CRESS"><option value="CREF"><option value="CRFa"></datalist></div>
+          <div class="f c3"><label for="p_consnum">Número de inscrição</label><input id="p_consnum" name="conselhoNum" placeholder="Ex.: 12.345"></div>
+          <div class="f c3"><label for="p_tel">Telefone / WhatsApp</label><input id="p_tel" name="telefone" inputmode="tel" autocomplete="tel"></div>
+          <div class="f c3"><label for="p_email">E-mail</label><input id="p_email" name="email" type="email" autocomplete="email"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Logo</legend>
+        <div class="drop" id="dropLogo"><span class="ph" id="logoPh">Sem logo</span><img id="logoImg" alt="Logo" hidden>
+          <div><span class="hint">PNG ou JPG. Vai no topo do boleto. Pode arrastar a imagem até aqui.</span>
+            <span class="actions" style="margin:0"><label class="btn sm" for="logoFile">Enviar logo</label><button type="button" class="btn sm danger" id="logoDel" hidden>Remover</button></span>
+            <input type="file" id="logoFile" accept="image/*"></div></div>
+      </fieldset>
+      <fieldset>
+        <legend>Pix</legend>
+        <div class="grid">
+          <div class="f c2"><label for="p_tipo">Tipo da chave</label>
+            <select id="p_tipo" name="tipoChave"><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">Telefone</option><option value="email">E-mail</option><option value="aleatoria">Chave aleatória</option></select></div>
+          <div class="f c4"><label for="p_chave">Chave Pix <em>*</em></label><input id="p_chave" name="chave" autocomplete="off"><span class="err" id="p_chave_err"></span></div>
+          <div class="f"><label>QR Code do Pix</label>
+            <div class="drop" id="dropQr"><span class="ph" id="qrPh">Sem QR</span><img id="qrImg" alt="QR Code do Pix enviado" hidden>
+              <div><span class="hint">Opcional. Imagem do QR Code fixo gerado pelo seu banco.</span>
+                <span class="actions" style="margin:0"><label class="btn sm" for="qrFile">Enviar QR Code</label><button type="button" class="btn sm danger" id="qrDel" hidden>Remover</button></span>
+                <input type="file" id="qrFile" accept="image/*"></div></div></div>
+          <div class="f"><label for="p_qrmodo">QR Code no boleto</label>
+            <select id="p_qrmodo" name="qrModo">
+              <option value="auto">Gerar automático com o valor de cada parcela (recomendado)</option>
+              <option value="imagem">Usar a imagem do QR Code que enviei</option>
+            </select>
+            <span class="hint">O automático usa sua chave Pix e já traz o valor e o Pix copia e cola. Na imagem enviada o cliente digita o valor.</span></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Endereço do escritório</legend>
+        <div class="grid">
+          <div class="f"><label for="p_end">Logradouro, número e bairro</label><input id="p_end" name="endereco" autocomplete="street-address"></div>
+          <div class="f c3"><label for="p_cidade">Cidade <em>*</em></label><input id="p_cidade" name="cidade" autocomplete="address-level2"><span class="hint">Obrigatória no padrão do QR Code Pix.</span></div>
+          <div class="f c1"><label for="p_uf">UF</label><input id="p_uf" name="uf" maxlength="2" autocomplete="address-level1"></div>
+          <div class="f c2"><label for="p_cep">CEP</label><input id="p_cep" name="cep" inputmode="numeric" autocomplete="postal-code"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Regras das cobranças</legend>
+        <div class="grid">
+          <div class="f c3"><label for="p_multa">Multa por atraso (%)</label><input id="p_multa" name="multa" inputmode="decimal" placeholder="2"></div>
+          <div class="f c3"><label for="p_juros">Juros ao mês (%)</label><input id="p_juros" name="juros" inputmode="decimal" placeholder="1"></div>
+          <div class="f"><label for="p_fer">Feriados locais</label><textarea id="p_fer" name="feriados" placeholder="Ex.: 15/08, 08/09, 08/12"></textarea>
+            <span class="hint">Feriados nacionais e bancários já são considerados (inclusive Carnaval, Sexta-feira Santa e Corpus Christi). Informe aqui os do seu estado e município, como dd/mm ou dd/mm/aaaa. Vencimento em fim de semana ou feriado é antecipado para o dia útil anterior.</span></div>
+          <div class="f"><label for="p_inst">Instruções extras no boleto</label><textarea id="p_inst" name="instrucoes" placeholder="Ex.: Envie o comprovante pelo WhatsApp após o pagamento."></textarea></div>
+        </div>
+      </fieldset>
+      <div class="actions"><button class="btn pri" type="submit">Salvar perfil</button><span class="hint" id="perfilMsg"></span></div>
+
+      <fieldset style="margin-top:30px">
+        <legend>Cópias automáticas e backup</legend>
+        <div class="box" id="dirBox">
+          <div id="dirInfo"></div>
+          <div class="actions" style="margin:0" id="dirActs"></div>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <div><b>Backup manual</b><div class="hint">Baixe um arquivo com perfil, clientes, carnês e histórico, ou restaure a partir dele em outro aparelho.</div></div>
+          <div class="actions" style="margin:0">
+            <button type="button" class="btn sm" id="btnExport">Baixar backup (.json)</button>
+            <label class="btn sm" for="importFile">Restaurar backup</label><input type="file" id="importFile" accept=".json,application/json" hidden>
+          </div>
+          <div id="restoreBox" hidden></div>
+        </div>
+      </fieldset>
+    </form>
+    <h3 style="margin:8px 0 10px">Prévia do boleto</h3>
+    <div id="perfilPreview"></div>
+    <p class="sample">Cliente, valor e datas da prévia são exemplos.</p>
+  </section>
+
+  <!-- SOBRE -->
+  <section id="v-sobre" hidden>
+    <div class="about">
+      <div class="ahero">
+        <svg aria-hidden="true"><use href="#lpMark"/></svg>
+        <div><h2>Lex Pay</h2><p>Boletos de cobrança pagos somente via Pix. Gratuito e de código aberto.</p></div>
+      </div>
+      <h3>Objetivo</h3>
+      <p>Facilitar a vida de quem presta serviços e parcela o pagamento. O Lex Pay transforma um acordo de parcelamento em um carnê de boletos profissionais, cada um com QR Code Pix e Pix copia e cola já com o valor da parcela, sem custo por boleto e sem intermediários.</p>
+      <h3>Para que serve</h3>
+      <ul>
+        <li>Cadastrar o seu perfil de prestador: razão social, responsável, CPF/CNPJ, conselho de classe, logo, chave e QR Code Pix e endereço do escritório.</li>
+        <li>Cadastrar clientes e gerar carnês: informe o valor total e o número de parcelas, e o Lex Pay calcula os vencimentos, antecipando os que caem em fim de semana ou feriado.</li>
+        <li>Emitir todos os boletos em PDF de uma vez, um arquivo por parcela, e enviar ao cliente por WhatsApp ou e-mail.</li>
+        <li>Acompanhar o que está em aberto, vencido e recebido, com histórico completo.</li>
+      </ul>
+      <h3>Seus dados não saem do seu dispositivo</h3>
+      <p>O Lex Pay não tem servidor, cadastro nem login. Perfil, clientes, carnês e histórico ficam guardados apenas no navegador deste aparelho e, se você quiser, numa pasta do seu computador escolhida por você (inclusive uma pasta do Google Drive ou OneDrive já sincronizada no computador). Ninguém mais tem acesso, nem o criador do sistema.</p>
+      <p class="hint">Por isso, faça backups: em Perfil › Cópias automáticas e backup. Se você limpar os dados do navegador sem backup, as informações se perdem.</p>
+      <h3>Importante</h3>
+      <p>O documento gerado é uma cobrança emitida pelo próprio prestador. Não é boleto bancário registrado, não tem código de barras e só pode ser pago via Pix. O dinheiro cai direto na conta da chave Pix cadastrada.</p>
+      <h3>Criador</h3>
+      <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
+      <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.0</p>
+    </div>
+  </section>
+</main>
+
+<div id="overlay" class="ov" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+/* ======================= utilitários ======================= */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const digits = s => String(s ?? '').replace(/\D/g, '');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const pad2 = n => String(n).padStart(2, '0');
+const BRL = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
+const money = v => BRL.format(Number(v) || 0);
+const parseMoney = s => { s = String(s ?? '').trim(); if (!s) return 0; s = s.replace(/[^\d,.-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+const today = () => ymd(new Date());
+const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const br = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
+const addMonths = (s, k) => { const b = parseYmd(s); const day = b.getDate(); const t = new Date(b.getFullYear(), b.getMonth() + k, 1); const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); t.setDate(Math.min(day, last)); return ymd(t); };
+const safeName = (s, max = 80) => String(s ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim() || 'Sem nome';
+
+function fmtDoc(v) { const d = digits(v).slice(0, 14); if (d.length <= 11) return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); return d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2'); }
+function fmtTel(v) { const d = digits(v).slice(0, 11); if (d.length <= 10) return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4})(\d)/, '$1-$2'); return d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2'); }
+function cpfOk(c) { c = digits(c); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; for (let t = 9; t < 11; t++) { let s = 0; for (let i = 0; i < t; i++) s += +c[i] * (t + 1 - i); if (((s * 10) % 11) % 10 !== +c[t]) return false; } return true; }
+function cnpjOk(c) { c = digits(c); if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false; const calc = n => { let s = 0, p = n - 7; for (let i = 0; i < n; i++) { s += +c[i] * p--; if (p < 2) p = 9; } const r = s % 11; return r < 2 ? 0 : 11 - r; }; return calc(12) === +c[12] && calc(13) === +c[13]; }
+const docOk = d => { d = digits(d); return d.length === 11 ? cpfOk(d) : d.length === 14 ? cnpjOk(d) : false; };
+const docLabel = d => d ? (digits(d).length > 11 ? 'CNPJ ' : 'CPF ') + fmtDoc(d) : '';
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3200); }
+async function copy(text, okMsg = 'Copiado') {
+  try { await navigator.clipboard.writeText(text); toast(okMsg); }
+  catch { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); toast(ok ? okMsg : 'Selecione e copie o texto manualmente'); }
+}
+
+/* ======================= dias úteis e feriados ======================= */
+function pascoa(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, dia); }
+const ferCache = new Map();
+function feriados(y) {
+  const key = y + '|' + (S.perfil.feriados || ''); if (ferCache.has(key)) return ferCache.get(key);
+  // Nacionais: Confraternização, Tiradentes, Trabalho, Independência, Aparecida, Finados, República, Consciência Negra (Lei 14.759/2023), Natal
+  const s = new Set(['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'].map(md => `${y}-${md}`));
+  const e = pascoa(y); for (const k of [-48, -47, -2, 60]) { const d = new Date(e); d.setDate(d.getDate() + k); s.add(ymd(d)); } // Carnaval (seg/ter), Sexta-feira Santa, Corpus Christi
+  for (const tok of String(S.perfil.feriados || '').split(/[\s,;]+/)) { const m = tok.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/); if (!m) continue; if (m[3] && +m[3] !== y) continue; s.add(`${y}-${pad2(m[2])}-${pad2(m[1])}`); }
+  ferCache.set(key, s); return s;
+}
+const ehUtil = d => d.getDay() !== 0 && d.getDay() !== 6 && !feriados(d.getFullYear()).has(ymd(d));
+function diaUtil(s) { const d = parseYmd(s); while (!ehUtil(d)) d.setDate(d.getDate() - 1); return ymd(d); }
+
+/* ======================= Pix (BR Code / EMV) ======================= */
+const tlv = (id, v) => id + String(v.length).padStart(2, '0') + v;
+function crc16(s) { let c = 0xFFFF; for (let i = 0; i < s.length; i++) { c ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) : (c << 1); c &= 0xFFFF; } return c.toString(16).toUpperCase().padStart(4, '0'); }
+const norm = (s, max) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, max).trim();
+function pixKey(tipo, k) {
+  k = String(k ?? '').trim();
+  if (tipo === 'cpf' || tipo === 'cnpj') return digits(k);
+  if (tipo === 'telefone') { const d = digits(k); if (d.length === 13 && d.startsWith('55')) return '+' + d; return '+55' + d; }
+  return k.toLowerCase();
+}
+function keyError(tipo, k) {
+  if (!k.trim()) return 'Informe a chave Pix.';
+  const d = digits(k);
+  if (tipo === 'cpf' && !cpfOk(d)) return 'CPF inválido.';
+  if (tipo === 'cnpj' && !cnpjOk(d)) return 'CNPJ inválido.';
+  if (tipo === 'telefone' && !(d.length === 10 || d.length === 11 || (d.length === 13 && d.startsWith('55')))) return 'Telefone com DDD, ex.: (91) 98888-7777.';
+  if (tipo === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(k.trim())) return 'E-mail inválido.';
+  if (tipo === 'aleatoria' && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k.trim())) return 'A chave aleatória tem 36 caracteres, ex.: 123e4567-e89b-12d3-a456-426614174000.';
+  return '';
+}
+function pixPayload({chave, tipo, nome, cidade, valor, txid}) {
+  const key = pixKey(tipo, chave); if (!key) return '';
+  let p = tlv('00', '01') + tlv('26', tlv('00', 'br.gov.bcb.pix') + tlv('01', key)) + tlv('52', '0000') + tlv('53', '986');
+  if (valor > 0) p += tlv('54', Number(valor).toFixed(2));
+  p += tlv('58', 'BR') + tlv('59', norm(nome, 25) || 'RECEBEDOR') + tlv('60', norm(cidade, 15) || 'BRASIL');
+  p += tlv('62', tlv('05', String(txid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25) || '***')) + '6304';
+  return p + crc16(p);
+}
+function qrMatrix(text) { if (typeof qrcode !== 'function' || !text) return null; const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), m = []; for (let r = 0; r < n; r++) { const row = []; for (let c = 0; c < n; c++) row.push(q.isDark(r, c)); m.push(row); } return m; }
+function qrSvg(text) {
+  const m = qrMatrix(text); if (!m) return '<div style="width:150px;height:150px;display:grid;place-items:center;border:1px dashed #bbb;font-size:10px;text-align:center;padding:8px">QR Code indisponível sem conexão</div>';
+  const n = m.length, pad = 2; let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (m[r][c]) d += `M${c + pad} ${r + pad}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n + pad * 2} ${n + pad * 2}" shape-rendering="crispEdges" role="img" aria-label="QR Code Pix"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
+/* ======================= dados ======================= */
+const S = {perfil: {}, clientes: [], cobrancas: [], historico: []};
+const ARR = {cli: 'clientes', cob: 'cobrancas', log: 'historico'};
+/* Tudo fica no próprio dispositivo: localStorage do navegador + (opcional) uma pasta escolhida pelo usuário. Não há servidor. */
+const LS = 'lexpay.v1';
+function readLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); return j && typeof j === 'object' ? j : null; } catch { return null; } }
+function writeLocal() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch { toast('Não foi possível salvar neste navegador. Libere espaço ou faça um backup.'); } }
+function applyData(d) { S.perfil = d.perfil || {}; S.clientes = d.clientes || []; S.cobrancas = d.cobrancas || []; S.historico = d.historico || []; }
+async function put(kind, obj, quiet) {
+  if (kind === 'perfil') S.perfil = obj;
+  else { const arr = S[ARR[kind]]; const i = arr.findIndex(x => x.id === obj.id); i >= 0 ? arr[i] = obj : arr.push(obj); }
+  writeLocal(); scheduleBackup(); if (!quiet) render();
+}
+async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
+function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
+async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
+async function boot() {
+  const local = readLocal(); if (local) applyData(local);
+  try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
+  await loadDir();
+  render(); fillPerfil();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+/* ======================= pasta de cópias automáticas ======================= */
+const fsOK = 'showDirectoryPicker' in window;
+let autoDir = null, dirPerm = 'none';
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('lexpay', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function kv(key, val) { try { const d = await idb(); return await new Promise((res, rej) => { const tx = d.transaction('kv', val === undefined ? 'readonly' : 'readwrite'); const st = tx.objectStore('kv'); const r = val === undefined ? st.get(key) : (val === null ? st.delete(key) : st.put(val, key)); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch { return undefined; } }
+async function loadDir() { if (!fsOK) { renderDir(); return; } autoDir = (await kv('dir')) || null; dirPerm = autoDir ? await autoDir.queryPermission({mode: 'readwrite'}) : 'none'; renderDir(); }
+async function ensurePerm() { if (!autoDir) return false; dirPerm = await autoDir.queryPermission({mode: 'readwrite'}); if (dirPerm !== 'granted') dirPerm = await autoDir.requestPermission({mode: 'readwrite'}); renderDir(); return dirPerm === 'granted'; }
+function renderDir() {
+  const info = $('#dirInfo'), acts = $('#dirActs'), st = $('#dirState');
+  if (!fsOK) {
+    info.innerHTML = '<b>Pasta de cópias automáticas</b><div class="hint">Disponível no Chrome e no Edge do computador. Neste navegador (como no celular), os boletos são baixados normalmente e você usa o backup manual abaixo.</div>';
+    acts.innerHTML = ''; st.textContent = ''; return;
+  }
+  if (!autoDir) {
+    info.innerHTML = '<b>Pasta de cópias automáticas</b><div class="hint">Escolha uma pasta (por exemplo, no Google Drive ou OneDrive do computador). O Lex Pay vai salvar ali, sozinho, todos os boletos em PDF organizados por cliente e uma cópia atualizada de clientes, carnês e histórico.</div>';
+    acts.innerHTML = '<button type="button" class="btn sm pri" data-dir="pick">Escolher pasta</button>'; st.textContent = 'Cópias automáticas: desligadas'; return;
+  }
+  const ok = dirPerm === 'granted';
+  info.innerHTML = `<b>Pasta de cópias: ${esc(autoDir.name)}</b><div class="hint">${ok ? 'Ativa. Boletos vão para “Boletos/nome do cliente” e os dados para “Dados” (lexpay-backup.json e planilhas .csv).' : 'O navegador pede sua autorização de novo a cada vez que o Lex Pay é aberto. Toque em “Reconectar pasta”.'}</div>`;
+  acts.innerHTML = `${ok ? '<button type="button" class="btn sm" data-dir="now">Salvar cópia agora</button>' : '<button type="button" class="btn sm pri" data-dir="perm">Reconectar pasta</button>'}<button type="button" class="btn sm" data-dir="pick">Trocar pasta</button><button type="button" class="btn sm danger" data-dir="off">Desligar</button>`;
+  st.textContent = ok ? `Cópias automáticas em: ${autoDir.name}` : 'Cópias automáticas: reconecte a pasta no Perfil';
+}
+$('#dirActs').addEventListener('click', async e => {
+  const b = e.target.closest('[data-dir]'); if (!b) return;
+  try {
+    if (b.dataset.dir === 'pick') { const h = await window.showDirectoryPicker({id: 'lexpay', mode: 'readwrite', startIn: 'documents'}); autoDir = h; await kv('dir', h); dirPerm = 'granted'; renderDir(); await writeBackup(); logEv('perfil', `Pasta de cópias automáticas definida: ${h.name}`); toast('Pasta definida. Cópia salva.'); }
+    if (b.dataset.dir === 'perm') { if (await ensurePerm()) { await writeBackup(); toast('Pasta reconectada'); } }
+    if (b.dataset.dir === 'now') { await writeBackup(true); }
+    if (b.dataset.dir === 'off') { await kv('dir', null); autoDir = null; dirPerm = 'none'; renderDir(); toast('Cópias automáticas desligadas'); }
+  } catch (err) { if (err && err.name !== 'AbortError') toast('Não foi possível usar essa pasta. Escolha outra.'); }
+});
+async function writeFile(dir, name, data) { const fh = await dir.getFileHandle(name, {create: true}); const w = await fh.createWritable(); await w.write(data); await w.close(); }
+const csv = rows => '﻿' + rows.map(r => r.map(v => { v = String(v ?? ''); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
+function backupJSON() { return JSON.stringify({app: 'Lex Pay', versao: 1, salvoEm: new Date().toISOString(), perfil: S.perfil, clientes: S.clientes, cobrancas: S.cobrancas, historico: S.historico}, null, 1); }
+let backupT;
+function scheduleBackup() { if (!autoDir) return; clearTimeout(backupT); backupT = setTimeout(() => writeBackup(), 1500); }
+async function writeBackup(manual) {
+  if (!autoDir) return;
+  try {
+    if ((await autoDir.queryPermission({mode: 'readwrite'})) !== 'granted') { dirPerm = 'prompt'; renderDir(); return; }
+    const dir = await autoDir.getDirectoryHandle('Dados', {create: true});
+    await writeFile(dir, 'lexpay-backup.json', backupJSON());
+    await writeFile(dir, 'clientes.csv', csv([['Nome', 'CPF/CNPJ', 'Telefone', 'E-mail', 'Endereço'], ...S.clientes.map(c => [c.nome, fmtDoc(c.doc), c.telefone, c.email, c.endereco])]));
+    await writeFile(dir, 'parcelas.csv', csv([['Nº documento', 'Cliente', 'Serviço', 'Parcela', 'Vencimento', 'Valor', 'Situação', 'Pago em', 'Boleto emitido em'], ...S.cobrancas.flatMap(c => c.parcelas.map(p => [docNum(c, p), cliOf(c.clienteId)?.nome || '', c.descricao, `${p.n}/${c.parcelas.length}`, br(p.venc), String(Number(p.valor).toFixed(2)).replace('.', ','), ST[status(p)], p.pagoEm ? br(p.pagoEm) : '', p.emitidoEm ? br(p.emitidoEm) : '']))]));
+    await writeFile(dir, 'historico.csv', csv([['Data e hora', 'Tipo', 'Descrição'], ...[...S.historico].sort((a, b) => a.ts.localeCompare(b.ts)).map(h => [new Date(h.ts).toLocaleString('pt-BR'), TIPOS[h.tipo] || h.tipo, h.texto])]));
+    if (manual) toast(`Cópia salva em ${autoDir.name}/Dados`);
+  } catch { if (manual) toast('Não foi possível gravar na pasta. Reconecte ou escolha outra.'); }
+}
+async function saveBlob(filename, data, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], {type});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); return true;
+}
+$('#btnExport').addEventListener('click', async () => { if (await saveBlob(`Lex Pay backup ${today()}.json`, backupJSON(), 'application/json')) { logEv('perfil', 'Backup manual baixado'); toast('Backup gerado'); } });
+$('#importFile').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const r = new FileReader(); r.onload = () => {
+    let d; try { d = JSON.parse(r.result); } catch { toast('Arquivo inválido.'); return; }
+    if (!d || d.app !== 'Lex Pay' || !Array.isArray(d.clientes) || !Array.isArray(d.cobrancas)) { toast('Este arquivo não é um backup do Lex Pay.'); return; }
+    const box = $('#restoreBox'); box.hidden = false;
+    box.innerHTML = `<div class="hint">Backup de ${esc(d.salvoEm ? new Date(d.salvoEm).toLocaleString('pt-BR') : 'data desconhecida')}: ${d.clientes.length} clientes, ${d.cobrancas.length} carnês. Os dados atuais serão substituídos.</div><div class="actions" style="margin:0"><button type="button" class="btn sm danger armed" id="doRestore">Substituir pelos dados do backup</button><button type="button" class="btn sm" id="noRestore">Cancelar</button></div>`;
+    $('#noRestore').onclick = () => { box.hidden = true; box.innerHTML = ''; };
+    $('#doRestore').onclick = async () => { box.hidden = true; box.innerHTML = ''; await replaceAll({perfil: d.perfil || {}, clientes: d.clientes, cobrancas: d.cobrancas, historico: d.historico || []}); await logEv('perfil', 'Dados restaurados de um backup'); render(); toast('Backup restaurado'); };
+  }; r.readAsText(f);
+});
+
+/* ======================= regras de cobrança ======================= */
+const cliOf = id => S.clientes.find(c => c.id === id);
+const status = p => p.pago ? 'ok' : (p.venc < today() ? 'due' : 'open');
+const ST = {ok: 'Paga', due: 'Vencida', open: 'Em aberto'};
+const TIPOS = {emissao: 'Boleto emitido', pagamento: 'Pagamento', cobranca: 'Carnê', cliente: 'Cliente', perfil: 'Perfil e backup'};
+function gerarParcelas(total, n, primeiro) {
+  const base = Math.floor((total / n) * 100) / 100, arr = [];
+  for (let i = 0; i < n; i++) { const orig = addMonths(primeiro, i); arr.push({n: i + 1, valor: base, venc: diaUtil(orig), vencOriginal: orig, pago: false, pagoEm: '', emitidoEm: ''}); }
+  arr[n - 1].valor = Math.round((total - base * (n - 1)) * 100) / 100;
+  return arr;
+}
+const docNum = (cob, p) => `${String(cob.numero || 1).padStart(4, '0')}-${pad2(p.n)}`;
+const txidOf = (cob, p) => ('LEXPAY' + String(cob.numero || 1).padStart(4, '0') + 'P' + pad2(p.n) + String(cob.id).replace(/[^A-Za-z0-9]/g, '')).slice(0, 25);
+function payloadOf(cob, p, pf = S.perfil) { if (!pf.chave) return ''; return pixPayload({chave: pf.chave, tipo: pf.tipoChave || 'cpf', nome: pf.razao, cidade: pf.cidade, valor: p.valor, txid: txidOf(cob, p)}); }
+function instrucoes(cob, p, pf) {
+  const N = cob.parcelas.length, multa = cob.multa || pf.multa, juros = cob.juros || pf.juros, out = ['PAGAMENTO SOMENTE VIA PIX. NÃO ACEITAR OUTRA FORMA DE PAGAMENTO.'];
+  if (multa) out.push(`Após o vencimento, cobrar multa de ${multa}% sobre o valor da parcela.`);
+  if (juros) out.push(`Após o vencimento, cobrar juros de mora de ${juros}% ao mês, proporcionais aos dias de atraso.`);
+  if (p.vencOriginal && p.vencOriginal !== p.venc) out.push(`Vencimento antecipado de ${br(p.vencOriginal)} para ${br(p.venc)} (fim de semana ou feriado).`);
+  out.push(`Referente a: ${cob.descricao} - parcela ${p.n} de ${N}.`);
+  if (pf.instrucoes) out.push(pf.instrucoes);
+  return out;
+}
+const endOf = pf => [pf.endereco, [pf.cidade, pf.uf].filter(Boolean).join('/'), pf.cep && 'CEP ' + pf.cep].filter(Boolean).join(' · ');
+const consOf = pf => [pf.conselho, pf.conselhoNum].filter(Boolean).join(' ');
+const benefOf = pf => [pf.razao, consOf(pf)].filter(Boolean).join(' · ');
+
+/* ======================= boleto (prévia na tela) ======================= */
+function bolHTML(cob, p, pf = S.perfil, cli = cliOf(cob.clienteId) || {}) {
+  const N = cob.parcelas.length, num = docNum(cob, p), emissao = cob.emissao || today();
+  const useImg = pf.qrModo === 'imagem' && pf.qrImg, payload = useImg ? '' : payloadOf(cob, p, pf);
+  const qr = useImg ? `<img src="${esc(pf.qrImg)}" alt="QR Code Pix">` : payload ? qrSvg(payload) : '<div style="width:150px;height:150px;display:grid;place-items:center;border:1px dashed #bbb;font-size:10px;text-align:center;padding:8px">Cadastre a chave Pix no perfil</div>';
+  const head = (title, mono) => `<div class="bh"><div class="lg">${pf.logo ? `<img src="${esc(pf.logo)}" alt="Logo">` : esc(pf.razao || 'Seu nome')}</div><div class="px">PIX</div><div class="tt${mono ? ' mono' : ''}">${title}</div></div>`;
+  const cliLine = esc(cli.nome || '—') + (cli.doc ? ' · ' + esc(docLabel(cli.doc)) : '');
+  const end = endOf(pf);
+  return `<div class="bol"><div class="in">
+  ${head('Recibo do Pagador')}
+  <table><colgroup><col style="width:58%"><col style="width:21%"><col style="width:21%"></colgroup>
+    <tr><td><small>Beneficiário</small>${esc(benefOf(pf) || '—')}${pf.responsavel ? '<br><span style="font-size:9.5px">Resp.: ' + esc(pf.responsavel) + '</span>' : ''}</td><td><small>CPF/CNPJ</small>${esc(fmtDoc(pf.doc) || '—')}</td><td class="r"><small>Vencimento</small><div class="m big">${br(p.venc)}</div></td></tr>
+    <tr><td><small>Endereço do beneficiário</small>${esc(end || '—')}</td><td><small>Nº do documento</small>${num}</td><td class="r"><small>Valor do documento</small><div class="m big">${money(p.valor)}</div></td></tr>
+    <tr><td><small>Pagador</small>${cliLine}</td><td><small>Parcela</small>${p.n} de ${N}</td><td class="r"><small>(=) Valor cobrado</small><div class="m">&nbsp;</div></td></tr>
+    <tr><td colspan="2"><small>Referente a</small>${esc(cob.descricao || '—')}</td><td><small>Data do documento</small>${br(emissao)}</td></tr>
+  </table>
+  <div class="note"><span>Pagamento somente via Pix · Chave Pix: <b>${esc(pf.chave || '—')}</b></span><span>Autenticação: comprovante do Pix</span></div>
+  <div class="cut">Corte na linha pontilhada</div>
+  ${head('Chave Pix: ' + esc(pf.chave || '—'), true)}
+  <table><colgroup><col style="width:15%"><col style="width:17%"><col style="width:12%"><col style="width:9%"><col style="width:26%"><col style="width:21%"></colgroup>
+    <tr><td colspan="5"><small>Local de pagamento</small><b>PAGÁVEL SOMENTE VIA PIX, EM QUALQUER BANCO OU APLICATIVO DE PAGAMENTOS</b></td><td class="r"><small>Vencimento</small><div class="m big">${br(p.venc)}</div></td></tr>
+    <tr><td colspan="5"><small>Beneficiário</small>${esc([benefOf(pf), docLabel(pf.doc), end].filter(Boolean).join(' · ') || '—')}</td><td class="r"><small>Nº do documento</small><div class="m">${num}</div></td></tr>
+    <tr><td><small>Data do documento</small>${br(emissao)}</td><td><small>Nº do documento</small>${num}</td><td><small>Espécie doc.</small>DS</td><td><small>Aceite</small>N</td><td><small>Data do processamento</small>${br(today())}</td><td class="r"><small>Identificador Pix (TXID)</small><div class="m" style="font-size:9.5px">${esc(txidOf(cob, p))}</div></td></tr>
+    <tr><td><small>Uso do beneficiário</small>&nbsp;</td><td><small>Parcela</small>${p.n}/${N}</td><td><small>Espécie</small>R$</td><td><small>Quantidade</small>1</td><td><small>Valor</small>${money(p.valor)}</td><td class="r"><small>(=) Valor do documento</small><div class="m big">${money(p.valor)}</div></td></tr>
+    <tr><td colspan="5" rowspan="5" class="ins"><small>Instruções (texto de responsabilidade do beneficiário)</small>${instrucoes(cob, p, pf).map(t => `<p>${esc(t)}</p>`).join('')}</td><td class="r"><small>(-) Desconto / Abatimento</small>&nbsp;</td></tr>
+    <tr><td class="r"><small>(-) Outras deduções</small>&nbsp;</td></tr>
+    <tr><td class="r"><small>(+) Mora / Multa</small>&nbsp;</td></tr>
+    <tr><td class="r"><small>(+) Outros acréscimos</small>&nbsp;</td></tr>
+    <tr><td class="r"><small>(=) Valor cobrado</small>&nbsp;</td></tr>
+    <tr><td colspan="6"><small>Pagador</small><b>${cliLine}</b>${cli.endereco ? '<br>' + esc(cli.endereco) : ''}</td></tr>
+  </table>
+  <div class="ft">${qr}
+    <div><div class="fp">Ficha de pagamento Pix</div>
+      ${payload ? `<small>Pix copia e cola</small><div class="cc">${esc(payload)}</div>` : `<div class="cc">Leia o QR Code com o app do banco e informe o valor de ${money(p.valor)}.</div>`}
+      <div class="how">Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ' ou cole o código acima' : ''}. Confira se o recebedor é <b>${esc(pf.razao || '—')}</b> antes de confirmar.</div>
+    </div></div>
+  <div class="disc">Documento de cobrança emitido pelo próprio beneficiário no Lex Pay. Não é boleto bancário, não tem código de barras e não é pago em lotérica ou caixa: pague somente via Pix.</div>
+  </div></div>`;
+}
+const SAMPLE = {id: 'exemplo', numero: 1, descricao: 'Honorários advocatícios - ação de cobrança', clienteId: 'x', emissao: today(), parcelas: []};
+const SAMPLE_CLI = {nome: 'Maria Aparecida Souza', doc: '52998224725', endereco: 'Rua das Flores, 120, Centro'};
+
+/* ======================= boleto em PDF ======================= */
+const imgDims = (src, maxW, maxH) => new Promise(r => { const im = new Image(); im.onload = () => { const k = Math.min(maxW / im.width, maxH / im.height); r([im.width * k, im.height * k]); }; im.onerror = () => r(null); im.src = src; });
+function drawBoleto(doc, cob, p, pf, cli, logoD) {
+  const INK = [20, 19, 16], MUTE = [91, 86, 71], GOLD = [168, 131, 47], FILL = [246, 241, 227], L = 10, R = 200;
+  const N = cob.parcelas.length, num = docNum(cob, p), emissao = cob.emissao || today(), end = endOf(pf);
+  const clean = s => String(s ?? '').replace(/[—–]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[^\x20-\xFF]/g, '');
+  const fit = (s, w, size, bold, font = 'helvetica') => { doc.setFont(font, bold ? 'bold' : 'normal'); doc.setFontSize(size); s = clean(s); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '...') > w) s = s.slice(0, -1); return s + '...'; };
+  const txt = (s, x, y, o = {}) => { doc.setFont(o.font || 'helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(o.s || 8); doc.setTextColor(...(o.c || INK)); doc.text(o.raw ? s : clean(s), x, y, o.a ? {align: o.a} : undefined); };
+  const cell = (x, y, w, h, label, val, o = {}) => {
+    doc.setLineWidth(.25); doc.setDrawColor(...INK);
+    if (o.fill) { doc.setFillColor(...FILL); doc.rect(x, y, w, h, 'FD'); } else doc.rect(x, y, w, h);
+    txt(label, x + 1.2, y + 2.7, {s: 5.8, c: MUTE});
+    if (val !== undefined && val !== '') { const s = o.s || 8.5; txt(fit(val, w - 3, s, o.b), o.right ? x + w - 1.5 : x + 1.5, y + h - 2.3, {s, b: o.b, a: o.right ? 'right' : undefined, raw: true}); }
+  };
+  const header = (y, title, mono) => {
+    if (pf.logo && logoD) { try { doc.addImage(pf.logo, 'PNG', L, y + 1 + (10 - logoD[1]) / 2, logoD[0], logoD[1]); } catch {} }
+    else txt(fit(pf.razao, 38, 9, true), L, y + 8, {s: 9, b: 1, raw: true});
+    doc.setDrawColor(...INK); doc.setLineWidth(.6); doc.line(L + 40, y + 1, L + 40, y + 12); doc.line(L + 62, y + 1, L + 62, y + 12);
+    txt('PIX', L + 51, y + 9, {s: 16, b: 1, c: GOLD, a: 'center'});
+    const font = mono ? 'courier' : 'helvetica', s = mono ? 9.5 : 10.5;
+    txt(fit(title, 124, s, true, font), R, y + 8.6, {s, b: 1, a: 'right', font, raw: true});
+    doc.setLineWidth(.6); doc.line(L, y + 12, R, y + 12); doc.setLineWidth(.25);
+  };
+  const cliLine = (cli.nome || '—') + (cli.doc ? ' · ' + docLabel(cli.doc) : '');
+  // ---- Recibo do pagador ----
+  header(10, 'RECIBO DO PAGADOR');
+  let y = 22;
+  cell(L, y, 110, 10, 'Beneficiário', benefOf(pf) + (pf.responsavel ? ' · Resp.: ' + pf.responsavel : '')); cell(L + 110, y, 40, 10, 'CPF/CNPJ', fmtDoc(pf.doc)); cell(L + 150, y, 40, 10, 'Vencimento', br(p.venc), {right: 1, b: 1, fill: 1, s: 9.5}); y += 10;
+  cell(L, y, 110, 10, 'Endereço do beneficiário', end); cell(L + 110, y, 40, 10, 'Nº do documento', num); cell(L + 150, y, 40, 10, 'Valor do documento', money(p.valor), {right: 1, b: 1, fill: 1, s: 9.5}); y += 10;
+  cell(L, y, 110, 10, 'Pagador', cliLine); cell(L + 110, y, 40, 10, 'Parcela', `${p.n} de ${N}`); cell(L + 150, y, 40, 10, '(=) Valor cobrado', '', {fill: 1}); y += 10;
+  cell(L, y, 150, 10, 'Referente a', cob.descricao); cell(L + 150, y, 40, 10, 'Data do documento', br(emissao));
+  txt(fit(`Pagamento somente via Pix · Chave Pix: ${pf.chave || '—'}`, 130, 7.5), L, 66.5, {s: 7.5, raw: true});
+  txt('Autenticação: comprovante do Pix', R, 66.5, {s: 6.5, c: MUTE, a: 'right'});
+  doc.setLineDashPattern([1.5, 1.2], 0); doc.setDrawColor(...MUTE); doc.line(4, 75, 206, 75); doc.setLineDashPattern([], 0);
+  txt('Corte na linha pontilhada', R, 73.5, {s: 6, c: MUTE, a: 'right'});
+  // ---- Ficha de pagamento ----
+  header(80, `Chave Pix: ${pf.chave || '—'}`, true);
+  y = 92;
+  cell(L, y, 150, 10, 'Local de pagamento', 'PAGÁVEL SOMENTE VIA PIX, EM QUALQUER BANCO OU APLICATIVO DE PAGAMENTOS', {b: 1, s: 7.6}); cell(L + 150, y, 40, 10, 'Vencimento', br(p.venc), {right: 1, b: 1, fill: 1, s: 10.5}); y += 10;
+  cell(L, y, 150, 10, 'Beneficiário', [benefOf(pf), docLabel(pf.doc), end].filter(Boolean).join(' · '), {s: 7.8}); cell(L + 150, y, 40, 10, 'Nº do documento', num, {right: 1, fill: 1}); y += 10;
+  let x = L; [[30, 'Data do documento', br(emissao)], [35, 'Nº do documento', num], [25, 'Espécie doc.', 'DS'], [20, 'Aceite', 'N'], [40, 'Data do processamento', br(today())]].forEach(([w, l, v]) => { cell(x, y, w, 10, l, v); x += w; });
+  cell(L + 150, y, 40, 10, 'Identificador Pix (TXID)', txidOf(cob, p), {right: 1, fill: 1, s: 6.6}); y += 10;
+  x = L; [[30, 'Uso do beneficiário', ''], [35, 'Parcela', `${p.n}/${N}`], [25, 'Espécie', 'R$'], [20, 'Quantidade', '1'], [40, 'Valor', money(p.valor)]].forEach(([w, l, v]) => { cell(x, y, w, 10, l, v); x += w; });
+  cell(L + 150, y, 40, 10, '(=) Valor do documento', money(p.valor), {right: 1, b: 1, fill: 1, s: 10}); y += 10;
+  doc.setDrawColor(...INK); doc.rect(L, y, 150, 50); txt('Instruções (texto de responsabilidade do beneficiário)', L + 1.2, y + 2.7, {s: 5.8, c: MUTE});
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...INK);
+  const ins = instrucoes(cob, p, pf).flatMap(t => doc.splitTextToSize(clean(t), 146)); doc.text(ins.slice(0, 12), L + 1.5, y + 6.8, {lineHeightFactor: 1.3});
+  ['(-) Desconto / Abatimento', '(-) Outras deduções', '(+) Mora / Multa', '(+) Outros acréscimos', '(=) Valor cobrado'].forEach((l, k) => cell(L + 150, y + k * 10, 40, 10, l, '', {fill: 1}));
+  y += 50;
+  doc.rect(L, y, 190, 17); txt('Pagador', L + 1.2, y + 2.7, {s: 5.8, c: MUTE});
+  txt(fit(cliLine, 186, 9, true), L + 1.5, y + 8, {s: 9, b: 1, raw: true});
+  if (cli.endereco) txt(fit(cli.endereco, 186, 7.6), L + 1.5, y + 13, {s: 7.6, raw: true});
+  y += 17;
+  // QR Code no lugar do código de barras
+  const useImg = pf.qrModo === 'imagem' && pf.qrImg, payload = useImg ? '' : payloadOf(cob, p, pf), Q = 50, qy = y + 4;
+  if (useImg) { try { doc.addImage(pf.qrImg, 'PNG', L, qy, Q, Q); } catch {} }
+  else if (payload) {
+    const m = qrMatrix(payload);
+    if (m) { // vetorial: une módulos vizinhos de cada linha e sobrepõe as linhas para não aparecer fresta
+      const n = m.length, cs = Q / (n + 4); doc.setFillColor(0, 0, 0);
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { if (!m[r][c]) continue; let e = c; while (e + 1 < n && m[r][e + 1]) e++; doc.rect(L + (c + 2) * cs, qy + (r + 2) * cs, (e - c + 1) * cs, cs + .12, 'F'); c = e; }
+    }
+  }
+  const x2 = L + Q + 6, w2 = R - x2;
+  txt('Ficha de pagamento Pix', R, y + 4.5, {s: 8.5, b: 1, c: GOLD, a: 'right'});
+  let ly = y + 10;
+  if (payload) {
+    txt('PIX COPIA E COLA', x2, ly, {s: 6, c: MUTE}); doc.setFont('courier', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...INK);
+    const pl = doc.splitTextToSize(payload, w2); doc.text(pl, x2, ly + 4); ly += 4 + pl.length * 3.2 + 3;
+  } else { txt(fit(`Leia o QR Code com o app do banco e informe o valor de ${money(p.valor)}.`, w2, 8.5, true), x2, ly + 2, {s: 8.5, b: 1, raw: true}); ly += 8; }
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...INK);
+  const how = doc.splitTextToSize(clean(`Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ' ou cole o código acima' : ''}. Confira se o recebedor é ${pf.razao || '—'} antes de confirmar.`), w2);
+  doc.text(how, x2, ly + 1, {lineHeightFactor: 1.3});
+  doc.setDrawColor(220, 220, 220); doc.line(L, 278, R, 278);
+  doc.setFontSize(6.4); doc.setTextColor(...MUTE);
+  doc.text(doc.splitTextToSize(clean(`Documento de cobrança emitido pelo próprio beneficiário no Lex Pay em ${br(today())}. Não é boleto bancário, não tem código de barras e não é pago em lotérica ou caixa: pague somente via Pix.`), 190), L, 282);
+}
+async function pdfBlob(cob, parcelas) {
+  const {jsPDF} = window.jspdf || {}; if (!jsPDF) throw new Error('jspdf');
+  const pf = S.perfil, cli = cliOf(cob.clienteId) || {};
+  const doc = new jsPDF({unit: 'mm', format: 'a4'});
+  const logoD = pf.logo ? await imgDims(pf.logo, 38, 10) : null;
+  parcelas.forEach((p, i) => { if (i) doc.addPage(); drawBoleto(doc, cob, p, pf, cli, logoD); });
+  doc.setProperties({title: `Boletos - ${cli.nome || ''}`, creator: 'Lex Pay', subject: cob.descricao || ''});
+  return doc.output('blob');
+}
+
+/* ======================= emissão (sempre em PDF) ======================= */
+const fileName = (cob, p) => { const cli = cliOf(cob.clienteId) || {}, N = cob.parcelas.length; return `Boleto ${pad2(p.n)} de ${pad2(N)} - venc ${br(p.venc).replace(/\//g, '-')} - ${safeName(cli.nome || 'cliente', 60)}.pdf`; };
+const bundleName = (cob, ps) => { const cli = cliOf(cob.clienteId) || {}; return ps.length === 1 ? fileName(cob, ps[0]) : `Boletos ${ps.length} parcelas - carne ${String(cob.numero || 1).padStart(4, '0')} - ${safeName(cli.nome || 'cliente', 60)}.pdf`; };
+// Escolhe o destino ANTES de qualquer espera, enquanto o clique ainda vale como gesto do usuário.
+async function prepDest(cob, ps) {
+  if (autoDir) { try { if (await ensurePerm()) return {kind: 'auto'}; } catch {} }
+  try {
+    if (ps.length > 1 && window.showDirectoryPicker) return {kind: 'dir', dir: await window.showDirectoryPicker({id: 'lexpay-boletos', mode: 'readwrite', startIn: 'documents'})};
+    if (window.showSaveFilePicker) return {kind: 'file', fh: await window.showSaveFilePicker({suggestedName: bundleName(cob, ps), types: [{description: 'Boleto em PDF', accept: {'application/pdf': ['.pdf']}}]})};
+  } catch (e) { if (e && e.name === 'AbortError') return null; }
+  return {kind: 'download'};
+}
+async function emitir(cobId, idxs, dest) {
+  const cob = S.cobrancas.find(c => c.id === cobId); if (!cob) return;
+  const ps = idxs.map(i => cob.parcelas[i]);
+  if (!dest) { toast('Emissão cancelada. Você pode emitir pelo carnê quando quiser.'); return; }
+  const cli = cliOf(cob.clienteId) || {};
+  let where = '';
+  try {
+    if (dest.kind === 'auto' || dest.kind === 'dir') {
+      let dir = dest.dir;
+      if (dest.kind === 'auto') { dir = await (await autoDir.getDirectoryHandle('Boletos', {create: true})).getDirectoryHandle(safeName(cli.nome), {create: true}); where = `${autoDir.name}/Boletos/${safeName(cli.nome)}`; }
+      else where = dir.name;
+      for (const p of ps) await writeFile(dir, fileName(cob, p), await pdfBlob(cob, [p]));
+    } else {
+      const blob = await pdfBlob(cob, ps);
+      if (dest.kind === 'file') { const w = await dest.fh.createWritable(); await w.write(blob); await w.close(); where = dest.fh.name; }
+      else { if (!(await saveBlob(bundleName(cob, ps), blob, 'application/pdf'))) return; where = 'Downloads'; }
+      if (autoDir && dest.kind !== 'auto' && dirPerm === 'granted') { const dir = await (await autoDir.getDirectoryHandle('Boletos', {create: true})).getDirectoryHandle(safeName(cli.nome), {create: true}); for (const p of ps) await writeFile(dir, fileName(cob, p), await pdfBlob(cob, [p])); }
+    }
+  } catch (e) { toast(e && e.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet e tente de novo.' : 'Não foi possível salvar os boletos. Tente outra pasta.'); return; }
+  const nc = structuredClone(cob); for (const i of idxs) nc.parcelas[i].emitidoEm = today();
+  await put('cob', nc, true);
+  await logEv('emissao', `${ps.length === 1 ? 'Boleto da parcela ' + ps[0].n + '/' + cob.parcelas.length : ps.length + ' boletos'} em PDF para ${cli.nome || 'cliente'} (${money(ps.reduce((s, p) => s + Number(p.valor), 0))}) salvos em ${where}`, {cobId: cob.id, cliId: cob.clienteId});
+  render();
+  toast(`${ps.length === 1 ? 'Boleto salvo' : ps.length + ' boletos salvos'} em PDF${where && where !== 'Downloads' ? ' em ' + where : ''}`);
+}
+function checkPerfil() { if (!S.perfil.razao || !(S.perfil.chave || S.perfil.qrImg)) { toast('Complete o perfil (nome e chave Pix) antes de emitir.'); location.hash = 'perfil'; return false; } return true; }
+async function emitirClick(cobId, idxs, btn) {
+  if (!checkPerfil()) return;
+  const cob = S.cobrancas.find(c => c.id === cobId); if (!cob || !idxs.length) return;
+  const dest = await prepDest(cob, idxs.map(i => cob.parcelas[i]));
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Gerando PDF…'; }
+  try { await emitir(cobId, idxs, dest); } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = btn.dataset.t; } }
+}
+
+function mensagem(cob, p) {
+  const cli = cliOf(cob.clienteId) || {}, N = cob.parcelas.length, pl = payloadOf(cob, p);
+  return `Olá, ${cli.nome ? cli.nome.split(' ')[0] : ''}! Segue o boleto Pix da parcela ${p.n}/${N} referente a ${cob.descricao}.\n\nValor: ${money(p.valor)}\nVencimento: ${br(p.venc)}\nNº do documento: ${docNum(cob, p)}\n\nPagamento somente via Pix.${pl ? `\nPix copia e cola:\n${pl}` : ''}\n\nChave Pix: ${S.perfil.chave || ''}\n${S.perfil.razao || ''}`;
+}
+
+/* ======================= telas ======================= */
+const TABS = ['cobrancas', 'clientes', 'historico', 'perfil', 'sobre'];
+function route() {
+  let h = location.hash.slice(1); if (!TABS.includes(h)) h = S.perfil.razao ? 'cobrancas' : 'perfil';
+  TABS.forEach(t => { $('#v-' + t).hidden = t !== h; const a = document.querySelector(`[data-tab="${t}"]`); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+window.addEventListener('hashchange', route);
+function render() { renderStats(); renderCob(); renderCli(); renderHist(); renderPreview(); route(); if (openId) openCob(openId, true); }
+function renderStats() {
+  const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
+  const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  $('#stats').innerHTML = `<div class="stat"><span>A receber</span><b>${money(sum(ab))}</b><small>${pl(ab.length, 'parcela')} em aberto</small></div>
+    <div class="stat due"><span>Vencidas</span><b>${money(sum(ven))}</b><small>${pl(ven.length, 'parcela')}</small></div>
+    <div class="stat"><span>Recebido neste mês</span><b>${money(sum(rec))}</b><small>${pl(rec.length, 'pagamento')}</small></div>`;
+}
+function cobRow(c) {
+  const cli = cliOf(c.clienteId) || {}, N = c.parcelas.length, pagas = c.parcelas.filter(p => p.pago).length, prox = c.parcelas.find(p => !p.pago), st = prox ? status(prox) : 'ok', total = c.parcelas.reduce((s, p) => s + Number(p.valor), 0);
+  return `<div class="row" data-cob="${esc(c.id)}" tabindex="0" role="button">
+    <div><div class="t">${esc(cli.nome || 'Cliente removido')} <span class="s">· nº ${String(c.numero || 1).padStart(4, '0')}</span></div><div class="s">${esc(c.descricao)}</div>
+      <div class="bar"><i style="width:${(pagas / N * 100).toFixed(1)}%"></i></div><div class="s">${pagas} de ${N} pagas</div></div>
+    <div class="r"><div class="t">${money(total)}</div>${prox ? `<span class="pill ${st}">${st === 'due' ? 'Vencida ' : 'Próx. '}${br(prox.venc)}</span>` : '<span class="pill ok">Quitado</span>'}</div></div>`;
+}
+function renderCob() {
+  const el = $('#cobList');
+  if (!S.cobrancas.length) { el.innerHTML = `<div class="empty"><b>Nenhuma cobrança ainda</b>${S.perfil.razao ? 'Toque em “Nova cobrança” para gerar o primeiro carnê de boletos Pix.' : 'Comece pelo seu perfil: nome, CPF/CNPJ e chave Pix.'}</div>`; return; }
+  el.innerHTML = '<div class="list">' + [...S.cobrancas].sort((a, b) => (b.numero || 0) - (a.numero || 0)).map(cobRow).join('') + '</div>';
+}
+function renderCli() {
+  const q = ($('#busca').value || '').toLowerCase().trim(), qd = digits(q), el = $('#cliList');
+  if (!S.clientes.length) { el.innerHTML = '<div class="empty"><b>Nenhum cliente cadastrado</b>Cadastre quem vai receber as cobranças.</div>'; return; }
+  const list = S.clientes.filter(c => !q || (c.nome || '').toLowerCase().includes(q) || (qd && (digits(c.doc).includes(qd) || digits(c.telefone).includes(qd)))).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+  if (!list.length) { el.innerHTML = '<div class="empty"><b>Nada encontrado</b>Tente outro nome ou número.</div>'; return; }
+  el.innerHTML = '<div class="list">' + list.map(c => { const ab = S.cobrancas.filter(x => x.clienteId === c.id).flatMap(x => x.parcelas).filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
+    return `<div class="row" data-cli="${esc(c.id)}" tabindex="0" role="button"><div><div class="t">${esc(c.nome)}</div><div class="s">${esc([c.doc && fmtDoc(c.doc), c.telefone].filter(Boolean).join(' · ') || 'Sem documento')}</div></div><div class="r"><div class="t">${money(ab)}</div><div class="s">em aberto</div></div></div>`; }).join('') + '</div>';
+}
+function renderHist() {
+  const q = ($('#hBusca').value || '').toLowerCase().trim(), t = $('#hTipo').value, el = $('#histList');
+  const list = [...S.historico].filter(h => (!t || h.tipo === t) && (!q || (h.texto || '').toLowerCase().includes(q))).sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 400);
+  if (!list.length) { el.innerHTML = `<div class="empty"><b>${S.historico.length ? 'Nada encontrado' : 'Histórico vazio'}</b>${S.historico.length ? 'Tente outro filtro.' : 'Cadastros, carnês, boletos emitidos e pagamentos aparecem aqui.'}</div>`; return; }
+  let day = '', out = '';
+  for (const h of list) { const d = new Date(h.ts), dk = ymd(d); if (dk !== day) { day = dk; out += `<div class="day">${dk === today() ? 'Hoje' : br(dk)}</div>`; }
+    out += `<div class="ev"><time>${pad2(d.getHours())}:${pad2(d.getMinutes())}</time><div>${esc(h.texto)}</div><div class="r"><span class="pill ${h.tipo === 'pagamento' ? 'ok' : 'open'}">${esc(TIPOS[h.tipo] || h.tipo)}</span>${h.cobId && S.cobrancas.some(c => c.id === h.cobId) ? ` <button class="btn sm" type="button" data-cob="${esc(h.cobId)}">Abrir</button>` : ''}</div></div>`; }
+  el.innerHTML = out;
+}
+$('#hBusca').addEventListener('input', renderHist); $('#hTipo').addEventListener('change', renderHist);
+$('#histList').addEventListener('click', e => { const b = e.target.closest('[data-cob]'); if (b) openCob(b.dataset.cob); });
+function renderPreview() { const pf = readPerfilForm(); SAMPLE.parcelas = gerarParcelas(3600, 6, addMonths(today(), 1)); $('#perfilPreview').innerHTML = bolHTML(SAMPLE, SAMPLE.parcelas[0], pf, SAMPLE_CLI); }
+$('#busca').addEventListener('input', renderCli);
+
+/* ---------- perfil ---------- */
+let perfilDirty = false, tmpLogo = '', tmpQr = '';
+const PF = ['razao', 'responsavel', 'doc', 'conselho', 'conselhoNum', 'telefone', 'email', 'tipoChave', 'chave', 'qrModo', 'endereco', 'cidade', 'uf', 'cep', 'multa', 'juros', 'feriados', 'instrucoes'];
+function fillPerfil() { const f = $('#fPerfil'), p = S.perfil; PF.forEach(k => { if (f.elements[k]) f.elements[k].value = p[k] ?? (k === 'tipoChave' ? 'cpf' : k === 'qrModo' ? 'auto' : ''); }); tmpLogo = p.logo || ''; tmpQr = p.qrImg || ''; showImgs(); perfilDirty = false; renderPreview(); }
+function readPerfilForm() { const f = $('#fPerfil'), o = {...S.perfil}; PF.forEach(k => { if (f.elements[k]) o[k] = f.elements[k].value.trim(); }); o.uf = (o.uf || '').toUpperCase(); o.logo = tmpLogo || ''; o.qrImg = tmpQr || ''; return o; }
+function showImgs() {
+  $('#logoImg').hidden = !tmpLogo; $('#logoPh').hidden = !!tmpLogo; $('#logoDel').hidden = !tmpLogo; if (tmpLogo) $('#logoImg').src = tmpLogo;
+  $('#qrImg').hidden = !tmpQr; $('#qrPh').hidden = !!tmpQr; $('#qrDel').hidden = !tmpQr; if (tmpQr) $('#qrImg').src = tmpQr;
+}
+function loadImage(file, max) {
+  return new Promise((res, rej) => {
+    if (!file || !file.type.startsWith('image/')) return rej(new Error('tipo'));
+    const r = new FileReader(); r.onerror = rej;
+    r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL('image/png')); }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+const setLogo = v => tmpLogo = v, setQr = v => tmpQr = v;
+async function takeImg(file, max, set) { try { set(await loadImage(file, max)); perfilDirty = true; showImgs(); renderPreview(); } catch { toast('Escolha uma imagem PNG ou JPG.'); } }
+$('#logoFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeImg(f, 480, setLogo); });
+$('#qrFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeImg(f, 600, setQr); });
+for (const [zone, max, set] of [['#dropLogo', 480, setLogo], ['#dropQr', 600, setQr]]) { const z = $(zone); z.addEventListener('dragover', e => e.preventDefault()); z.addEventListener('drop', e => { e.preventDefault(); takeImg(e.dataTransfer.files[0], max, set); }); }
+$('#logoDel').addEventListener('click', () => { tmpLogo = ''; perfilDirty = true; showImgs(); renderPreview(); });
+$('#qrDel').addEventListener('click', () => { tmpQr = ''; perfilDirty = true; showImgs(); renderPreview(); });
+$('#p_doc').addEventListener('input', e => { e.target.value = fmtDoc(e.target.value); });
+$('#p_tel').addEventListener('input', e => { e.target.value = fmtTel(e.target.value); });
+$('#p_cep').addEventListener('input', e => { e.target.value = digits(e.target.value).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2'); });
+$('#fPerfil').addEventListener('input', e => { if (e.target.closest('#dirBox, #restoreBox') || e.target.id === 'importFile') return; perfilDirty = true; renderPreview(); });
+$('#fPerfil').addEventListener('submit', async e => {
+  e.preventDefault(); const p = readPerfilForm(); let ok = true;
+  const setErr = (id, msg) => { $('#' + id + '_err').textContent = msg; $('#' + id).classList.toggle('bad', !!msg); if (msg) ok = false; };
+  setErr('p_doc', docOk(p.doc) ? '' : 'CPF ou CNPJ inválido.');
+  setErr('p_chave', p.qrModo === 'imagem' && !p.chave ? '' : keyError(p.tipoChave, p.chave));
+  if (!p.razao || !p.responsavel) { ok = false; toast('Preencha razão social e responsável.'); }
+  else if (p.qrModo === 'auto' && !p.cidade) { ok = false; toast('Informe a cidade: ela entra no QR Code Pix.'); }
+  else if (p.qrModo === 'imagem' && !p.qrImg) { ok = false; toast('Envie a imagem do QR Code ou escolha o QR automático.'); }
+  if (!ok) return;
+  const first = !S.perfil.razao;
+  await put('perfil', p); ferCache.clear(); perfilDirty = false; $('#perfilMsg').textContent = 'Perfil salvo.';
+  await logEv('perfil', first ? 'Perfil do prestador cadastrado' : 'Perfil do prestador atualizado'); renderHist();
+  toast('Perfil salvo');
+});
+
+/* ---------- janelas ---------- */
+let openId = null;
+function sheet(html) { const o = $('#overlay'); o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; o.hidden = false; document.body.style.overflow = 'hidden'; }
+function closeSheet() { const o = $('#overlay'); o.hidden = true; o.innerHTML = ''; document.body.style.overflow = ''; openId = null; }
+$('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay' || e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#overlay').hidden) closeSheet(); });
+function armDelete(btn, fn) { btn.addEventListener('click', () => { if (btn.classList.contains('armed')) return fn(); btn.classList.add('armed'); btn.textContent = 'Confirmar exclusão'; setTimeout(() => { if (btn.isConnected) { btn.classList.remove('armed'); btn.textContent = 'Excluir'; } }, 4000); }); }
+
+/* ---------- cliente ---------- */
+function cliForm(c = {}, onSaved) {
+  const cobs = c.id ? S.cobrancas.filter(x => x.clienteId === c.id) : [];
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>${c.id ? 'Cliente' : 'Novo cliente'}</h2>
+  <form id="fCli" novalidate style="margin-top:18px"><div class="grid">
+    <div class="f"><label for="c_nome">Nome completo <em>*</em></label><input id="c_nome" name="nome" required value="${esc(c.nome)}"></div>
+    <div class="f c3"><label for="c_doc">CPF / CNPJ</label><input id="c_doc" name="doc" inputmode="numeric" value="${esc(c.doc ? fmtDoc(c.doc) : '')}"><span class="err" id="c_doc_err"></span></div>
+    <div class="f c3"><label for="c_tel">Telefone / WhatsApp</label><input id="c_tel" name="telefone" inputmode="tel" value="${esc(c.telefone)}"></div>
+    <div class="f"><label for="c_email">E-mail</label><input id="c_email" name="email" type="email" value="${esc(c.email)}"></div>
+    <div class="f"><label for="c_end">Endereço</label><input id="c_end" name="endereco" value="${esc(c.endereco)}"></div>
+  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? '<button class="btn" type="button" id="cCob">+ Nova cobrança</button><button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div></form>
+  ${c.id ? `<h3 style="margin:26px 0 8px">Histórico de cobranças</h3>${cobs.length ? '<div class="list">' + cobs.sort((a, b) => (b.numero || 0) - (a.numero || 0)).map(cobRow).join('') + '</div>' : '<div class="empty">Nenhuma cobrança para este cliente.</div>'}` : ''}`);
+  $('#c_doc').addEventListener('input', e => e.target.value = fmtDoc(e.target.value));
+  $('#c_tel').addEventListener('input', e => e.target.value = fmtTel(e.target.value));
+  if (c.id) {
+    armDelete($('#cDel'), async () => { if (S.cobrancas.some(x => x.clienteId === c.id)) { toast('Este cliente tem cobranças. Exclua-as antes.'); return; } closeSheet(); await del('cli', c.id); await logEv('cliente', `Cliente excluído: ${c.nome}`); renderHist(); toast('Cliente excluído'); });
+    $('#cCob').addEventListener('click', () => cobForm({clienteId: c.id}));
+    $('#overlay .sheet').addEventListener('click', e => { const r = e.target.closest('[data-cob]'); if (r) openCob(r.dataset.cob); });
+  }
+  $('#fCli').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target.elements;
+    const o = {...c, id: c.id || uid(), nome: f.nome.value.trim(), doc: digits(f.doc.value), telefone: f.telefone.value.trim(), email: f.email.value.trim(), endereco: f.endereco.value.trim()};
+    if (!o.nome) { $('#c_nome').classList.add('bad'); toast('Informe o nome do cliente.'); return; }
+    if (o.doc && !docOk(o.doc)) { $('#c_doc_err').textContent = 'CPF ou CNPJ inválido.'; $('#c_doc').classList.add('bad'); return; }
+    await put('cli', o); await logEv('cliente', `${c.id ? 'Cliente atualizado' : 'Cliente cadastrado'}: ${o.nome}`, {cliId: o.id}); renderHist();
+    toast('Cliente salvo'); if (onSaved) onSaved(o); else closeSheet();
+  });
+  setTimeout(() => { if (!c.id) $('#c_nome').focus(); }, 30);
+}
+$('#btnNovoCli').addEventListener('click', () => cliForm());
+$('#cliList').addEventListener('click', e => { const r = e.target.closest('[data-cli]'); if (r) cliForm(cliOf(r.dataset.cli)); });
+
+/* ---------- nova cobrança ---------- */
+function cobForm(pre = {}) {
+  if (!S.perfil.razao) { toast('Preencha seu perfil primeiro.'); location.hash = 'perfil'; return; }
+  const opts = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${esc(c.id)}"${pre.clienteId === c.id ? ' selected' : ''}>${esc(c.nome)}</option>`).join('');
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>Nova cobrança</h2><p class="hint" style="margin:4px 0 18px">Gera o carnê e emite de uma vez todos os boletos em PDF, um por parcela. Vencimentos em fim de semana ou feriado são antecipados para o dia útil anterior.</p>
+  <form id="fCob" novalidate><div class="grid">
+    <div class="f c4"><label for="k_cli">Cliente <em>*</em></label><select id="k_cli" name="cli"><option value="">Selecione…</option>${opts}</select></div>
+    <div class="f c2" style="justify-content:flex-end"><button class="btn" type="button" id="kNovoCli">+ Cadastrar cliente</button></div>
+    <div class="f"><label for="k_desc">Serviço / referente a <em>*</em></label><input id="k_desc" name="desc" placeholder="Ex.: Honorários advocatícios - processo nº ..." value="${esc(pre.descricao || '')}"></div>
+    <div class="f c2"><label for="k_total">Valor total (R$) <em>*</em></label><input id="k_total" name="total" inputmode="decimal" placeholder="3.600,00" value="${esc(pre.total || '')}"></div>
+    <div class="f c2"><label for="k_n">Nº de parcelas <em>*</em></label><input id="k_n" name="n" type="number" min="1" max="120" value="${esc(pre.n || 10)}"></div>
+    <div class="f c2"><label for="k_venc">1º vencimento <em>*</em></label><input id="k_venc" name="venc" type="date" value="${esc(pre.venc || addMonths(today(), 1))}"></div>
+    <div class="f c3"><label for="k_multa">Multa (%)</label><input id="k_multa" name="multa" inputmode="decimal" value="${esc(S.perfil.multa || '')}"></div>
+    <div class="f c3"><label for="k_juros">Juros ao mês (%)</label><input id="k_juros" name="juros" inputmode="decimal" value="${esc(S.perfil.juros || '')}"></div>
+  </div>
+  <div class="calc" id="kCalc"></div>
+  <div class="actions"><button class="btn pri" type="submit" id="kGo">Gerar carnê e emitir boletos em PDF</button><span class="hint">${autoDir ? `Os PDFs vão para a pasta ${esc(autoDir.name)}/Boletos.` : fsOK ? 'Você escolhe a pasta onde salvar.' : 'Os PDFs são baixados no aparelho.'}</span></div></form>`);
+  const f = $('#fCob').elements;
+  const calc = () => {
+    const t = parseMoney(f.total.value), n = Math.max(1, Math.min(120, parseInt(f.n.value) || 1));
+    if (!t || !f.venc.value) { $('#kCalc').textContent = 'Informe o valor total e o 1º vencimento para ver as parcelas.'; return; }
+    const ps = gerarParcelas(t, n, f.venc.value), last = ps[n - 1], adj = ps.filter(p => p.venc !== p.vencOriginal).length;
+    $('#kCalc').innerHTML = `<b>${n}×</b> de <b>${money(ps[0].valor)}</b>${last.valor !== ps[0].valor ? ` (última de <b>${money(last.valor)}</b>)` : ''} · total <b>${money(t)}</b>${adj ? ` · ${adj} vencimento${adj > 1 ? 's' : ''} antecipado${adj > 1 ? 's' : ''} para dia útil` : ''}
+      <div class="chips">${ps.map(p => `<span class="${p.venc !== p.vencOriginal ? 'a' : ''}" title="${p.venc !== p.vencOriginal ? 'Antecipado de ' + br(p.vencOriginal) : ''}">${p.n}ª ${br(p.venc)}</span>`).join('')}</div>`;
+  };
+  $('#fCob').addEventListener('input', calc); calc();
+  $('#kNovoCli').addEventListener('click', () => { const keep = {descricao: f.desc.value, total: f.total.value, n: f.n.value, venc: f.venc.value}; cliForm({}, c => cobForm({...keep, clienteId: c.id})); });
+  $('#fCob').addEventListener('submit', async e => {
+    e.preventDefault(); const t = parseMoney(f.total.value), n = parseInt(f.n.value), bad = [];
+    if (!f.cli.value) bad.push('cliente'); if (!f.desc.value.trim()) bad.push('serviço'); if (!(t > 0)) bad.push('valor total'); if (!(n >= 1 && n <= 120)) bad.push('nº de parcelas (1 a 120)'); if (!f.venc.value) bad.push('1º vencimento');
+    if (bad.length) { toast('Preencha: ' + bad.join(', ')); return; }
+    if (!checkPerfil()) return;
+    const numero = S.cobrancas.reduce((m, c) => Math.max(m, c.numero || 0), 0) + 1;
+    const cob = {id: uid(), numero, clienteId: f.cli.value, descricao: f.desc.value.trim(), multa: f.multa.value.trim(), juros: f.juros.value.trim(), emissao: today(), criado: new Date().toISOString(), parcelas: gerarParcelas(t, n, f.venc.value)};
+    const dest = await prepDest(cob, cob.parcelas); // pergunta onde salvar enquanto o clique ainda vale
+    const btn = $('#kGo'); if (btn) { btn.disabled = true; btn.textContent = 'Gerando boletos…'; }
+    await put('cob', cob, true);
+    await logEv('cobranca', `Carnê nº ${String(numero).padStart(4, '0')} gerado para ${cliOf(cob.clienteId)?.nome || 'cliente'}: ${n}× totalizando ${money(t)} (${cob.descricao})`, {cobId: cob.id, cliId: cob.clienteId});
+    location.hash = 'cobrancas'; render(); openCob(cob.id);
+    await emitir(cob.id, cob.parcelas.map((_, i) => i), dest);
+  });
+  setTimeout(() => $('#k_cli').focus(), 30);
+}
+$('#btnNova').addEventListener('click', () => cobForm());
+
+/* ---------- carnê ---------- */
+function openCob(id, refresh) {
+  const c = S.cobrancas.find(x => x.id === id); if (!c) { if (refresh) closeSheet(); return; }
+  if (refresh && document.activeElement && $('#overlay').contains(document.activeElement) && document.activeElement.matches('input')) return;
+  const viewing = refresh ? $('#docView')?.dataset.i : undefined;
+  openId = id; const cli = cliOf(c.clienteId) || {}, N = c.parcelas.length;
+  const total = c.parcelas.reduce((s, p) => s + Number(p.valor), 0), pago = c.parcelas.filter(p => p.pago).reduce((s, p) => s + Number(p.valor), 0);
+  const abertas = c.parcelas.map((p, i) => p.pago ? -1 : i).filter(i => i >= 0);
+  const wa = digits(cli.telefone), scroll = $('#overlay').scrollTop;
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button>
+    <h2>${esc(cli.nome || 'Cliente removido')}</h2>
+    <div class="meta"><span>Carnê nº <b>${String(c.numero || 1).padStart(4, '0')}</b></span><span>${esc(c.descricao)}</span><span>Total <b>${money(total)}</b></span><span>Recebido <b>${money(pago)}</b></span><span>Em aberto <b>${money(total - pago)}</b></span></div>
+    <div class="actions" style="margin-bottom:16px">
+      <button class="btn pri" type="button" data-act="emitAll"${abertas.length ? '' : ' disabled'}>Emitir ${abertas.length} boleto${abertas.length === 1 ? '' : 's'} em aberto (PDF)</button>
+      <button class="btn danger" type="button" id="cobDel">Excluir</button>
+    </div>
+    <div style="overflow-x:auto"><table class="ptab"><thead><tr><th>Parcela</th><th>Vencimento</th><th style="text-align:right">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>
+    ${c.parcelas.map((p, i) => { const st = status(p); return `<tr>
+      <td><b>${p.n}/${N}</b><span class="adj">${docNum(c, p)}</span></td>
+      <td><input type="date" data-i="${i}" data-f="venc" value="${esc(p.venc)}" aria-label="Vencimento da parcela ${p.n}"${p.pago ? ' disabled' : ''}>${p.vencOriginal && p.vencOriginal !== p.venc ? `<span class="adj">antecipado de ${br(p.vencOriginal)}</span>` : ''}</td>
+      <td class="num"><input inputmode="decimal" data-i="${i}" data-f="valor" value="${esc(Number(p.valor).toFixed(2).replace('.', ','))}" aria-label="Valor da parcela ${p.n}" style="text-align:right;max-width:130px"${p.pago ? ' disabled' : ''}></td>
+      <td><span class="pill ${st}">${ST[st]}${p.pago && p.pagoEm ? ' ' + br(p.pagoEm) : ''}</span>${p.emitidoEm ? `<span class="adj">PDF emitido ${br(p.emitidoEm)}</span>` : ''}</td>
+      <td class="full"><div class="acts">
+        <button class="btn sm" type="button" data-act="ver" data-i="${i}">Ver</button>
+        <button class="btn sm" type="button" data-act="pdf" data-i="${i}">Boleto PDF</button>
+        <button class="btn sm" type="button" data-act="msg" data-i="${i}">Copiar mensagem</button>
+        ${wa ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length <= 11 ? '55' + wa : wa}?text=${encodeURIComponent(mensagem(c, p))}">WhatsApp</a>` : ''}
+        <button class="btn sm${p.pago ? '' : ' pri'}" type="button" data-act="pago" data-i="${i}">${p.pago ? 'Desfazer pagamento' : 'Marcar paga'}</button>
+      </div></td></tr>`; }).join('')}
+    </tbody></table></div>
+    <div id="docView" style="margin-top:20px"></div>`);
+  $('#overlay').scrollTop = scroll;
+  armDelete($('#cobDel'), async () => { closeSheet(); await del('cob', c.id); await logEv('cobranca', `Carnê nº ${String(c.numero || 1).padStart(4, '0')} excluído (${cli.nome || 'cliente'})`); renderHist(); toast('Cobrança excluída'); });
+  const sh = $('#overlay .sheet');
+  const showDoc = i => { const p = c.parcelas[i], pl = payloadOf(c, p); const dv = $('#docView'); dv.dataset.i = i; dv.innerHTML = `<h3 style="margin-bottom:10px">Boleto da parcela ${p.n}/${N}</h3>${bolHTML(c, p)}<div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-act="pdf" data-i="${i}">Baixar este boleto em PDF</button>${pl ? `<button class="btn" type="button" data-act="cc" data-i="${i}">Copiar Pix copia e cola</button>` : ''}</div>`; };
+  if (viewing !== undefined && c.parcelas[+viewing]) showDoc(+viewing);
+  sh.addEventListener('change', async e => {
+    const inp = e.target.closest('input[data-i]'); if (!inp) return; const i = +inp.dataset.i, nc = structuredClone(c);
+    if (inp.dataset.f === 'venc') { if (!inp.value) return; const adj = diaUtil(inp.value); nc.parcelas[i].vencOriginal = inp.value; nc.parcelas[i].venc = adj; if (adj !== inp.value) toast(`Data cai em fim de semana ou feriado: antecipada para ${br(adj)}`); }
+    else { const v = parseMoney(inp.value); if (!(v > 0)) { toast('Valor inválido'); inp.value = Number(c.parcelas[i].valor).toFixed(2).replace('.', ','); return; } nc.parcelas[i].valor = v; }
+    inp.blur(); await put('cob', nc); if (!(inp.dataset.f === 'venc' && nc.parcelas[i].venc !== inp.value)) toast('Parcela atualizada');
+  });
+  sh.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const i = +b.dataset.i, p = c.parcelas[i];
+    if (b.dataset.act === 'emitAll') return emitirClick(c.id, abertas, b);
+    if (b.dataset.act === 'pdf') return emitirClick(c.id, [i], b);
+    if (b.dataset.act === 'msg') return copy(mensagem(c, p), 'Mensagem copiada');
+    if (b.dataset.act === 'cc') return copy(payloadOf(c, p), 'Pix copia e cola copiado');
+    if (b.dataset.act === 'ver') { showDoc(i); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (b.dataset.act === 'pago') {
+      const nc = structuredClone(c), q = nc.parcelas[i]; q.pago = !q.pago; q.pagoEm = q.pago ? today() : '';
+      await put('cob', nc, true); await logEv('pagamento', `${q.pago ? 'Parcela paga' : 'Pagamento desfeito'}: ${q.n}/${N} de ${cli.nome || 'cliente'} (${money(q.valor)}, doc. ${docNum(c, q)})`, {cobId: c.id, cliId: c.clienteId});
+      render(); toast(q.pago ? 'Parcela marcada como paga' : 'Pagamento desfeito');
+    }
+  });
+}
+$('#cobList').addEventListener('click', e => { const r = e.target.closest('[data-cob]'); if (r) openCob(r.dataset.cob); });
+for (const sel of ['#cobList', '#cliList', '#overlay']) $(sel).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row')) { e.preventDefault(); e.target.click(); } });
+
+/* ---------- boas-vindas e instalação como web app ---------- */
+const WK = 'lexpay.welcome.v1';
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; $('#btnInstall').hidden = true; toast('Lex Pay instalado'); });
+if (standalone()) $('#btnInstall').hidden = true;
+const ua = navigator.userAgent, isAndroid = /Android/.test(ua), isIOS = !isAndroid && (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1));
+const device = isIOS ? 'ios' : isAndroid ? 'android' : 'pc';
+function welcome() {
+  sheet(`<div class="welcome"><button class="btn sm x" data-close type="button">Fechar</button>
+    <div class="ahero"><svg aria-hidden="true"><use href="#lpMark"/></svg><div><h2>Bem-vindo ao Lex Pay</h2><p class="hint" style="margin:4px 0 0">Gratuito e de código aberto.</p></div></div>
+    <p>O Lex Pay emite <b>boletos de cobrança pagos somente via Pix</b> para quem presta serviços e parcela: você cadastra seu perfil e seus clientes, informa o valor e o número de parcelas, e recebe todos os boletos em PDF de uma vez.</p>
+    <div class="points">
+      <div><b class="n">1</b><p><strong>Nada fica on-line</strong>O app não tem servidor, cadastro nem login. Seus dados ficam guardados só neste aparelho, no próprio navegador. Ninguém mais tem acesso, nem o criador do sistema.</p></div>
+      <div><b class="n">2</b><p><strong>Você cuida das cópias</strong>No computador (Chrome ou Edge), escolha uma pasta para cópias automáticas de boletos e dados. Em qualquer aparelho, use “Baixar backup” no Perfil. Sem backup, limpar o navegador apaga tudo.</p></div>
+      <div><b class="n">3</b><p><strong>Cada aparelho é independente</strong>O que você cadastra no computador não aparece no celular. Para levar os dados, baixe o backup em um e restaure no outro.</p></div>
+      <div><b class="n">4</b><p><strong>Não é boleto bancário</strong>É uma cobrança emitida por você, sem código de barras. O cliente paga pelo QR Code ou Pix copia e cola, e o dinheiro cai direto na sua chave Pix, sem taxas do app.</p></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="wNo" checked> Não mostrar esta apresentação de novo</label>
+    <div class="actions" style="margin-top:14px"><button type="button" class="btn pri" id="wGo">${S.perfil.razao ? 'Continuar' : 'Começar pelo meu perfil'}</button>${standalone() ? '' : '<button type="button" class="btn" id="wInst">Instalar no dispositivo</button>'}</div></div>`);
+  const done = () => { try { if ($('#wNo').checked) localStorage.setItem(WK, '1'); else localStorage.removeItem(WK); } catch {} };
+  $('#wGo').onclick = () => { done(); closeSheet(); if (!S.perfil.razao) location.hash = 'perfil'; };
+  if ($('#wInst')) $('#wInst').onclick = () => { done(); installGuide(); };
+}
+function installGuide() {
+  const blocks = {
+    ios: `<div class="dev${device === 'ios' ? ' me' : ''}"><h3>iPhone e iPad${device === 'ios' ? '<small>seu aparelho</small>' : ''}</h3><ol class="steps">
+      <li>Abra o Lex Pay no <b>Safari</b>.</li><li>Toque no botão <kbd>Compartilhar</kbd> (quadrado com seta para cima), na barra de baixo ou de cima.</li>
+      <li>Role e toque em <kbd>Adicionar à Tela de Início</kbd>.</li><li>Confirme em <kbd>Adicionar</kbd>. O ícone da moeda dourada aparece junto dos seus apps.</li></ol></div>`,
+    android: `<div class="dev${device === 'android' ? ' me' : ''}"><h3>Android${device === 'android' ? '<small>seu aparelho</small>' : ''}</h3><ol class="steps">
+      <li>Abra o Lex Pay no <b>Chrome</b>.</li><li>Toque no menu <kbd>⋮</kbd> no canto superior direito.</li>
+      <li>Toque em <kbd>Instalar app</kbd> ou <kbd>Adicionar à tela inicial</kbd>.</li><li>Confirme em <kbd>Instalar</kbd>.</li></ol></div>`,
+    pc: `<div class="dev${device === 'pc' ? ' me' : ''}"><h3>Computador (Windows ou Mac)${device === 'pc' ? '<small>seu aparelho</small>' : ''}</h3><ol class="steps">
+      <li>Abra o Lex Pay no <b>Chrome</b> ou no <b>Edge</b>.</li><li>Clique no ícone de instalar no fim da barra de endereço (um monitor com seta) ou no menu <kbd>⋮</kbd> › <kbd>Transmitir, salvar e compartilhar</kbd> › <kbd>Instalar página como app</kbd>. No Edge: menu <kbd>…</kbd> › <kbd>Aplicativos</kbd> › <kbd>Instalar este site como um aplicativo</kbd>.</li>
+      <li>Confirme em <kbd>Instalar</kbd>. O Lex Pay abre em janela própria e ganha atalho na área de trabalho.</li></ol></div>`
+  };
+  const order = [device, ...['ios', 'android', 'pc'].filter(d => d !== device)];
+  sheet(`<div class="welcome"><button class="btn sm x" data-close type="button">Fechar</button>
+    <h2>Instalar o Lex Pay no seu dispositivo</h2>
+    <p class="hint" style="margin:6px 0 4px">Instalado como web app, o Lex Pay ganha ícone próprio, abre em tela cheia como um aplicativo e funciona mesmo sem internet. Não é preciso loja de apps e nada é enviado para fora do aparelho.</p>
+    ${standalone() ? '<div class="calc"><b>O Lex Pay já está instalado neste aparelho.</b></div>' : installEvt ? '<div class="actions" style="margin:14px 0"><button type="button" class="btn pri" id="iNow">Instalar agora</button><span class="hint">Seu navegador permite instalar com um toque.</span></div>' : ''}
+    ${order.map(d => blocks[d]).join('')}
+    <p class="hint" style="margin-top:14px">Os dados ficam no navegador em que você instalou. Se instalar em outro aparelho, leve seus dados com “Baixar backup” e “Restaurar backup”, no Perfil.</p></div>`);
+  if ($('#iNow')) $('#iNow').onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const r = await ev.userChoice.catch(() => null); if (r && r.outcome === 'accepted') closeSheet(); else installGuide(); };
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (!b) return; b.dataset.open === 'install' ? installGuide() : welcome(); });
+
+boot();
+let seen = false; try { seen = localStorage.getItem(WK) === '1'; } catch {}
+if (!seen) welcome();
+}
+</script>
+</body>
+</html>

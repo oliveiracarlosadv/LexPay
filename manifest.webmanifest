@@ -1,0 +1,16 @@
+{
+  "name": "Lex Pay — Boletos de cobrança via Pix",
+  "short_name": "Lex Pay",
+  "description": "Emissor gratuito e open source de boletos de cobrança pagos somente via Pix. Os dados ficam só no seu dispositivo.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#a8832f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
