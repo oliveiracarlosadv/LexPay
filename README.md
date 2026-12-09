@@ -67,6 +67,13 @@ Depois é só enviar os PDFs ao cliente (há um botão de **WhatsApp** e um de *
 - **Vencimentos automáticos em dia útil**: se a data cair em sábado, domingo ou feriado, ela é **antecipada** para o dia útil anterior. Já considera os feriados nacionais e bancários (incluindo Carnaval, Sexta-feira Santa, Corpus Christi e Consciência Negra) e aceita **feriados locais** cadastrados no Perfil.
 - **Pix com valor**: o QR Code é gerado no padrão do Banco Central (BR Code), com o valor da parcela e um identificador único. Se preferir, use a imagem do QR Code fixo do seu banco.
 - **Multa e juros** informados nas instruções do boleto.
+- **Saldo devedor com parcela fixa**: ex.: deve R$ 3.242, paga R$ 500 por mês e a última parcela quita o restante (R$ 742). Cada boleto mostra a parcela paga, o saldo devedor e o saldo após o pagamento.
+- **Cliente fixo (mensalista)**: cadastre a mensalidade e o dia de vencimento; o app gera os boletos mês a mês e, quando acabar, gera mais 12 com um clique.
+- **Atualizar valor em atraso**: calcula multa e juros proporcionais aos dias de atraso até a nova data e emite um boleto atualizado, com o Pix já no novo valor.
+- **Recibo de pagamento em PDF**: com valor por extenso, parcela, data do Pix, saldo remanescente e assinatura, em duas vias.
+- **Balanço financeiro**: entradas, saídas (despesas que você lança), impostos estimados pelo regime tributário e parcelas em atraso, mês a mês, com **planilha para o contador** (abre no Excel) e PDF.
+- **Mensagem pronta para o WhatsApp** com a chave Pix cadastrada no perfil.
+- **Atualizações automáticas**: ao abrir o Lex Pay com internet, ele já carrega a versão mais nova.
 - **Painel**: quanto há a receber, o que está vencido e o que foi recebido no mês.
 - **Histórico completo**: cadastros, carnês, boletos emitidos e pagamentos, com busca e filtro.
 - **Cópias automáticas numa pasta sua** (Chrome ou Edge no computador).

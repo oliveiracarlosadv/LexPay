@@ -1,6 +1,6 @@
 // Lex Pay — service worker: guarda o app no aparelho para funcionar sem internet.
 // Não envia nenhum dado para lugar nenhum; apenas armazena os arquivos do próprio app.
-const CACHE = 'lexpay-v1';
+const CACHE = 'lexpay-v2';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -21,16 +21,19 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-// Rede primeiro (para receber atualizações); se estiver sem internet, usa a cópia guardada.
+// Rede primeiro, sem cache do navegador: toda vez que o app é aberto com internet, ele carrega a versão mais nova.
+// Sem internet, usa a cópia guardada no aparelho.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const local = e.request.url.startsWith(self.location.origin);
+  const rede = local ? fetch(e.request.url, {cache: 'no-store'}) : fetch(e.request);
   e.respondWith(
-    fetch(e.request).then(r => {
-      if (r.ok && (e.request.url.startsWith(self.location.origin) || e.request.url.startsWith('https://cdnjs.cloudflare.com/'))) {
+    rede.then(r => {
+      if (r.ok && (local || e.request.url.startsWith('https://cdnjs.cloudflare.com/'))) {
         const copia = r.clone();
         caches.open(CACHE).then(c => c.put(e.request, copia));
       }
       return r;
-    }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    }).catch(() => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('./index.html')))
   );
 });

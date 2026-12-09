@@ -128,6 +128,23 @@ legend{font:700 15px var(--f-head);margin-bottom:12px;padding:0;color:var(--gold
 .meta b{color:var(--ink);font-weight:600}
 .calc{background:var(--surface);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);margin-top:14px}
 .calc b{color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.seg label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.seg label:has(input:checked){border-color:var(--gold);background:var(--surface)}
+.seg input{margin-top:3px;accent-color:var(--gold)}
+.seg small{display:block;color:var(--mute);font-size:12.5px}
+.btn.warn{border-color:var(--due);color:var(--due)}
+.ptab .adj.upd{color:var(--due);font-weight:600}
+.updbox{border:1.5px solid var(--due);border-radius:14px;padding:16px}
+.rtab{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}
+.rtab th{font-size:12px;color:var(--mute);font-weight:600;text-align:left;border-bottom:1px solid var(--line);padding:8px 10px}
+.rtab td{border-bottom:1px solid var(--line);padding:8px 10px;vertical-align:top}
+.rtab .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#rBody h3{margin:24px 0 8px}
+.stats.s6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.okc{color:var(--ok)} .duec{color:var(--due)}
+.fixo{display:inline-block;font-size:11px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:middle}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400;cursor:pointer}.chk input{width:auto;accent-color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips span.a{border-color:var(--gold);color:var(--ink)}
@@ -177,7 +194,8 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 .bol .bh .tt{flex:1;display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:13px;text-align:right;padding-left:12px}
 .bol .bh .tt.mono{font:700 12.5px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
 .bol table{width:100%;border-collapse:collapse;table-layout:fixed}
-.bol td{border:1px solid var(--p-line);border-top:0;padding:2px 5px 4px;vertical-align:top;overflow-wrap:anywhere}
+.bol td{border:1px solid var(--p-line);border-top:0;padding:2px 5px 4px;vertical-align:top;white-space:nowrap;overflow:hidden}
+.bol td.ins{white-space:normal}.bol td.ins p{text-align:justify}.bol .how,.bol .disc{text-align:justify}.bol .bh .lg{white-space:nowrap;overflow:hidden}.bol .note span{white-space:nowrap}
 .bol td small{display:block;font-size:8.5px;color:var(--p-mute);margin-bottom:1px}
 .bol td.r{background:var(--p-fill)}
 .bol td .m{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -187,12 +205,28 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 .bol .note{display:flex;justify-content:space-between;gap:12px;margin-top:5px;font-size:10px}
 .bol .note span:last-child{color:var(--p-mute)}
 .bol .cut{border-top:1.5px dashed var(--p-mute);margin:16px -16px 12px;text-align:right;font-size:9px;color:var(--p-mute);padding:2px 16px 0}
-.bol .ft{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
+.bol .ft{display:grid;grid-template-columns:166px minmax(0,1fr);gap:16px;align-items:start;margin-top:10px}
 .bol .ft svg,.bol .ft img{width:150px;height:150px;display:block}
 .bol .ft small{display:block;font-size:8.5px;color:var(--p-mute);margin-bottom:2px}
 .bol .ft .fp{font-weight:700;color:var(--p-gold);text-align:right;margin-bottom:6px}
 .bol .cc{font:10.5px/1.35 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:#f7f3e8;padding:6px 8px;border-radius:3px}
 .bol .how{margin-top:8px}
+.bol .bh .pc{border-right:2px solid var(--p-ink);padding:0 12px;display:flex;flex-direction:column;justify-content:center;align-items:center;flex:none;line-height:1.05}
+.bol .bh .pc small{font-size:7.5px;font-weight:700;color:var(--p-mute);text-transform:uppercase;letter-spacing:.04em}
+.bol .bh .pc b{font:800 18px Arial,Helvetica,sans-serif}
+.bol .kh{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.bol .kh small{font:800 10px Arial,Helvetica,sans-serif;color:#c4161c;letter-spacing:.03em}
+.bol .kh b{font:800 15px ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.bol .red{color:#c4161c}
+.bol .resp{font-size:13px;letter-spacing:.01em}
+.bol .kk{font-size:12px}
+.bol td.pcel b{font-size:12.5px}
+.bol .qrc{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--p-gold);border-radius:6px;padding:4px}
+.bol .qrc b{color:var(--p-gold);font-size:11px;text-align:center}
+.bol .key{background:#fbf4dc;border:2px solid #c4161c;border-radius:6px;padding:6px 10px;margin-bottom:8px}
+.bol .key small{color:#c4161c!important;font-weight:800;text-transform:uppercase;font-size:10px!important}
+.bol .key b{display:block;font:800 18px Arial,Helvetica,sans-serif;word-break:break-all}
+.bol .key span{font-size:10px;color:var(--p-mute)}
 .bol .disc{font-size:9px;color:var(--p-mute);margin-top:12px;border-top:1px solid #ddd;padding-top:6px}
 .sample{font-size:12.5px;color:var(--mute);margin-top:8px}
 
@@ -245,6 +279,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <a href="#cobrancas" data-tab="cobrancas">Cobranças</a>
       <a href="#clientes" data-tab="clientes">Clientes</a>
       <a href="#historico" data-tab="historico">Histórico</a>
+      <a href="#balanco" data-tab="balanco">Balanço</a>
       <a href="#perfil" data-tab="perfil">Perfil</a>
       <a href="#sobre" data-tab="sobre">Sobre</a>
     </nav>
@@ -279,9 +314,27 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     <div class="head"><div><h2>Histórico</h2><p>Tudo o que foi feito: clientes, carnês, boletos emitidos e pagamentos.</p></div></div>
     <div class="filters">
       <input id="hBusca" type="search" placeholder="Buscar no histórico" aria-label="Buscar no histórico">
-      <select id="hTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option><option value="emissao">Boletos emitidos</option><option value="pagamento">Pagamentos</option><option value="cobranca">Carnês</option><option value="cliente">Clientes</option><option value="perfil">Perfil e backup</option></select>
+      <select id="hTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option><option value="emissao">Boletos emitidos</option><option value="pagamento">Pagamentos</option><option value="recibo">Recibos</option><option value="saida">Saídas</option><option value="relatorio">Balanços</option><option value="cobranca">Carnês</option><option value="cliente">Clientes</option><option value="perfil">Perfil e backup</option></select>
     </div>
     <div id="histList" class="hist"></div>
+  </section>
+
+  <!-- BALANÇO FINANCEIRO -->
+  <section id="v-balanco" hidden>
+    <div class="head"><div><h2>Balanço financeiro</h2><p>Entradas, saídas, impostos e atrasos do período, com planilha para a contabilidade.</p></div>
+      <button class="btn" id="rSaida" type="button">+ Lançar saída (despesa)</button></div>
+    <div class="filters">
+      <select id="rPer" aria-label="Período"><option value="mes">Este mês</option><option value="ant">Mês passado</option><option value="tri">Este trimestre</option><option value="ano">Este ano</option><option value="anoant">Ano passado</option><option value="pers">Personalizado</option></select>
+      <input id="rDe" type="date" aria-label="De"><input id="rAte" type="date" aria-label="Até">
+    </div>
+    <div class="filters">
+      <select id="rReg" aria-label="Regime tributário"><option value="">Regime tributário…</option><option value="simples3">Simples Nacional - Anexo III</option><option value="simples4">Simples Nacional - Anexo IV (advocacia)</option><option value="simples5">Simples Nacional - Anexo V</option><option value="presumido">Lucro Presumido</option><option value="pf">Pessoa física (carnê-leão)</option><option value="outro">Personalizado</option></select>
+      <input id="rAliq" inputmode="decimal" placeholder="Alíquota estimada (%)" aria-label="Alíquota estimada de impostos (%)">
+    </div>
+    <p class="hint" style="margin:-6px 0 14px">Impostos estimados = entradas × alíquota. Lance os impostos pagos (DAS, DARF, ISS) como saída na categoria “Impostos e taxas”. É uma estimativa para controle: confirme com seu contador.</p>
+    <div class="stats s6" id="rStats"></div>
+    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="rCsv" type="button">Exportar planilha (Excel / CSV)</button><button class="btn" id="rPdf" type="button">Balanço em PDF</button></div>
+    <div id="rBody"></div>
   </section>
 
   <!-- PERFIL -->
@@ -393,7 +446,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.0</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.1 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -485,13 +538,13 @@ function qrSvg(text) {
 }
 
 /* ======================= dados ======================= */
-const S = {perfil: {}, clientes: [], cobrancas: [], historico: []};
-const ARR = {cli: 'clientes', cob: 'cobrancas', log: 'historico'};
+const S = {perfil: {}, clientes: [], cobrancas: [], historico: [], saidas: []};
+const ARR = {cli: 'clientes', cob: 'cobrancas', log: 'historico', sai: 'saidas'};
 /* Tudo fica no próprio dispositivo: localStorage do navegador + (opcional) uma pasta escolhida pelo usuário. Não há servidor. */
 const LS = 'lexpay.v1';
 function readLocal() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); return j && typeof j === 'object' ? j : null; } catch { return null; } }
 function writeLocal() { try { localStorage.setItem(LS, JSON.stringify(S)); } catch { toast('Não foi possível salvar neste navegador. Libere espaço ou faça um backup.'); } }
-function applyData(d) { S.perfil = d.perfil || {}; S.clientes = d.clientes || []; S.cobrancas = d.cobrancas || []; S.historico = d.historico || []; }
+function applyData(d) { S.perfil = d.perfil || {}; S.clientes = d.clientes || []; S.cobrancas = d.cobrancas || []; S.historico = d.historico || []; S.saidas = d.saidas || []; }
 async function put(kind, obj, quiet) {
   if (kind === 'perfil') S.perfil = obj;
   else { const arr = S[ARR[kind]]; const i = arr.findIndex(x => x.id === obj.id); i >= 0 ? arr[i] = obj : arr.push(obj); }
@@ -500,12 +553,16 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
+const APP_VER = '1.1';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
   await loadDir();
+  $('#rPer').value = 'mes'; { const p = periodo('mes'); $('#rDe').value = p[0]; $('#rAte').value = p[1]; } fillImp();
   render(); fillPerfil();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Atualizações: ao abrir, o app busca a versão mais nova (sem cache) e o service worker é verificado de novo.
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => { reg.update(); document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); }); }).catch(() => {});
+  const vk = 'lexpay.versao', antes = localStorage.getItem(vk); if (antes !== APP_VER) { localStorage.setItem(vk, APP_VER); if (antes && localStorage.getItem('lexpay.welcome.v1')) setTimeout(() => toast(`Lex Pay atualizado para a versão ${APP_VER}`), 900); }
 }
 
 /* ======================= pasta de cópias automáticas ======================= */
@@ -541,7 +598,7 @@ $('#dirActs').addEventListener('click', async e => {
 });
 async function writeFile(dir, name, data) { const fh = await dir.getFileHandle(name, {create: true}); const w = await fh.createWritable(); await w.write(data); await w.close(); }
 const csv = rows => '﻿' + rows.map(r => r.map(v => { v = String(v ?? ''); return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
-function backupJSON() { return JSON.stringify({app: 'Lex Pay', versao: 1, salvoEm: new Date().toISOString(), perfil: S.perfil, clientes: S.clientes, cobrancas: S.cobrancas, historico: S.historico}, null, 1); }
+function backupJSON() { return JSON.stringify({app: 'Lex Pay', versao: 1, salvoEm: new Date().toISOString(), perfil: S.perfil, clientes: S.clientes, cobrancas: S.cobrancas, historico: S.historico, saidas: S.saidas}, null, 1); }
 let backupT;
 function scheduleBackup() { if (!autoDir) return; clearTimeout(backupT); backupT = setTimeout(() => writeBackup(), 1500); }
 async function writeBackup(manual) {
@@ -569,7 +626,7 @@ $('#importFile').addEventListener('change', e => {
     const box = $('#restoreBox'); box.hidden = false;
     box.innerHTML = `<div class="hint">Backup de ${esc(d.salvoEm ? new Date(d.salvoEm).toLocaleString('pt-BR') : 'data desconhecida')}: ${d.clientes.length} clientes, ${d.cobrancas.length} carnês. Os dados atuais serão substituídos.</div><div class="actions" style="margin:0"><button type="button" class="btn sm danger armed" id="doRestore">Substituir pelos dados do backup</button><button type="button" class="btn sm" id="noRestore">Cancelar</button></div>`;
     $('#noRestore').onclick = () => { box.hidden = true; box.innerHTML = ''; };
-    $('#doRestore').onclick = async () => { box.hidden = true; box.innerHTML = ''; await replaceAll({perfil: d.perfil || {}, clientes: d.clientes, cobrancas: d.cobrancas, historico: d.historico || []}); await logEv('perfil', 'Dados restaurados de um backup'); render(); toast('Backup restaurado'); };
+    $('#doRestore').onclick = async () => { box.hidden = true; box.innerHTML = ''; await replaceAll({perfil: d.perfil || {}, clientes: d.clientes, cobrancas: d.cobrancas, historico: d.historico || [], saidas: d.saidas || []}); await logEv('perfil', 'Dados restaurados de um backup'); render(); toast('Backup restaurado'); };
   }; r.readAsText(f);
 });
 
@@ -577,22 +634,56 @@ $('#importFile').addEventListener('change', e => {
 const cliOf = id => S.clientes.find(c => c.id === id);
 const status = p => p.pago ? 'ok' : (p.venc < today() ? 'due' : 'open');
 const ST = {ok: 'Paga', due: 'Vencida', open: 'Em aberto'};
-const TIPOS = {emissao: 'Boleto emitido', pagamento: 'Pagamento', cobranca: 'Carnê', cliente: 'Cliente', perfil: 'Perfil e backup'};
-function gerarParcelas(total, n, primeiro) {
-  const base = Math.floor((total / n) * 100) / 100, arr = [];
-  for (let i = 0; i < n; i++) { const orig = addMonths(primeiro, i); arr.push({n: i + 1, valor: base, venc: diaUtil(orig), vencOriginal: orig, pago: false, pagoEm: '', emitidoEm: ''}); }
-  arr[n - 1].valor = Math.round((total - base * (n - 1)) * 100) / 100;
+const TIPOS = {emissao: 'Boleto emitido', pagamento: 'Pagamento', recibo: 'Recibo', cobranca: 'Carnê', cliente: 'Cliente', saida: 'Saída', relatorio: 'Balanço', perfil: 'Perfil e backup'};
+const round2 = v => Math.round(v * 100) / 100;
+// fixo > 0: valor fixo por parcela e a última quita o saldo devedor; senão divide em parcelas iguais
+function gerarParcelas(total, n, primeiro, fixo = 0, n0 = 0) {
+  const base = fixo > 0 ? round2(fixo) : Math.floor((total / n) * 100) / 100, arr = [];
+  for (let i = 0; i < n; i++) { const orig = addMonths(primeiro, i); arr.push({n: n0 + i + 1, valor: base, venc: diaUtil(orig), vencOriginal: orig, pago: false, pagoEm: '', emitidoEm: ''}); }
+  arr[n - 1].valor = round2(total - base * (n - 1));
   return arr;
 }
 const docNum = (cob, p) => `${String(cob.numero || 1).padStart(4, '0')}-${pad2(p.n)}`;
 const txidOf = (cob, p) => ('LEXPAY' + String(cob.numero || 1).padStart(4, '0') + 'P' + pad2(p.n) + String(cob.id).replace(/[^A-Za-z0-9]/g, '')).slice(0, 25);
-function payloadOf(cob, p, pf = S.perfil) { if (!pf.chave) return ''; return pixPayload({chave: pf.chave, tipo: pf.tipoChave || 'cpf', nome: pf.razao, cidade: pf.cidade, valor: p.valor, txid: txidOf(cob, p)}); }
+const KEYTIPO = {cpf: 'CPF', cnpj: 'CNPJ', telefone: 'Telefone', email: 'E-mail', aleatoria: 'Chave aleatória'};
+function keyFmt(pf) { const k = String(pf.chave || '').trim(), t = pf.tipoChave || 'cpf'; if (!k) return '—'; if (t === 'cpf' || t === 'cnpj') return fmtDoc(k); if (t === 'telefone') { const d = digits(k).replace(/^55(?=\d{10,11}$)/, ''); return fmtTel(d); } return k; }
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const mensal = cob => cob.tipo === 'mensal';
+const competExt = p => { const [y, m] = (p.vencOriginal || p.venc).split('-'); return `${MESES[+m - 1]}/${y}`; };
+const competCurta = p => { const [y, m] = (p.vencOriginal || p.venc).split('-'); return `${m}/${y}`; };
+const ultima = (cob, p) => !mensal(cob) && p.n === cob.parcelas.length;
+const parcLabel = (cob, p) => mensal(cob) ? `Mensalidade ${competExt(p)}` : `${p.n} de ${cob.parcelas.length}${ultima(cob, p) && cob.parcelas.length > 1 ? ' (final)' : ''}`;
+// saldo devedor previsto antes e depois desta parcela (soma desta e das seguintes)
+function saldoDe(cob, p) { const antes = round2(cob.parcelas.filter(q => q.n >= p.n).reduce((s, q) => s + Number(q.valor), 0)); return {antes, apos: round2(antes - Number(p.valor))}; }
+// campos que mudam entre carnê parcelado (saldo devedor) e cliente fixo (competência)
+const extras = (cob, p) => { if (mensal(cob)) return [['Competência', competExt(p)], ['Contrato', 'Mensal (cliente fixo)']]; const sd = saldoDe(cob, p); return [['Saldo devedor', money(sd.antes)], ['Saldo após este pagamento', money(sd.apos)]]; };
+/* ---- atualização de parcela em atraso (multa + juros pro rata) ---- */
+const pct = s => { const n = parseFloat(String(s ?? '').replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
+const atual = p => (!p.pago && p.atual) ? p.atual : null;
+const cobrado = p => atual(p) ? atual(p).total : Number(p.valor);
+const vencDe = p => atual(p) ? atual(p).venc : p.venc;
+const diasEntre = (a, b) => Math.round((parseYmd(b) - parseYmd(a)) / 864e5);
+function calcAtraso(p, data, multaP, jurosP) {
+  const v = Number(p.valor), dias = Math.max(0, diasEntre(p.venc, data));
+  const multa = dias ? round2(v * multaP / 100) : 0, juros = dias ? round2(v * jurosP / 100 / 30 * dias) : 0;
+  return {venc: data, dias, multaP, jurosP, multa, juros, enc: round2(multa + juros), total: round2(v + multa + juros), em: today()};
+}
+function payloadOf(cob, p, pf = S.perfil) { if (!pf.chave) return ''; return pixPayload({chave: pf.chave, tipo: pf.tipoChave || 'cpf', nome: pf.razao, cidade: pf.cidade, valor: cobrado(p), txid: txidOf(cob, p)}); }
+const destaque = t => /^(ESTE BOLETO|VALOR ATUALIZADO)/.test(t);
 function instrucoes(cob, p, pf) {
-  const N = cob.parcelas.length, multa = cob.multa || pf.multa, juros = cob.juros || pf.juros, out = ['PAGAMENTO SOMENTE VIA PIX. NÃO ACEITAR OUTRA FORMA DE PAGAMENTO.'];
-  if (multa) out.push(`Após o vencimento, cobrar multa de ${multa}% sobre o valor da parcela.`);
+  const N = cob.parcelas.length, multa = cob.multa || pf.multa, juros = cob.juros || pf.juros, A = atual(p), out = ['PAGAMENTO SOMENTE VIA PIX. NÃO ACEITAR OUTRA FORMA DE PAGAMENTO.'];
+  if (mensal(cob)) out.push(`ESTE BOLETO É DA MENSALIDADE DE ${competExt(p).toUpperCase()}, NO VALOR DE ${money(p.valor)}.`);
+  else {
+    const sd = saldoDe(cob, p);
+    out.push(`ESTE BOLETO É DA PARCELA ${p.n} DE ${N}${ultima(cob, p) && N > 1 ? ' (PARCELA FINAL)' : ''}, NO VALOR DE ${money(p.valor)}.`);
+    if (ultima(cob, p) && N > 1) out.push(`Esta é a última parcela: o pagamento quita o saldo devedor de ${money(sd.antes)}.`);
+    else out.push(`Saldo devedor antes deste pagamento: ${money(sd.antes)}. Após este pagamento: ${money(sd.apos)}.`);
+  }
+  if (A) out.splice(2, 0, `VALOR ATUALIZADO PARA PAGAMENTO ATÉ ${br(A.venc)}: ${money(p.valor)} + multa ${money(A.multa)} + juros ${money(A.juros)} (${A.dias} dia${A.dias === 1 ? '' : 's'} de atraso desde ${br(p.venc)}) = ${money(A.total)}.`);
+  if (multa) out.push(`Após o vencimento, cobrar multa de ${multa}% sobre o valor da ${mensal(cob) ? 'mensalidade' : 'parcela'}.`);
   if (juros) out.push(`Após o vencimento, cobrar juros de mora de ${juros}% ao mês, proporcionais aos dias de atraso.`);
   if (p.vencOriginal && p.vencOriginal !== p.venc) out.push(`Vencimento antecipado de ${br(p.vencOriginal)} para ${br(p.venc)} (fim de semana ou feriado).`);
-  out.push(`Referente a: ${cob.descricao} - parcela ${p.n} de ${N}.`);
+  out.push(`Referente a: ${cob.descricao}.`);
   if (pf.instrucoes) out.push(pf.instrucoes);
   return out;
 }
@@ -601,40 +692,53 @@ const consOf = pf => [pf.conselho, pf.conselhoNum].filter(Boolean).join(' ');
 const benefOf = pf => [pf.razao, consOf(pf)].filter(Boolean).join(' · ');
 
 /* ======================= boleto (prévia na tela) ======================= */
+// cada campo do boleto fica em uma linha só: se não couber, a letra diminui até caber
+function fitBol(root = document) {
+  root.querySelectorAll('.bol td:not(.ins), .bol .bh .lg, .bol .note span').forEach(td => {
+    if (!td.clientWidth) return; td.style.fontSize = ''; let z = parseFloat(getComputedStyle(td).fontSize), n = 0;
+    while (td.scrollWidth > td.clientWidth + 1 && z > 6 && n++ < 40) { z -= .5; td.style.fontSize = z + 'px'; td.querySelectorAll('b,div,span').forEach(x => x.style.fontSize = 'inherit'); }
+  });
+}
 function bolHTML(cob, p, pf = S.perfil, cli = cliOf(cob.clienteId) || {}) {
-  const N = cob.parcelas.length, num = docNum(cob, p), emissao = cob.emissao || today();
+  const N = cob.parcelas.length, num = docNum(cob, p), emissao = cob.emissao || today(), ex = extras(cob, p), A = atual(p), M = mensal(cob);
   const useImg = pf.qrModo === 'imagem' && pf.qrImg, payload = useImg ? '' : payloadOf(cob, p, pf);
   const qr = useImg ? `<img src="${esc(pf.qrImg)}" alt="QR Code Pix">` : payload ? qrSvg(payload) : '<div style="width:150px;height:150px;display:grid;place-items:center;border:1px dashed #bbb;font-size:10px;text-align:center;padding:8px">Cadastre a chave Pix no perfil</div>';
-  const head = (title, mono) => `<div class="bh"><div class="lg">${pf.logo ? `<img src="${esc(pf.logo)}" alt="Logo">` : esc(pf.razao || 'Seu nome')}</div><div class="px">PIX</div><div class="tt${mono ? ' mono' : ''}">${title}</div></div>`;
+  const kf = esc(keyFmt(pf)), kt = KEYTIPO[pf.tipoChave || 'cpf'];
+  const pc = M ? `<small>Mensalidade</small><b>${competCurta(p)}</b>` : `<small>${ultima(cob, p) && N > 1 ? 'Parcela final' : 'Parcela'}</small><b>${pad2(p.n)}/${pad2(N)}</b>`;
+  const head = title => `<div class="bh"><div class="lg">${pf.logo ? `<img src="${esc(pf.logo)}" alt="Logo">` : esc(pf.razao || 'Seu nome')}</div><div class="px">PIX</div><div class="pc">${pc}</div><div class="tt">${title}</div></div>`;
   const cliLine = esc(cli.nome || '—') + (cli.doc ? ' · ' + esc(docLabel(cli.doc)) : '');
-  const end = endOf(pf);
+  const end = endOf(pf), vc = br(vencDe(p));
+  const cobr = A ? `<div class="m big">${money(A.total)}</div>` : '&nbsp;';
   return `<div class="bol"><div class="in">
   ${head('Recibo do Pagador')}
   <table><colgroup><col style="width:58%"><col style="width:21%"><col style="width:21%"></colgroup>
-    <tr><td><small>Beneficiário</small>${esc(benefOf(pf) || '—')}${pf.responsavel ? '<br><span style="font-size:9.5px">Resp.: ' + esc(pf.responsavel) + '</span>' : ''}</td><td><small>CPF/CNPJ</small>${esc(fmtDoc(pf.doc) || '—')}</td><td class="r"><small>Vencimento</small><div class="m big">${br(p.venc)}</div></td></tr>
-    <tr><td><small>Endereço do beneficiário</small>${esc(end || '—')}</td><td><small>Nº do documento</small>${num}</td><td class="r"><small>Valor do documento</small><div class="m big">${money(p.valor)}</div></td></tr>
-    <tr><td><small>Pagador</small>${cliLine}</td><td><small>Parcela</small>${p.n} de ${N}</td><td class="r"><small>(=) Valor cobrado</small><div class="m">&nbsp;</div></td></tr>
-    <tr><td colspan="2"><small>Referente a</small>${esc(cob.descricao || '—')}</td><td><small>Data do documento</small>${br(emissao)}</td></tr>
+    <tr><td><small>Beneficiário</small>${esc(benefOf(pf) || '—')}</td><td><small>CPF/CNPJ</small>${esc(fmtDoc(pf.doc) || '—')}</td><td class="r"><small>Vencimento${A ? ' (atualizado)' : ''}</small><div class="m big">${vc}</div></td></tr>
+    <tr><td colspan="2"><small>Responsável</small><b class="resp">${esc(pf.responsavel || '—')}</b></td><td class="r"><small>Valor do documento</small><div class="m big">${money(p.valor)}</div></td></tr>
+    <tr><td><small>Endereço do beneficiário</small>${esc(end || '—')}</td><td><small>Nº do documento</small>${num}</td><td class="r"><small>${ex[0][0]}</small><div class="m">${esc(ex[0][1])}</div></td></tr>
+    <tr><td><small>Pagador</small>${cliLine}</td><td class="pcel"><small>${M ? 'Mensalidade paga com este boleto' : 'Parcela paga com este boleto'}</small><b>${esc(M ? competExt(p) : parcLabel(cob, p))}</b></td><td class="r"><small>${ex[1][0]}</small><div class="m">${esc(ex[1][1])}</div></td></tr>
+    <tr><td><small>Referente a</small>${esc(cob.descricao || '—')}</td><td><small>Data do documento</small>${br(emissao)}</td><td class="r"><small>(=) Valor cobrado</small>${cobr}</td></tr>
   </table>
-  <div class="note"><span>Pagamento somente via Pix · Chave Pix: <b>${esc(pf.chave || '—')}</b></span><span>Autenticação: comprovante do Pix</span></div>
+  <div class="note"><span>Pagamento somente via Pix · <b class="red">CHAVE PIX PARA PAGAMENTO (${kt}):</b> <b class="kk">${kf}</b></span><span>Autenticação: comprovante do Pix</span></div>
   <div class="cut">Corte na linha pontilhada</div>
-  ${head('Chave Pix: ' + esc(pf.chave || '—'), true)}
+  ${head(`<span class="kh"><small>CHAVE PIX PARA PAGAMENTO (${kt})</small><b>${kf}</b></span>`)}
   <table><colgroup><col style="width:15%"><col style="width:17%"><col style="width:12%"><col style="width:9%"><col style="width:26%"><col style="width:21%"></colgroup>
-    <tr><td colspan="5"><small>Local de pagamento</small><b>PAGÁVEL SOMENTE VIA PIX, EM QUALQUER BANCO OU APLICATIVO DE PAGAMENTOS</b></td><td class="r"><small>Vencimento</small><div class="m big">${br(p.venc)}</div></td></tr>
+    <tr><td colspan="5"><small>Local de pagamento</small><b>PAGÁVEL SOMENTE VIA PIX, EM QUALQUER BANCO OU APLICATIVO DE PAGAMENTOS</b></td><td class="r"><small>Vencimento${A ? ' (atualizado)' : ''}</small><div class="m big">${vc}</div></td></tr>
     <tr><td colspan="5"><small>Beneficiário</small>${esc([benefOf(pf), docLabel(pf.doc), end].filter(Boolean).join(' · ') || '—')}</td><td class="r"><small>Nº do documento</small><div class="m">${num}</div></td></tr>
+    <tr><td colspan="5"><small>Responsável</small><b class="resp">${esc(pf.responsavel || '—')}</b></td><td class="r"><small>${ex[0][0]}</small><div class="m">${esc(ex[0][1])}</div></td></tr>
     <tr><td><small>Data do documento</small>${br(emissao)}</td><td><small>Nº do documento</small>${num}</td><td><small>Espécie doc.</small>DS</td><td><small>Aceite</small>N</td><td><small>Data do processamento</small>${br(today())}</td><td class="r"><small>Identificador Pix (TXID)</small><div class="m" style="font-size:9.5px">${esc(txidOf(cob, p))}</div></td></tr>
-    <tr><td><small>Uso do beneficiário</small>&nbsp;</td><td><small>Parcela</small>${p.n}/${N}</td><td><small>Espécie</small>R$</td><td><small>Quantidade</small>1</td><td><small>Valor</small>${money(p.valor)}</td><td class="r"><small>(=) Valor do documento</small><div class="m big">${money(p.valor)}</div></td></tr>
-    <tr><td colspan="5" rowspan="5" class="ins"><small>Instruções (texto de responsabilidade do beneficiário)</small>${instrucoes(cob, p, pf).map(t => `<p>${esc(t)}</p>`).join('')}</td><td class="r"><small>(-) Desconto / Abatimento</small>&nbsp;</td></tr>
+    <tr><td><small>Uso do beneficiário</small>&nbsp;</td><td class="pcel"><small>${M ? 'Mensalidade' : 'Parcela'}</small><b>${M ? competCurta(p) : p.n + ' de ' + N}</b></td><td><small>Espécie</small>R$</td><td><small>Quantidade</small>1</td><td><small>Valor</small>${money(p.valor)}</td><td class="r"><small>(=) Valor do documento</small><div class="m big">${money(p.valor)}</div></td></tr>
+    <tr><td colspan="5" rowspan="5" class="ins"><small>Instruções (texto de responsabilidade do beneficiário)</small>${instrucoes(cob, p, pf).map(t => `<p>${destaque(t) ? '<b>' + esc(t) + '</b>' : esc(t)}</p>`).join('')}</td><td class="r"><small>(-) Desconto / Abatimento</small>&nbsp;</td></tr>
     <tr><td class="r"><small>(-) Outras deduções</small>&nbsp;</td></tr>
-    <tr><td class="r"><small>(+) Mora / Multa</small>&nbsp;</td></tr>
+    <tr><td class="r"><small>(+) Mora / Multa</small>${A ? `<div class="m">${money(A.enc)}</div>` : '&nbsp;'}</td></tr>
     <tr><td class="r"><small>(+) Outros acréscimos</small>&nbsp;</td></tr>
-    <tr><td class="r"><small>(=) Valor cobrado</small>&nbsp;</td></tr>
+    <tr><td class="r"><small>(=) Valor cobrado</small>${cobr}</td></tr>
     <tr><td colspan="6"><small>Pagador</small><b>${cliLine}</b>${cli.endereco ? '<br>' + esc(cli.endereco) : ''}</td></tr>
   </table>
-  <div class="ft">${qr}
-    <div><div class="fp">Ficha de pagamento Pix</div>
-      ${payload ? `<small>Pix copia e cola</small><div class="cc">${esc(payload)}</div>` : `<div class="cc">Leia o QR Code com o app do banco e informe o valor de ${money(p.valor)}.</div>`}
-      <div class="how">Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ' ou cole o código acima' : ''}. Confira se o recebedor é <b>${esc(pf.razao || '—')}</b> antes de confirmar.</div>
+  <div class="ft"><div class="qrc">${qr}<b>Escaneie e pague ${money(cobrado(p))}</b></div>
+    <div><div class="fp">Ficha de pagamento Pix · ${esc(M ? 'Mensalidade ' + competExt(p) : 'Parcela ' + p.n + ' de ' + N)}</div>
+      <div class="key"><small>Chave Pix para pagamento (${kt})</small><b>${kf}</b><span>Favorecido: ${esc(pf.razao || '—')}</span></div>
+      ${payload ? `<small>Pix copia e cola (já inclui o valor)</small><div class="cc">${esc(payload)}</div>` : `<div class="cc">Leia o QR Code com o app do banco e informe o valor de ${money(cobrado(p))}.</div>`}
+      <div class="how">Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ', cole o código acima' : ''} ou digite a chave Pix. Confira se o recebedor é <b>${esc(pf.razao || '—')}</b> antes de confirmar.</div>
     </div></div>
   <div class="disc">Documento de cobrança emitido pelo próprio beneficiário no Lex Pay. Não é boleto bancário, não tem código de barras e não é pago em lotérica ou caixa: pague somente via Pix.</div>
   </div></div>`;
@@ -642,61 +746,85 @@ function bolHTML(cob, p, pf = S.perfil, cli = cliOf(cob.clienteId) || {}) {
 const SAMPLE = {id: 'exemplo', numero: 1, descricao: 'Honorários advocatícios - ação de cobrança', clienteId: 'x', emissao: today(), parcelas: []};
 const SAMPLE_CLI = {nome: 'Maria Aparecida Souza', doc: '52998224725', endereco: 'Rua das Flores, 120, Centro'};
 
-/* ======================= boleto em PDF ======================= */
+/* ======================= PDF: utilidades comuns ======================= */
 const imgDims = (src, maxW, maxH) => new Promise(r => { const im = new Image(); im.onload = () => { const k = Math.min(maxW / im.width, maxH / im.height); r([im.width * k, im.height * k]); }; im.onerror = () => r(null); im.src = src; });
-function drawBoleto(doc, cob, p, pf, cli, logoD) {
-  const INK = [20, 19, 16], MUTE = [91, 86, 71], GOLD = [168, 131, 47], FILL = [246, 241, 227], L = 10, R = 200;
-  const N = cob.parcelas.length, num = docNum(cob, p), emissao = cob.emissao || today(), end = endOf(pf);
+const PINK = [20, 19, 16], PMUTE = [91, 86, 71], PGOLD = [168, 131, 47], PFILL = [246, 241, 227], PKEY = [251, 244, 220], PRED = [196, 22, 28];
+function pdfKit(doc) {
   const clean = s => String(s ?? '').replace(/[—–]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[^\x20-\xFF]/g, '');
   const fit = (s, w, size, bold, font = 'helvetica') => { doc.setFont(font, bold ? 'bold' : 'normal'); doc.setFontSize(size); s = clean(s); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '...') > w) s = s.slice(0, -1); return s + '...'; };
-  const txt = (s, x, y, o = {}) => { doc.setFont(o.font || 'helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(o.s || 8); doc.setTextColor(...(o.c || INK)); doc.text(o.raw ? s : clean(s), x, y, o.a ? {align: o.a} : undefined); };
+  // reduz a fonte até caber (para nomes que não podem ser cortados)
+  const shrink = (s, w, size, bold, min = 6) => { s = clean(s); doc.setFont('helvetica', bold ? 'bold' : 'normal'); let z = size; doc.setFontSize(z); while (z > min && doc.getTextWidth(s) > w) { z -= .25; doc.setFontSize(z); } return [doc.getTextWidth(s) > w ? fit(s, w, z, bold) : s, z]; };
+  const txt = (s, x, y, o = {}) => { doc.setFont(o.font || 'helvetica', o.b ? 'bold' : 'normal'); doc.setFontSize(o.s || 8); doc.setTextColor(...(o.c || PINK)); doc.text(o.raw ? s : clean(s), x, y, o.a ? {align: o.a} : undefined); };
   const cell = (x, y, w, h, label, val, o = {}) => {
-    doc.setLineWidth(.25); doc.setDrawColor(...INK);
-    if (o.fill) { doc.setFillColor(...FILL); doc.rect(x, y, w, h, 'FD'); } else doc.rect(x, y, w, h);
-    txt(label, x + 1.2, y + 2.7, {s: 5.8, c: MUTE});
-    if (val !== undefined && val !== '') { const s = o.s || 8.5; txt(fit(val, w - 3, s, o.b), o.right ? x + w - 1.5 : x + 1.5, y + h - 2.3, {s, b: o.b, a: o.right ? 'right' : undefined, raw: true}); }
+    doc.setLineWidth(.25); doc.setDrawColor(...PINK);
+    if (o.fill) { doc.setFillColor(...PFILL); doc.rect(x, y, w, h, 'FD'); } else doc.rect(x, y, w, h);
+    txt(label, x + 1.2, y + 2.7, {s: 5.8, c: PMUTE});
+    if (val !== undefined && val !== '') { const s = o.s || 8.5; const [v, z] = shrink(val, w - 3, s, o.b, 5); txt(v, o.right ? x + w - 1.5 : x + 1.5, y + h - 2.3, {s: z, b: o.b, a: o.right ? 'right' : undefined, raw: true, c: o.c}); }
   };
-  const header = (y, title, mono) => {
+  return {clean, fit, shrink, txt, cell};
+}
+
+/* ======================= boleto em PDF ======================= */
+function drawBoleto(doc, cob, p, pf, cli, logoD) {
+  const L = 10, R = 200, {clean, fit, txt, cell} = pdfKit(doc);
+  const N = cob.parcelas.length, num = docNum(cob, p), emissao = cob.emissao || today(), end = endOf(pf), ex = extras(cob, p), A = atual(p), M = mensal(cob);
+  const kf = keyFmt(pf), kt = KEYTIPO[pf.tipoChave || 'cpf'], vc = br(vencDe(p));
+  const header = (y, title, key) => {
     if (pf.logo && logoD) { try { doc.addImage(pf.logo, 'PNG', L, y + 1 + (10 - logoD[1]) / 2, logoD[0], logoD[1]); } catch {} }
-    else txt(fit(pf.razao, 38, 9, true), L, y + 8, {s: 9, b: 1, raw: true});
-    doc.setDrawColor(...INK); doc.setLineWidth(.6); doc.line(L + 40, y + 1, L + 40, y + 12); doc.line(L + 62, y + 1, L + 62, y + 12);
-    txt('PIX', L + 51, y + 9, {s: 16, b: 1, c: GOLD, a: 'center'});
-    const font = mono ? 'courier' : 'helvetica', s = mono ? 9.5 : 10.5;
-    txt(fit(title, 124, s, true, font), R, y + 8.6, {s, b: 1, a: 'right', font, raw: true});
+    else { const [nm, z] = pdfKit(doc).shrink(pf.razao || '', 38, 9, true, 5); txt(nm, L, y + 8, {s: z, b: 1, raw: true}); }
+    doc.setDrawColor(...PINK); doc.setLineWidth(.6); doc.line(L + 40, y + 1, L + 40, y + 12); doc.line(L + 62, y + 1, L + 62, y + 12); doc.line(L + 94, y + 1, L + 94, y + 12);
+    txt('PIX', L + 51, y + 9, {s: 16, b: 1, c: PGOLD, a: 'center'});
+    txt(M ? 'MENSALIDADE' : ultima(cob, p) && N > 1 ? 'PARCELA FINAL' : 'PARCELA', L + 78, y + 4.2, {s: 6, b: 1, c: PMUTE, a: 'center'});
+    txt(M ? competCurta(p) : `${pad2(p.n)}/${pad2(N)}`, L + 78, y + 10.6, {s: M ? 13 : 15, b: 1, a: 'center'});
+    if (key) { // chave Pix em destaque no cabeçalho da ficha
+      txt(`CHAVE PIX PARA PAGAMENTO (${kt.toUpperCase()})`, R, y + 4.6, {s: 8, b: 1, c: PRED, a: 'right'});
+      txt(fit(kf, R - L - 98, 13, true, 'courier'), R, y + 10.8, {s: 13, b: 1, a: 'right', font: 'courier', raw: true});
+    } else txt(fit(title, R - L - 96, 10.5, true), R, y + 8.6, {s: 10.5, b: 1, a: 'right', raw: true});
     doc.setLineWidth(.6); doc.line(L, y + 12, R, y + 12); doc.setLineWidth(.25);
   };
   const cliLine = (cli.nome || '—') + (cli.doc ? ' · ' + docLabel(cli.doc) : '');
   // ---- Recibo do pagador ----
   header(10, 'RECIBO DO PAGADOR');
   let y = 22;
-  cell(L, y, 110, 10, 'Beneficiário', benefOf(pf) + (pf.responsavel ? ' · Resp.: ' + pf.responsavel : '')); cell(L + 110, y, 40, 10, 'CPF/CNPJ', fmtDoc(pf.doc)); cell(L + 150, y, 40, 10, 'Vencimento', br(p.venc), {right: 1, b: 1, fill: 1, s: 9.5}); y += 10;
-  cell(L, y, 110, 10, 'Endereço do beneficiário', end); cell(L + 110, y, 40, 10, 'Nº do documento', num); cell(L + 150, y, 40, 10, 'Valor do documento', money(p.valor), {right: 1, b: 1, fill: 1, s: 9.5}); y += 10;
-  cell(L, y, 110, 10, 'Pagador', cliLine); cell(L + 110, y, 40, 10, 'Parcela', `${p.n} de ${N}`); cell(L + 150, y, 40, 10, '(=) Valor cobrado', '', {fill: 1}); y += 10;
-  cell(L, y, 150, 10, 'Referente a', cob.descricao); cell(L + 150, y, 40, 10, 'Data do documento', br(emissao));
-  txt(fit(`Pagamento somente via Pix · Chave Pix: ${pf.chave || '—'}`, 130, 7.5), L, 66.5, {s: 7.5, raw: true});
-  txt('Autenticação: comprovante do Pix', R, 66.5, {s: 6.5, c: MUTE, a: 'right'});
-  doc.setLineDashPattern([1.5, 1.2], 0); doc.setDrawColor(...MUTE); doc.line(4, 75, 206, 75); doc.setLineDashPattern([], 0);
-  txt('Corte na linha pontilhada', R, 73.5, {s: 6, c: MUTE, a: 'right'});
+  cell(L, y, 110, 10, 'Beneficiário', benefOf(pf), {keep: 1}); cell(L + 110, y, 40, 10, 'CPF/CNPJ', fmtDoc(pf.doc)); cell(L + 150, y, 40, 10, A ? 'Vencimento (atualizado)' : 'Vencimento', vc, {right: 1, b: 1, fill: 1, s: 9.5}); y += 10;
+  cell(L, y, 150, 10, 'Responsável', pf.responsavel || '—', {b: 1, s: 10, keep: 1}); cell(L + 150, y, 40, 10, 'Valor do documento', money(p.valor), {right: 1, b: 1, fill: 1, s: 9.5}); y += 10;
+  cell(L, y, 110, 10, 'Endereço do beneficiário', end); cell(L + 110, y, 40, 10, 'Nº do documento', num); cell(L + 150, y, 40, 10, ex[0][0], ex[0][1], {right: 1, fill: 1}); y += 10;
+  cell(L, y, 110, 10, 'Pagador', cliLine, {keep: 1}); cell(L + 110, y, 40, 10, M ? 'Mensalidade paga com este boleto' : 'Parcela paga com este boleto', M ? competExt(p) : parcLabel(cob, p), {b: 1, s: 10, keep: 1}); cell(L + 150, y, 40, 10, ex[1][0], ex[1][1], {right: 1, fill: 1}); y += 10;
+  cell(L, y, 110, 10, 'Referente a', cob.descricao); cell(L + 110, y, 40, 10, 'Data do documento', br(emissao)); cell(L + 150, y, 40, 10, '(=) Valor cobrado', A ? money(A.total) : '', {fill: 1, right: 1, b: 1, s: 9.5});
+  const t1 = 'Pagamento somente via Pix · ', t2 = `CHAVE PIX PARA PAGAMENTO (${kt.toUpperCase()}): `;
+  txt(t1, L, 76.5, {s: 7.8}); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); let kx = L + doc.getTextWidth(clean(t1));
+  txt(t2, kx, 76.5, {s: 7.8, b: 1, c: PRED}); doc.setFont('helvetica', 'bold'); doc.setFontSize(7.8); kx += doc.getTextWidth(clean(t2)) + 1;
+  txt(fit(kf, 150 - kx + L, 9.5, true), kx, 76.5, {s: 9.5, b: 1, raw: true});
+  txt('Autenticação: comprovante do Pix', R, 76.5, {s: 6.5, c: PMUTE, a: 'right'});
+  doc.setLineDashPattern([1.5, 1.2], 0); doc.setDrawColor(...PMUTE); doc.line(4, 80.5, 206, 80.5); doc.setLineDashPattern([], 0);
+  txt('Corte na linha pontilhada', R, 79.3, {s: 6, c: PMUTE, a: 'right'});
   // ---- Ficha de pagamento ----
-  header(80, `Chave Pix: ${pf.chave || '—'}`, true);
-  y = 92;
-  cell(L, y, 150, 10, 'Local de pagamento', 'PAGÁVEL SOMENTE VIA PIX, EM QUALQUER BANCO OU APLICATIVO DE PAGAMENTOS', {b: 1, s: 7.6}); cell(L + 150, y, 40, 10, 'Vencimento', br(p.venc), {right: 1, b: 1, fill: 1, s: 10.5}); y += 10;
+  header(84, '', true);
+  y = 96;
+  cell(L, y, 150, 10, 'Local de pagamento', 'PAGÁVEL SOMENTE VIA PIX, EM QUALQUER BANCO OU APLICATIVO DE PAGAMENTOS', {b: 1, s: 7.6}); cell(L + 150, y, 40, 10, A ? 'Vencimento (atualizado)' : 'Vencimento', vc, {right: 1, b: 1, fill: 1, s: 10.5}); y += 10;
   cell(L, y, 150, 10, 'Beneficiário', [benefOf(pf), docLabel(pf.doc), end].filter(Boolean).join(' · '), {s: 7.8}); cell(L + 150, y, 40, 10, 'Nº do documento', num, {right: 1, fill: 1}); y += 10;
+  cell(L, y, 150, 10, 'Responsável', pf.responsavel || '—', {b: 1, s: 10, keep: 1}); cell(L + 150, y, 40, 10, ex[0][0], ex[0][1], {right: 1, fill: 1}); y += 10;
   let x = L; [[30, 'Data do documento', br(emissao)], [35, 'Nº do documento', num], [25, 'Espécie doc.', 'DS'], [20, 'Aceite', 'N'], [40, 'Data do processamento', br(today())]].forEach(([w, l, v]) => { cell(x, y, w, 10, l, v); x += w; });
   cell(L + 150, y, 40, 10, 'Identificador Pix (TXID)', txidOf(cob, p), {right: 1, fill: 1, s: 6.6}); y += 10;
-  x = L; [[30, 'Uso do beneficiário', ''], [35, 'Parcela', `${p.n}/${N}`], [25, 'Espécie', 'R$'], [20, 'Quantidade', '1'], [40, 'Valor', money(p.valor)]].forEach(([w, l, v]) => { cell(x, y, w, 10, l, v); x += w; });
+  x = L; [[30, 'Uso do beneficiário', ''], [35, M ? 'Mensalidade' : 'Parcela', M ? competCurta(p) : `${p.n} de ${N}`, 1], [25, 'Espécie', 'R$'], [20, 'Quantidade', '1'], [40, 'Valor', money(p.valor)]].forEach(([w, l, v, b]) => { cell(x, y, w, 10, l, v, b ? {b: 1, s: 10} : {}); x += w; });
   cell(L + 150, y, 40, 10, '(=) Valor do documento', money(p.valor), {right: 1, b: 1, fill: 1, s: 10}); y += 10;
-  doc.setDrawColor(...INK); doc.rect(L, y, 150, 50); txt('Instruções (texto de responsabilidade do beneficiário)', L + 1.2, y + 2.7, {s: 5.8, c: MUTE});
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...INK);
-  const ins = instrucoes(cob, p, pf).flatMap(t => doc.splitTextToSize(clean(t), 146)); doc.text(ins.slice(0, 12), L + 1.5, y + 6.8, {lineHeightFactor: 1.3});
-  ['(-) Desconto / Abatimento', '(-) Outras deduções', '(+) Mora / Multa', '(+) Outros acréscimos', '(=) Valor cobrado'].forEach((l, k) => cell(L + 150, y + k * 10, 40, 10, l, '', {fill: 1}));
-  y += 50;
-  doc.rect(L, y, 190, 17); txt('Pagador', L + 1.2, y + 2.7, {s: 5.8, c: MUTE});
+  doc.setDrawColor(...PINK); doc.rect(L, y, 150, 40); txt('Instruções (texto de responsabilidade do beneficiário)', L + 1.2, y + 2.7, {s: 5.8, c: PMUTE});
+  let iy = y + 6.6;
+  instrucoes(cob, p, pf).forEach(t => {
+    const b = destaque(t), [one, z] = pdfKit(doc).shrink(t, 146, 7.4, b, 6.2); doc.setTextColor(...PINK);
+    if (doc.getTextWidth(one) <= 146 && !one.endsWith('...')) { if (iy > y + 39) return; doc.text(one, L + 1.5, iy); iy += 3.2; return; }
+    doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(7.4); const ls = doc.splitTextToSize(clean(t), 146); if (iy + (ls.length - 1) * 3.2 > y + 39) return;
+    doc.text(clean(t), L + 1.5, iy, {maxWidth: 146, align: 'justify', lineHeightFactor: 1.22}); iy += ls.length * 3.2; });
+  const dir = ['', '', A ? money(A.enc) : '', '', A ? money(A.total) : ''];
+  ['(-) Desconto / Abatimento', '(-) Outras deduções', '(+) Mora / Multa', '(+) Outros acréscimos', '(=) Valor cobrado'].forEach((l, k) => cell(L + 150, y + k * 8, 40, 8, l, dir[k], {fill: 1, right: 1, b: 1}));
+  y += 40;
+  doc.setDrawColor(...PINK); doc.rect(L, y, 190, 17); txt('Pagador', L + 1.2, y + 2.7, {s: 5.8, c: PMUTE});
   txt(fit(cliLine, 186, 9, true), L + 1.5, y + 8, {s: 9, b: 1, raw: true});
   if (cli.endereco) txt(fit(cli.endereco, 186, 7.6), L + 1.5, y + 13, {s: 7.6, raw: true});
   y += 17;
   // QR Code no lugar do código de barras
-  const useImg = pf.qrModo === 'imagem' && pf.qrImg, payload = useImg ? '' : payloadOf(cob, p, pf), Q = 50, qy = y + 4;
+  const useImg = pf.qrModo === 'imagem' && pf.qrImg, payload = useImg ? '' : payloadOf(cob, p, pf), Q = 46, qy = y + 7;
+  txt(`Ficha de pagamento Pix · ${M ? 'Mensalidade ' + competExt(p) : 'Parcela ' + p.n + ' de ' + N}`, R, y + 4.5, {s: 8.5, b: 1, c: PGOLD, a: 'right'});
   if (useImg) { try { doc.addImage(pf.qrImg, 'PNG', L, qy, Q, Q); } catch {} }
   else if (payload) {
     const m = qrMatrix(payload);
@@ -705,19 +833,81 @@ function drawBoleto(doc, cob, p, pf, cli, logoD) {
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) { if (!m[r][c]) continue; let e = c; while (e + 1 < n && m[r][e + 1]) e++; doc.rect(L + (c + 2) * cs, qy + (r + 2) * cs, (e - c + 1) * cs, cs + .12, 'F'); c = e; }
     }
   }
-  const x2 = L + Q + 6, w2 = R - x2;
-  txt('Ficha de pagamento Pix', R, y + 4.5, {s: 8.5, b: 1, c: GOLD, a: 'right'});
-  let ly = y + 10;
+  doc.setDrawColor(...PGOLD); doc.setLineWidth(.8); doc.roundedRect(L - .5, qy - .5, Q + 1, Q + 1, 2, 2); doc.setLineWidth(.25);
+  txt(`Escaneie e pague ${money(cobrado(p))}`, L + Q / 2, qy + Q + 4.6, {s: 8.5, b: 1, c: PGOLD, a: 'center'});
+  const x2 = L + Q + 7, w2 = R - x2;
+  // chave Pix em destaque
+  doc.setFillColor(...PKEY); doc.setDrawColor(...PRED); doc.setLineWidth(.7); doc.roundedRect(x2, qy, w2, 19, 2, 2, 'FD'); doc.setLineWidth(.25);
+  txt(`CHAVE PIX PARA PAGAMENTO (${kt.toUpperCase()})`, x2 + 3, qy + 4.6, {s: 7.4, b: 1, c: PRED});
+  txt(fit(kf, w2 - 6, 15, true), x2 + 3, qy + 11.6, {s: 15, b: 1, raw: true});
+  txt(fit(`Favorecido: ${pf.razao || '—'}`, w2 - 6, 7.4), x2 + 3, qy + 16.4, {s: 7.4, c: PMUTE, raw: true});
+  let ly = qy + 24.5;
   if (payload) {
-    txt('PIX COPIA E COLA', x2, ly, {s: 6, c: MUTE}); doc.setFont('courier', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...INK);
-    const pl = doc.splitTextToSize(payload, w2); doc.text(pl, x2, ly + 4); ly += 4 + pl.length * 3.2 + 3;
-  } else { txt(fit(`Leia o QR Code com o app do banco e informe o valor de ${money(p.valor)}.`, w2, 8.5, true), x2, ly + 2, {s: 8.5, b: 1, raw: true}); ly += 8; }
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.6); doc.setTextColor(...INK);
-  const how = doc.splitTextToSize(clean(`Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ' ou cole o código acima' : ''}. Confira se o recebedor é ${pf.razao || '—'} antes de confirmar.`), w2);
-  doc.text(how, x2, ly + 1, {lineHeightFactor: 1.3});
-  doc.setDrawColor(220, 220, 220); doc.line(L, 278, R, 278);
-  doc.setFontSize(6.4); doc.setTextColor(...MUTE);
-  doc.text(doc.splitTextToSize(clean(`Documento de cobrança emitido pelo próprio beneficiário no Lex Pay em ${br(today())}. Não é boleto bancário, não tem código de barras e não é pago em lotérica ou caixa: pague somente via Pix.`), 190), L, 282);
+    txt('PIX COPIA E COLA (JÁ INCLUI O VALOR)', x2, ly, {s: 6, c: PMUTE}); doc.setFont('courier', 'normal'); doc.setFontSize(7.2); doc.setTextColor(...PINK);
+    const pl = doc.splitTextToSize(payload, w2); doc.text(pl, x2, ly + 3.6); ly += 3.6 + pl.length * 3 + 2.5;
+  } else { txt(fit(`Informe o valor de ${money(cobrado(p))} ao pagar.`, w2, 8.5, true), x2, ly + 1, {s: 8.5, b: 1, raw: true}); ly += 6; }
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(...PINK);
+  const how = doc.splitTextToSize(clean(`Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ', cole o código acima' : ''} ou digite a chave Pix. Confira se o recebedor é ${pf.razao || '—'} antes de confirmar.`), w2);
+  doc.text(clean(`Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ', cole o código acima' : ''} ou digite a chave Pix. Confira se o recebedor é ${pf.razao || '—'} antes de confirmar.`), x2, ly + 1, {maxWidth: w2, align: 'justify', lineHeightFactor: 1.25});
+  doc.setDrawColor(220, 220, 220); doc.line(L, 280, R, 280);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(6.4); doc.setTextColor(...PMUTE);
+  doc.text(clean(`Documento de cobrança emitido pelo próprio beneficiário no Lex Pay em ${br(today())}. Não é boleto bancário, não tem código de barras e não é pago em lotérica ou caixa: pague somente via Pix.`), L, 284, {maxWidth: 190, align: 'justify'});
+}
+
+/* ======================= recibo de pagamento em PDF ======================= */
+function extenso(v) {
+  const u = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  const d = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+  const c = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+  const ate999 = n => { if (n === 100) return 'cem'; const h = Math.floor(n / 100), r = n % 100, p = []; if (h) p.push(c[h]); if (r) p.push(r < 20 ? u[r] : d[Math.floor(r / 10)] + (r % 10 ? ' e ' + u[r % 10] : '')); return p.join(' e '); };
+  const G = [['', ''], ['mil', 'mil'], ['milhão', 'milhões'], ['bilhão', 'bilhões']];
+  const cents = Math.round(v * 100), inteiro = Math.floor(cents / 100), cent = cents % 100, partes = [];
+  for (let n = inteiro, i = 0; n > 0; n = Math.floor(n / 1000), i++) { const g = n % 1000; if (g) partes.unshift({g, s: i === 1 && g === 1 ? 'mil' : ate999(g) + (i ? ' ' + G[i][g === 1 ? 0 : 1] : '')}); }
+  let r = partes.map((pt, k) => (k ? (k === partes.length - 1 && (pt.g < 100 || pt.g % 100 === 0) ? ' e ' : ' ') : '') + pt.s).join('');
+  if (inteiro) r += (inteiro >= 1e6 && inteiro % 1e6 === 0 ? ' de' : '') + (inteiro === 1 ? ' real' : ' reais');
+  if (cent) r += (r ? ' e ' : '') + ate999(cent) + (cent === 1 ? ' centavo' : ' centavos');
+  return r || 'zero real';
+}
+const dataExt = s => { const [y, m, d] = s.split('-'); return `${+d} de ${MESES[+m - 1]} de ${y}`; };
+function drawRecibo(doc, cob, p, pf, cli, logoD, y0, via) {
+  const L = 15, R = 195, W = R - L, {clean, fit, txt} = pdfKit(doc), N = cob.parcelas.length, M = mensal(cob);
+  const valor = Number(p.valorPago || p.valor), pagoEm = p.pagoEm || today(), num = docNum(cob, p);
+  if (pf.logo && logoD) { try { doc.addImage(pf.logo, 'PNG', L, y0, logoD[0], logoD[1]); } catch {} }
+  else txt(fit(pf.razao, 80, 11, true), L, y0 + 8, {s: 11, b: 1, raw: true});
+  txt('RECIBO', R, y0 + 7, {s: 20, b: 1, c: PGOLD, a: 'right'});
+  txt(`Nº ${num} · ${via}`, R, y0 + 12, {s: 7.5, c: PMUTE, a: 'right'});
+  doc.setDrawColor(...PINK); doc.setLineWidth(.6); doc.line(L, y0 + 15, R, y0 + 15); doc.setLineWidth(.25);
+  // valor em destaque
+  doc.setFillColor(...PKEY); doc.setDrawColor(...PGOLD); doc.roundedRect(R - 62, y0 + 19, 62, 14, 2, 2, 'FD');
+  txt('VALOR RECEBIDO', R - 59, y0 + 23.5, {s: 6.5, b: 1, c: PGOLD}); txt(money(valor), R - 3, y0 + 30.5, {s: 15, b: 1, a: 'right'});
+  txt(M ? 'MENSALIDADE' : 'PARCELA', L, y0 + 23.5, {s: 6.5, b: 1, c: PMUTE}); txt(M ? competExt(p) : parcLabel(cob, p), L, y0 + 30.5, {s: 13, b: 1});
+  txt('PAGO EM', L + 62, y0 + 23.5, {s: 6.5, b: 1, c: PMUTE}); txt(`${br(pagoEm)} via Pix`, L + 62, y0 + 30.5, {s: 13, b: 1});
+  const sdRest = round2(cob.parcelas.filter(q => !q.pago && q.n !== p.n).reduce((s, q) => s + Number(q.valor), 0));
+  const enc = round2(valor - Number(p.valor));
+  let corpo = `Recebi(emos) de ${cli.nome || '—'}${cli.doc ? ', ' + docLabel(cli.doc) : ''}, a importância de ${money(valor)} (${extenso(valor)}), referente ${M ? `à mensalidade de ${competExt(p)}` : `à parcela ${p.n} de ${N}`} de "${cob.descricao}", documento nº ${num}, com vencimento em ${br(p.venc)}, paga via Pix em ${br(pagoEm)}.`;
+  if (enc > 0) corpo += ` O valor inclui ${money(enc)} de multa e juros por atraso sobre a parcela de ${money(p.valor)}.`;
+  if (!M) corpo += sdRest > 0 ? ` Saldo devedor remanescente após este pagamento: ${money(sdRest)}.` : ` Com este pagamento, o débito referente a este carnê está integralmente quitado.`;
+  corpo += ' Para clareza, firmo(amos) o presente recibo, dando plena quitação do valor recebido.';
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...PINK);
+  const ls = doc.splitTextToSize(clean(corpo), W); doc.text(clean(corpo), L, y0 + 42, {maxWidth: W, align: 'justify', lineHeightFactor: 1.45});
+  let y = y0 + 42 + ls.length * 5.1 + 4;
+  txt(`${[pf.cidade, pf.uf].filter(Boolean).join('/') || ''}${pf.cidade ? ', ' : ''}${dataExt(pagoEm)}.`, R, y, {s: 10, a: 'right'});
+  y += 18; const cx = (L + R) / 2;
+  doc.setDrawColor(...PINK); doc.line(cx - 50, y, cx + 50, y);
+  txt(fit(pf.responsavel || pf.razao || '—', 110, 10, true), cx, y + 4.5, {s: 10, b: 1, a: 'center', raw: true});
+  txt(fit([pf.razao !== pf.responsavel ? pf.razao : '', consOf(pf)].filter(Boolean).join(' · '), 160, 8), cx, y + 8.6, {s: 8, a: 'center', raw: true});
+  txt(fit([docLabel(pf.doc), endOf(pf)].filter(Boolean).join(' · '), 170, 7.2), cx, y + 12.4, {s: 7.2, c: PMUTE, a: 'center', raw: true});
+  txt('Recibo emitido no Lex Pay. O comprovante do Pix complementa este recibo.', cx, y0 + 133, {s: 6.4, c: PMUTE, a: 'center'});
+}
+async function reciboBlob(cob, p) {
+  const {jsPDF} = window.jspdf || {}; if (!jsPDF) throw new Error('jspdf');
+  const pf = S.perfil, cli = cliOf(cob.clienteId) || {}, doc = new jsPDF({unit: 'mm', format: 'a4'});
+  const logoD = pf.logo ? await imgDims(pf.logo, 60, 12) : null;
+  drawRecibo(doc, cob, p, pf, cli, logoD, 12, '1ª via - pagador');
+  doc.setLineDashPattern([1.5, 1.2], 0); doc.setDrawColor(...PMUTE); doc.line(4, 148.5, 206, 148.5); doc.setLineDashPattern([], 0);
+  drawRecibo(doc, cob, p, pf, cli, logoD, 156, '2ª via - beneficiário');
+  doc.setProperties({title: `Recibo - ${cli.nome || ''}`, creator: 'Lex Pay', subject: cob.descricao || ''});
+  return doc.output('blob');
 }
 async function pdfBlob(cob, parcelas) {
   const {jsPDF} = window.jspdf || {}; if (!jsPDF) throw new Error('jspdf');
@@ -730,7 +920,7 @@ async function pdfBlob(cob, parcelas) {
 }
 
 /* ======================= emissão (sempre em PDF) ======================= */
-const fileName = (cob, p) => { const cli = cliOf(cob.clienteId) || {}, N = cob.parcelas.length; return `Boleto ${pad2(p.n)} de ${pad2(N)} - venc ${br(p.venc).replace(/\//g, '-')} - ${safeName(cli.nome || 'cliente', 60)}.pdf`; };
+const fileName = (cob, p) => { const cli = cliOf(cob.clienteId) || {}, N = cob.parcelas.length; return `Boleto ${mensal(cob) ? 'mensalidade ' + competCurta(p).replace('/', '-') : pad2(p.n) + ' de ' + pad2(N)} - venc ${br(vencDe(p)).replace(/\//g, '-')}${atual(p) ? ' - atualizado' : ''} - ${safeName(cli.nome || 'cliente', 60)}.pdf`; };
 const bundleName = (cob, ps) => { const cli = cliOf(cob.clienteId) || {}; return ps.length === 1 ? fileName(cob, ps[0]) : `Boletos ${ps.length} parcelas - carne ${String(cob.numero || 1).padStart(4, '0')} - ${safeName(cli.nome || 'cliente', 60)}.pdf`; };
 // Escolhe o destino ANTES de qualquer espera, enquanto o clique ainda vale como gesto do usuário.
 async function prepDest(cob, ps) {
@@ -762,7 +952,7 @@ async function emitir(cobId, idxs, dest) {
   } catch (e) { toast(e && e.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet e tente de novo.' : 'Não foi possível salvar os boletos. Tente outra pasta.'); return; }
   const nc = structuredClone(cob); for (const i of idxs) nc.parcelas[i].emitidoEm = today();
   await put('cob', nc, true);
-  await logEv('emissao', `${ps.length === 1 ? 'Boleto da parcela ' + ps[0].n + '/' + cob.parcelas.length : ps.length + ' boletos'} em PDF para ${cli.nome || 'cliente'} (${money(ps.reduce((s, p) => s + Number(p.valor), 0))}) salvos em ${where}`, {cobId: cob.id, cliId: cob.clienteId});
+  await logEv('emissao', `${ps.length === 1 ? 'Boleto da parcela ' + ps[0].n + '/' + cob.parcelas.length : ps.length + ' boletos'} em PDF para ${cli.nome || 'cliente'} (${money(ps.reduce((s, p) => s + cobrado(p), 0))}) salvos em ${where}`, {cobId: cob.id, cliId: cob.clienteId});
   render();
   toast(`${ps.length === 1 ? 'Boleto salvo' : ps.length + ' boletos salvos'} em PDF${where && where !== 'Downloads' ? ' em ' + where : ''}`);
 }
@@ -776,18 +966,27 @@ async function emitirClick(cobId, idxs, btn) {
 }
 
 function mensagem(cob, p) {
-  const cli = cliOf(cob.clienteId) || {}, N = cob.parcelas.length, pl = payloadOf(cob, p);
-  return `Olá, ${cli.nome ? cli.nome.split(' ')[0] : ''}! Segue o boleto Pix da parcela ${p.n}/${N} referente a ${cob.descricao}.\n\nValor: ${money(p.valor)}\nVencimento: ${br(p.venc)}\nNº do documento: ${docNum(cob, p)}\n\nPagamento somente via Pix.${pl ? `\nPix copia e cola:\n${pl}` : ''}\n\nChave Pix: ${S.perfil.chave || ''}\n${S.perfil.razao || ''}`;
+  const cli = cliOf(cob.clienteId) || {}, N = cob.parcelas.length, pf = S.perfil, A = atual(p), M = mensal(cob);
+  const useImg = pf.qrModo === 'imagem' && pf.qrImg, pl = useImg ? '' : payloadOf(cob, p);
+  const L = [`Olá, ${cli.nome ? cli.nome.split(' ')[0] : ''}!`, '', `Segue o boleto Pix ${M ? 'da mensalidade de ' + competExt(p) : 'da parcela ' + p.n + ' de ' + N + (ultima(cob, p) && N > 1 ? ' (parcela final)' : '')}, referente a ${cob.descricao}.`, '',
+    `Valor: ${money(cobrado(p))}${A ? ` (parcela de ${money(p.valor)} + multa e juros de ${money(A.enc)} por ${A.dias} dias de atraso)` : ''}`,
+    `Vencimento: ${br(vencDe(p))}`, `Nº do documento: ${docNum(cob, p)}`];
+  if (!M) { const sd = saldoDe(cob, p); L.push(ultima(cob, p) && N > 1 ? `Esta parcela quita o saldo devedor de ${money(sd.antes)}.` : `Saldo devedor: ${money(sd.antes)} (após este pagamento: ${money(sd.apos)})`); }
+  L.push('', `*CHAVE PIX PARA PAGAMENTO (${KEYTIPO[pf.tipoChave || 'cpf']}): ${String(pf.chave || '').trim()}*`, `Favorecido: ${pf.razao || ''}`);
+  if (pl) L.push('', 'Se preferir, use o código Pix copia e cola abaixo (ele já vem com o valor e a mesma chave Pix):', pl);
+  L.push('', 'Pagamento somente via Pix. Depois de pagar, envie o comprovante por aqui.', pf.responsavel || pf.razao || '');
+  return L.join('\n');
 }
 
 /* ======================= telas ======================= */
-const TABS = ['cobrancas', 'clientes', 'historico', 'perfil', 'sobre'];
+const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'perfil', 'sobre'];
 function route() {
   let h = location.hash.slice(1); if (!TABS.includes(h)) h = S.perfil.razao ? 'cobrancas' : 'perfil';
   TABS.forEach(t => { $('#v-' + t).hidden = t !== h; const a = document.querySelector(`[data-tab="${t}"]`); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
-window.addEventListener('hashchange', route);
-function render() { renderStats(); renderCob(); renderCli(); renderHist(); renderPreview(); route(); if (openId) openCob(openId, true); }
+window.addEventListener('hashchange', () => { route(); requestAnimationFrame(() => fitBol()); });
+window.addEventListener('resize', () => { clearTimeout(fitBol.t); fitBol.t = setTimeout(() => fitBol(), 150); });
+function render() { renderStats(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); route(); if (openId) openCob(openId, true); }
 function renderStats() {
   const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
   const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
@@ -799,9 +998,9 @@ function renderStats() {
 function cobRow(c) {
   const cli = cliOf(c.clienteId) || {}, N = c.parcelas.length, pagas = c.parcelas.filter(p => p.pago).length, prox = c.parcelas.find(p => !p.pago), st = prox ? status(prox) : 'ok', total = c.parcelas.reduce((s, p) => s + Number(p.valor), 0);
   return `<div class="row" data-cob="${esc(c.id)}" tabindex="0" role="button">
-    <div><div class="t">${esc(cli.nome || 'Cliente removido')} <span class="s">· nº ${String(c.numero || 1).padStart(4, '0')}</span></div><div class="s">${esc(c.descricao)}</div>
+    <div><div class="t">${esc(cli.nome || 'Cliente removido')}${mensal(c) ? '<span class="fixo">FIXO</span>' : ''} <span class="s">· nº ${String(c.numero || 1).padStart(4, '0')}</span></div><div class="s">${esc(c.descricao)}</div>
       <div class="bar"><i style="width:${(pagas / N * 100).toFixed(1)}%"></i></div><div class="s">${pagas} de ${N} pagas</div></div>
-    <div class="r"><div class="t">${money(total)}</div>${prox ? `<span class="pill ${st}">${st === 'due' ? 'Vencida ' : 'Próx. '}${br(prox.venc)}</span>` : '<span class="pill ok">Quitado</span>'}</div></div>`;
+    <div class="r"><div class="t">${mensal(c) ? money(c.fixo || c.parcelas[0]?.valor) + '<span class="s">/mês</span>' : money(total)}</div>${prox ? `<span class="pill ${st}">${st === 'due' ? 'Vencida ' : 'Próx. '}${br(prox.venc)}</span>` : '<span class="pill ok">Quitado</span>'}</div></div>`;
 }
 function renderCob() {
   const el = $('#cobList');
@@ -814,7 +1013,7 @@ function renderCli() {
   const list = S.clientes.filter(c => !q || (c.nome || '').toLowerCase().includes(q) || (qd && (digits(c.doc).includes(qd) || digits(c.telefone).includes(qd)))).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
   if (!list.length) { el.innerHTML = '<div class="empty"><b>Nada encontrado</b>Tente outro nome ou número.</div>'; return; }
   el.innerHTML = '<div class="list">' + list.map(c => { const ab = S.cobrancas.filter(x => x.clienteId === c.id).flatMap(x => x.parcelas).filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
-    return `<div class="row" data-cli="${esc(c.id)}" tabindex="0" role="button"><div><div class="t">${esc(c.nome)}</div><div class="s">${esc([c.doc && fmtDoc(c.doc), c.telefone].filter(Boolean).join(' · ') || 'Sem documento')}</div></div><div class="r"><div class="t">${money(ab)}</div><div class="s">em aberto</div></div></div>`; }).join('') + '</div>';
+    return `<div class="row" data-cli="${esc(c.id)}" tabindex="0" role="button"><div><div class="t">${esc(c.nome)}${c.fixo ? '<span class="fixo">FIXO</span>' : ''}</div><div class="s">${esc([c.doc && fmtDoc(c.doc), c.telefone].filter(Boolean).join(' · ') || 'Sem documento')}</div></div><div class="r"><div class="t">${money(ab)}</div><div class="s">em aberto</div></div></div>`; }).join('') + '</div>';
 }
 function renderHist() {
   const q = ($('#hBusca').value || '').toLowerCase().trim(), t = $('#hTipo').value, el = $('#histList');
@@ -827,7 +1026,7 @@ function renderHist() {
 }
 $('#hBusca').addEventListener('input', renderHist); $('#hTipo').addEventListener('change', renderHist);
 $('#histList').addEventListener('click', e => { const b = e.target.closest('[data-cob]'); if (b) openCob(b.dataset.cob); });
-function renderPreview() { const pf = readPerfilForm(); SAMPLE.parcelas = gerarParcelas(3600, 6, addMonths(today(), 1)); $('#perfilPreview').innerHTML = bolHTML(SAMPLE, SAMPLE.parcelas[0], pf, SAMPLE_CLI); }
+function renderPreview() { const pf = readPerfilForm(); SAMPLE.parcelas = gerarParcelas(3600, 6, addMonths(today(), 1)); $('#perfilPreview').innerHTML = bolHTML(SAMPLE, SAMPLE.parcelas[0], pf, SAMPLE_CLI); requestAnimationFrame(() => fitBol($('#perfilPreview'))); }
 $('#busca').addEventListener('input', renderCli);
 
 /* ---------- perfil ---------- */
@@ -891,10 +1090,15 @@ function cliForm(c = {}, onSaved) {
     <div class="f c3"><label for="c_tel">Telefone / WhatsApp</label><input id="c_tel" name="telefone" inputmode="tel" value="${esc(c.telefone)}"></div>
     <div class="f"><label for="c_email">E-mail</label><input id="c_email" name="email" type="email" value="${esc(c.email)}"></div>
     <div class="f"><label for="c_end">Endereço</label><input id="c_end" name="endereco" value="${esc(c.endereco)}"></div>
-  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? '<button class="btn" type="button" id="cCob">+ Nova cobrança</button><button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div></form>
+    <div class="f"><label class="chk"><input type="checkbox" name="fixo" id="c_fixo"${c.fixo ? ' checked' : ''}> <b>Cliente fixo</b> — paga mensalidade todo mês</label></div>
+    <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_mens">Valor da mensalidade (R$)</label><input id="c_mens" name="mensalidade" inputmode="decimal" value="${esc(c.mensalidade ? Number(c.mensalidade).toFixed(2).replace('.', ',') : '')}"></div>
+    <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_dia">Dia do vencimento</label><input id="c_dia" name="diaVenc" type="number" min="1" max="31" value="${esc(c.diaVenc || 10)}"></div>
+  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? `${c.fixo ? '<button class="btn" type="button" id="cMens">Gerar mensalidades</button>' : ''}<button class="btn" type="button" id="cCob">+ Nova cobrança</button>` + '<button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div></form>
   ${c.id ? `<h3 style="margin:26px 0 8px">Histórico de cobranças</h3>${cobs.length ? '<div class="list">' + cobs.sort((a, b) => (b.numero || 0) - (a.numero || 0)).map(cobRow).join('') + '</div>' : '<div class="empty">Nenhuma cobrança para este cliente.</div>'}` : ''}`);
   $('#c_doc').addEventListener('input', e => e.target.value = fmtDoc(e.target.value));
   $('#c_tel').addEventListener('input', e => e.target.value = fmtTel(e.target.value));
+  $('#c_fixo').addEventListener('change', e => document.querySelectorAll('#fCli .fx').forEach(x => x.hidden = !e.target.checked));
+  if (c.id && c.fixo) $('#cMens').addEventListener('click', () => cobForm({clienteId: c.id, tipo: 'mensal', total: c.mensalidade ? Number(c.mensalidade).toFixed(2).replace('.', ',') : '', venc: proxDia(c.diaVenc || 10), n: 12, descricao: 'Honorários mensais'}));
   if (c.id) {
     armDelete($('#cDel'), async () => { if (S.cobrancas.some(x => x.clienteId === c.id)) { toast('Este cliente tem cobranças. Exclua-as antes.'); return; } closeSheet(); await del('cli', c.id); await logEv('cliente', `Cliente excluído: ${c.nome}`); renderHist(); toast('Cliente excluído'); });
     $('#cCob').addEventListener('click', () => cobForm({clienteId: c.id}));
@@ -902,11 +1106,11 @@ function cliForm(c = {}, onSaved) {
   }
   $('#fCli').addEventListener('submit', async e => {
     e.preventDefault(); const f = e.target.elements;
-    const o = {...c, id: c.id || uid(), nome: f.nome.value.trim(), doc: digits(f.doc.value), telefone: f.telefone.value.trim(), email: f.email.value.trim(), endereco: f.endereco.value.trim()};
+    const o = {...c, id: c.id || uid(), nome: f.nome.value.trim(), doc: digits(f.doc.value), telefone: f.telefone.value.trim(), email: f.email.value.trim(), endereco: f.endereco.value.trim(), fixo: f.fixo.checked, mensalidade: f.fixo.checked ? parseMoney(f.mensalidade.value) : 0, diaVenc: f.fixo.checked ? Math.max(1, Math.min(31, parseInt(f.diaVenc.value) || 10)) : 0};
     if (!o.nome) { $('#c_nome').classList.add('bad'); toast('Informe o nome do cliente.'); return; }
     if (o.doc && !docOk(o.doc)) { $('#c_doc_err').textContent = 'CPF ou CNPJ inválido.'; $('#c_doc').classList.add('bad'); return; }
     await put('cli', o); await logEv('cliente', `${c.id ? 'Cliente atualizado' : 'Cliente cadastrado'}: ${o.nome}`, {cliId: o.id}); renderHist();
-    toast('Cliente salvo'); if (onSaved) onSaved(o); else closeSheet();
+    toast('Cliente salvo'); if (onSaved) onSaved(o); else if (o.fixo && !c.id) cobForm({clienteId: o.id, tipo: 'mensal', total: o.mensalidade ? Number(o.mensalidade).toFixed(2).replace('.', ',') : '', venc: proxDia(o.diaVenc), n: 12, descricao: 'Honorários mensais'}); else closeSheet();
   });
   setTimeout(() => { if (!c.id) $('#c_nome').focus(); }, 30);
 }
@@ -916,75 +1120,99 @@ $('#cliList').addEventListener('click', e => { const r = e.target.closest('[data
 /* ---------- nova cobrança ---------- */
 function cobForm(pre = {}) {
   if (!S.perfil.razao) { toast('Preencha seu perfil primeiro.'); location.hash = 'perfil'; return; }
-  const opts = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${esc(c.id)}"${pre.clienteId === c.id ? ' selected' : ''}>${esc(c.nome)}</option>`).join('');
-  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>Nova cobrança</h2><p class="hint" style="margin:4px 0 18px">Gera o carnê e emite de uma vez todos os boletos em PDF, um por parcela. Vencimentos em fim de semana ou feriado são antecipados para o dia útil anterior.</p>
-  <form id="fCob" novalidate><div class="grid">
+  const opts = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${esc(c.id)}"${pre.clienteId === c.id ? ' selected' : ''}>${esc(c.nome)}${c.fixo ? ' (cliente fixo)' : ''}</option>`).join('');
+  const M0 = pre.tipo === 'mensal';
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>Nova cobrança</h2><p class="hint" style="margin:4px 0 14px">Gera os boletos em PDF de uma vez, um por parcela ou mês. Vencimentos em fim de semana ou feriado são antecipados para o dia útil anterior.</p>
+  <form id="fCob" novalidate>
+  <div class="seg" role="radiogroup" aria-label="Tipo de cobrança">
+    <label><input type="radio" name="tipo" value="parcelado"${M0 ? '' : ' checked'}><span><b>Parcelado</b><small>Valor total ou saldo devedor dividido em parcelas</small></span></label>
+    <label><input type="radio" name="tipo" value="mensal"${M0 ? ' checked' : ''}><span><b>Cliente fixo</b><small>Mensalidade que se repete todo mês</small></span></label>
+  </div>
+  <div class="grid">
     <div class="f c4"><label for="k_cli">Cliente <em>*</em></label><select id="k_cli" name="cli"><option value="">Selecione…</option>${opts}</select></div>
     <div class="f c2" style="justify-content:flex-end"><button class="btn" type="button" id="kNovoCli">+ Cadastrar cliente</button></div>
     <div class="f"><label for="k_desc">Serviço / referente a <em>*</em></label><input id="k_desc" name="desc" placeholder="Ex.: Honorários advocatícios - processo nº ..." value="${esc(pre.descricao || '')}"></div>
-    <div class="f c2"><label for="k_total">Valor total (R$) <em>*</em></label><input id="k_total" name="total" inputmode="decimal" placeholder="3.600,00" value="${esc(pre.total || '')}"></div>
-    <div class="f c2"><label for="k_n">Nº de parcelas <em>*</em></label><input id="k_n" name="n" type="number" min="1" max="120" value="${esc(pre.n || 10)}"></div>
+    <div class="f c2"><label for="k_total" id="k_total_l">Valor total / saldo devedor (R$) <em>*</em></label><input id="k_total" name="total" inputmode="decimal" placeholder="3.242,00" value="${esc(pre.total || '')}"></div>
+    <div class="f c2" id="k_fixo_box"><label for="k_fixo">Valor fixo por parcela (R$)</label><input id="k_fixo" name="fixo" inputmode="decimal" placeholder="Opcional, ex.: 500,00" value="${esc(pre.fixo || '')}"><span class="hint">A última parcela quita o saldo.</span></div>
+    <div class="f c2"><label for="k_n" id="k_n_l">Nº de parcelas <em>*</em></label><input id="k_n" name="n" type="number" min="1" max="120" value="${esc(pre.n || (M0 ? 12 : 10))}"></div>
     <div class="f c2"><label for="k_venc">1º vencimento <em>*</em></label><input id="k_venc" name="venc" type="date" value="${esc(pre.venc || addMonths(today(), 1))}"></div>
-    <div class="f c3"><label for="k_multa">Multa (%)</label><input id="k_multa" name="multa" inputmode="decimal" value="${esc(S.perfil.multa || '')}"></div>
-    <div class="f c3"><label for="k_juros">Juros ao mês (%)</label><input id="k_juros" name="juros" inputmode="decimal" value="${esc(S.perfil.juros || '')}"></div>
+    <div class="f c2"><label for="k_multa">Multa (%)</label><input id="k_multa" name="multa" inputmode="decimal" value="${esc(S.perfil.multa || '')}"></div>
+    <div class="f c2"><label for="k_juros">Juros ao mês (%)</label><input id="k_juros" name="juros" inputmode="decimal" value="${esc(S.perfil.juros || '')}"></div>
   </div>
   <div class="calc" id="kCalc"></div>
-  <div class="actions"><button class="btn pri" type="submit" id="kGo">Gerar carnê e emitir boletos em PDF</button><span class="hint">${autoDir ? `Os PDFs vão para a pasta ${esc(autoDir.name)}/Boletos.` : fsOK ? 'Você escolhe a pasta onde salvar.' : 'Os PDFs são baixados no aparelho.'}</span></div></form>`);
-  const f = $('#fCob').elements;
-  const calc = () => {
-    const t = parseMoney(f.total.value), n = Math.max(1, Math.min(120, parseInt(f.n.value) || 1));
-    if (!t || !f.venc.value) { $('#kCalc').textContent = 'Informe o valor total e o 1º vencimento para ver as parcelas.'; return; }
-    const ps = gerarParcelas(t, n, f.venc.value), last = ps[n - 1], adj = ps.filter(p => p.venc !== p.vencOriginal).length;
-    $('#kCalc').innerHTML = `<b>${n}×</b> de <b>${money(ps[0].valor)}</b>${last.valor !== ps[0].valor ? ` (última de <b>${money(last.valor)}</b>)` : ''} · total <b>${money(t)}</b>${adj ? ` · ${adj} vencimento${adj > 1 ? 's' : ''} antecipado${adj > 1 ? 's' : ''} para dia útil` : ''}
-      <div class="chips">${ps.map(p => `<span class="${p.venc !== p.vencOriginal ? 'a' : ''}" title="${p.venc !== p.vencOriginal ? 'Antecipado de ' + br(p.vencOriginal) : ''}">${p.n}ª ${br(p.venc)}</span>`).join('')}</div>`;
+  <div class="actions"><button class="btn pri" type="submit" id="kGo">Gerar e emitir boletos em PDF</button><span class="hint">${autoDir ? `Os PDFs vão para a pasta ${esc(autoDir.name)}/Boletos.` : fsOK ? 'Você escolhe a pasta onde salvar.' : 'Os PDFs são baixados no aparelho.'}</span></div></form>`);
+  const f = $('#fCob').elements, isM = () => f.tipo.value === 'mensal';
+  const plan = () => {
+    const v = parseMoney(f.total.value), n = Math.max(1, Math.min(120, parseInt(f.n.value) || 1)), fx = isM() ? v : parseMoney(f.fixo.value);
+    if (!v || !f.venc.value) return {err: `Informe ${isM() ? 'o valor da mensalidade' : 'o valor total'} e o 1º vencimento para ver as parcelas.`};
+    if (isM()) return {t: round2(v * n), n, fx: v};
+    if (fx > 0 && round2(fx * (n - 1)) >= v) return {err: `Com ${money(fx)} por mês, o saldo de ${money(v)} acaba antes da ${n}ª parcela. Use no máximo ${Math.ceil(v / fx)} parcelas ou diminua o valor fixo.`};
+    return {t: v, n, fx};
   };
-  $('#fCob').addEventListener('input', calc); calc();
-  $('#kNovoCli').addEventListener('click', () => { const keep = {descricao: f.desc.value, total: f.total.value, n: f.n.value, venc: f.venc.value}; cliForm({}, c => cobForm({...keep, clienteId: c.id})); });
+  const calc = () => {
+    const m = isM(); $('#k_fixo_box').hidden = m;
+    $('#k_total_l').innerHTML = (m ? 'Valor da mensalidade (R$)' : 'Valor total / saldo devedor (R$)') + ' <em>*</em>';
+    $('#k_n_l').innerHTML = (m ? 'Meses a gerar agora' : 'Nº de parcelas') + ' <em>*</em>';
+    const pl = plan(); if (pl.err) { $('#kCalc').textContent = pl.err; return; }
+    const ps = gerarParcelas(pl.t, pl.n, f.venc.value, pl.fx), last = ps[pl.n - 1], adj = ps.filter(p => p.venc !== p.vencOriginal).length;
+    const head = m ? `<b>${pl.n} mensalidades</b> de <b>${money(pl.fx)}</b> · cliente fixo (no carnê você gera mais meses quando precisar)`
+      : `<b>${pl.n}×</b> de <b>${money(ps[0].valor)}</b>${last.valor !== ps[0].valor ? ` (última de <b>${money(last.valor)}</b>, quitando o saldo)` : ''} · saldo devedor <b>${money(pl.t)}</b>`;
+    $('#kCalc').innerHTML = `${head}${adj ? ` · ${adj} vencimento${adj > 1 ? 's' : ''} antecipado${adj > 1 ? 's' : ''} para dia útil` : ''}
+      <div class="chips">${ps.map(p => `<span class="${p.venc !== p.vencOriginal ? 'a' : ''}" title="${p.venc !== p.vencOriginal ? 'Antecipado de ' + br(p.vencOriginal) : ''}">${m ? competCurta(p) : p.n + 'ª'} ${br(p.venc)}${!m && p.valor !== ps[0].valor ? ' · ' + money(p.valor) : ''}</span>`).join('')}</div>`;
+  };
+  $('#fCob').addEventListener('input', calc); $('#fCob').addEventListener('change', calc); calc();
+  $('#k_cli').addEventListener('change', () => { const c = cliOf(f.cli.value); if (c && c.fixo && isM()) { if (c.mensalidade && !f.total.value) f.total.value = Number(c.mensalidade).toFixed(2).replace('.', ','); if (c.diaVenc) f.venc.value = proxDia(c.diaVenc); calc(); } });
+  $('#kNovoCli').addEventListener('click', () => { const keep = {tipo: f.tipo.value, descricao: f.desc.value, total: f.total.value, fixo: f.fixo.value, n: f.n.value, venc: f.venc.value}; cliForm({}, c => cobForm({...keep, clienteId: c.id})); });
   $('#fCob').addEventListener('submit', async e => {
-    e.preventDefault(); const t = parseMoney(f.total.value), n = parseInt(f.n.value), bad = [];
-    if (!f.cli.value) bad.push('cliente'); if (!f.desc.value.trim()) bad.push('serviço'); if (!(t > 0)) bad.push('valor total'); if (!(n >= 1 && n <= 120)) bad.push('nº de parcelas (1 a 120)'); if (!f.venc.value) bad.push('1º vencimento');
+    e.preventDefault(); const n = parseInt(f.n.value), bad = [];
+    if (!f.cli.value) bad.push('cliente'); if (!f.desc.value.trim()) bad.push('serviço'); if (!(parseMoney(f.total.value) > 0)) bad.push(isM() ? 'valor da mensalidade' : 'valor total'); if (!(n >= 1 && n <= 120)) bad.push('nº de parcelas (1 a 120)'); if (!f.venc.value) bad.push('1º vencimento');
     if (bad.length) { toast('Preencha: ' + bad.join(', ')); return; }
+    const pl = plan(); if (pl.err) { toast(pl.err); return; }
     if (!checkPerfil()) return;
     const numero = S.cobrancas.reduce((m, c) => Math.max(m, c.numero || 0), 0) + 1;
-    const cob = {id: uid(), numero, clienteId: f.cli.value, descricao: f.desc.value.trim(), multa: f.multa.value.trim(), juros: f.juros.value.trim(), emissao: today(), criado: new Date().toISOString(), parcelas: gerarParcelas(t, n, f.venc.value)};
+    const cob = {id: uid(), numero, tipo: isM() ? 'mensal' : 'parcelado', clienteId: f.cli.value, descricao: f.desc.value.trim(), multa: f.multa.value.trim(), juros: f.juros.value.trim(), fixo: pl.fx || 0, emissao: today(), criado: new Date().toISOString(), parcelas: gerarParcelas(pl.t, pl.n, f.venc.value, pl.fx)};
     const dest = await prepDest(cob, cob.parcelas); // pergunta onde salvar enquanto o clique ainda vale
     const btn = $('#kGo'); if (btn) { btn.disabled = true; btn.textContent = 'Gerando boletos…'; }
     await put('cob', cob, true);
-    await logEv('cobranca', `Carnê nº ${String(numero).padStart(4, '0')} gerado para ${cliOf(cob.clienteId)?.nome || 'cliente'}: ${n}× totalizando ${money(t)} (${cob.descricao})`, {cobId: cob.id, cliId: cob.clienteId});
+    await logEv('cobranca', `${mensal(cob) ? 'Mensalidades (cliente fixo)' : 'Carnê'} nº ${String(numero).padStart(4, '0')} gerado para ${cliOf(cob.clienteId)?.nome || 'cliente'}: ${pl.n}× ${mensal(cob) ? 'de ' + money(pl.fx) : 'totalizando ' + money(pl.t)} (${cob.descricao})`, {cobId: cob.id, cliId: cob.clienteId});
     location.hash = 'cobrancas'; render(); openCob(cob.id);
     await emitir(cob.id, cob.parcelas.map((_, i) => i), dest);
   });
   setTimeout(() => $('#k_cli').focus(), 30);
 }
+// próxima data (a partir do mês que vem) com o dia de vencimento do cliente fixo
+function proxDia(dia) { const t = parseYmd(today()); const d = new Date(t.getFullYear(), t.getMonth() + 1, 1); d.setDate(Math.min(+dia, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return ymd(d); }
 $('#btnNova').addEventListener('click', () => cobForm());
 
 /* ---------- carnê ---------- */
 function openCob(id, refresh) {
   const c = S.cobrancas.find(x => x.id === id); if (!c) { if (refresh) closeSheet(); return; }
   if (refresh && document.activeElement && $('#overlay').contains(document.activeElement) && document.activeElement.matches('input')) return;
-  const viewing = refresh ? $('#docView')?.dataset.i : undefined;
-  openId = id; const cli = cliOf(c.clienteId) || {}, N = c.parcelas.length;
-  const total = c.parcelas.reduce((s, p) => s + Number(p.valor), 0), pago = c.parcelas.filter(p => p.pago).reduce((s, p) => s + Number(p.valor), 0);
+  const dvOld = refresh ? $('#docView') : null, viewing = dvOld?.dataset.i, updating = dvOld?.dataset.u;
+  openId = id; const cli = cliOf(c.clienteId) || {}, N = c.parcelas.length, M = mensal(c);
+  const total = c.parcelas.reduce((s, p) => s + Number(p.valor), 0), pago = c.parcelas.filter(p => p.pago).reduce((s, p) => s + Number(p.valorPago || p.valor), 0), aberto = c.parcelas.filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
   const abertas = c.parcelas.map((p, i) => p.pago ? -1 : i).filter(i => i >= 0);
   const wa = digits(cli.telefone), scroll = $('#overlay').scrollTop;
   sheet(`<button class="btn sm x" data-close type="button">Fechar</button>
     <h2>${esc(cli.nome || 'Cliente removido')}</h2>
-    <div class="meta"><span>Carnê nº <b>${String(c.numero || 1).padStart(4, '0')}</b></span><span>${esc(c.descricao)}</span><span>Total <b>${money(total)}</b></span><span>Recebido <b>${money(pago)}</b></span><span>Em aberto <b>${money(total - pago)}</b></span></div>
+    <div class="meta"><span>${M ? 'Cliente fixo · mensalidades' : 'Carnê'} nº <b>${String(c.numero || 1).padStart(4, '0')}</b></span><span>${esc(c.descricao)}</span>${M ? `<span>Mensalidade <b>${money(c.fixo || c.parcelas[0]?.valor)}</b></span>` : `<span>Total <b>${money(total)}</b></span>`}<span>Recebido <b>${money(pago)}</b></span><span>${M ? 'Em aberto' : 'Saldo devedor'} <b>${money(aberto)}</b></span></div>
     <div class="actions" style="margin-bottom:16px">
       <button class="btn pri" type="button" data-act="emitAll"${abertas.length ? '' : ' disabled'}>Emitir ${abertas.length} boleto${abertas.length === 1 ? '' : 's'} em aberto (PDF)</button>
+      ${M ? '<button class="btn" type="button" data-act="mais">+ Gerar mais 12 mensalidades</button>' : ''}
       <button class="btn danger" type="button" id="cobDel">Excluir</button>
     </div>
-    <div style="overflow-x:auto"><table class="ptab"><thead><tr><th>Parcela</th><th>Vencimento</th><th style="text-align:right">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>
-    ${c.parcelas.map((p, i) => { const st = status(p); return `<tr>
-      <td><b>${p.n}/${N}</b><span class="adj">${docNum(c, p)}</span></td>
-      <td><input type="date" data-i="${i}" data-f="venc" value="${esc(p.venc)}" aria-label="Vencimento da parcela ${p.n}"${p.pago ? ' disabled' : ''}>${p.vencOriginal && p.vencOriginal !== p.venc ? `<span class="adj">antecipado de ${br(p.vencOriginal)}</span>` : ''}</td>
-      <td class="num"><input inputmode="decimal" data-i="${i}" data-f="valor" value="${esc(Number(p.valor).toFixed(2).replace('.', ','))}" aria-label="Valor da parcela ${p.n}" style="text-align:right;max-width:130px"${p.pago ? ' disabled' : ''}></td>
-      <td><span class="pill ${st}">${ST[st]}${p.pago && p.pagoEm ? ' ' + br(p.pagoEm) : ''}</span>${p.emitidoEm ? `<span class="adj">PDF emitido ${br(p.emitidoEm)}</span>` : ''}</td>
+    <div style="overflow-x:auto"><table class="ptab"><thead><tr><th>${M ? 'Mês' : 'Parcela'}</th><th>Vencimento</th><th style="text-align:right">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>
+    ${c.parcelas.map((p, i) => { const st = status(p), A = atual(p); return `<tr>
+      <td><b>${M ? competCurta(p) : p.n + '/' + N}</b><span class="adj">${docNum(c, p)}</span></td>
+      <td><input type="date" data-i="${i}" data-f="venc" value="${esc(p.venc)}" aria-label="Vencimento ${p.n}"${p.pago ? ' disabled' : ''}>${p.vencOriginal && p.vencOriginal !== p.venc ? `<span class="adj">antecipado de ${br(p.vencOriginal)}</span>` : ''}</td>
+      <td class="num"><input inputmode="decimal" data-i="${i}" data-f="valor" value="${esc(Number(p.valor).toFixed(2).replace('.', ','))}" aria-label="Valor ${p.n}" style="text-align:right;max-width:130px"${p.pago ? ' disabled' : ''}>${A ? `<span class="adj upd">atualizado ${money(A.total)} até ${br(A.venc)}</span>` : ''}${p.pago && p.valorPago && p.valorPago !== p.valor ? `<span class="adj">pago ${money(p.valorPago)}</span>` : ''}</td>
+      <td><span class="pill ${st}">${ST[st]}${p.pago && p.pagoEm ? ' ' + br(p.pagoEm) : ''}</span>${p.emitidoEm ? `<span class="adj">PDF emitido ${br(p.emitidoEm)}</span>` : ''}${p.reciboEm ? `<span class="adj">recibo ${br(p.reciboEm)}</span>` : ''}</td>
       <td class="full"><div class="acts">
         <button class="btn sm" type="button" data-act="ver" data-i="${i}">Ver</button>
-        <button class="btn sm" type="button" data-act="pdf" data-i="${i}">Boleto PDF</button>
+        ${p.pago ? `<button class="btn sm pri" type="button" data-act="recibo" data-i="${i}">Emitir recibo</button>` : `<button class="btn sm" type="button" data-act="pdf" data-i="${i}">Boleto PDF</button>
+        ${st === 'due' || A ? `<button class="btn sm warn" type="button" data-act="upd" data-i="${i}">Atualizar valor (atraso)</button>` : ''}
         <button class="btn sm" type="button" data-act="msg" data-i="${i}">Copiar mensagem</button>
-        ${wa ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length <= 11 ? '55' + wa : wa}?text=${encodeURIComponent(mensagem(c, p))}">WhatsApp</a>` : ''}
+        ${wa ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length <= 11 ? '55' + wa : wa}?text=${encodeURIComponent(mensagem(c, p))}">WhatsApp</a>` : ''}`}
         <button class="btn sm${p.pago ? '' : ' pri'}" type="button" data-act="pago" data-i="${i}">${p.pago ? 'Desfazer pagamento' : 'Marcar paga'}</button>
       </div></td></tr>`; }).join('')}
     </tbody></table></div>
@@ -992,30 +1220,216 @@ function openCob(id, refresh) {
   $('#overlay').scrollTop = scroll;
   armDelete($('#cobDel'), async () => { closeSheet(); await del('cob', c.id); await logEv('cobranca', `Carnê nº ${String(c.numero || 1).padStart(4, '0')} excluído (${cli.nome || 'cliente'})`); renderHist(); toast('Cobrança excluída'); });
   const sh = $('#overlay .sheet');
-  const showDoc = i => { const p = c.parcelas[i], pl = payloadOf(c, p); const dv = $('#docView'); dv.dataset.i = i; dv.innerHTML = `<h3 style="margin-bottom:10px">Boleto da parcela ${p.n}/${N}</h3>${bolHTML(c, p)}<div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-act="pdf" data-i="${i}">Baixar este boleto em PDF</button>${pl ? `<button class="btn" type="button" data-act="cc" data-i="${i}">Copiar Pix copia e cola</button>` : ''}</div>`; };
+  const showDoc = i => { const p = c.parcelas[i], pl = payloadOf(c, p); const dv = $('#docView'); dv.dataset.i = i; delete dv.dataset.u; dv.innerHTML = `<h3 style="margin-bottom:10px">Boleto ${M ? 'da mensalidade ' + competExt(p) : 'da parcela ' + p.n + '/' + N}</h3>${bolHTML(c, p)}<div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-act="${p.pago ? 'recibo' : 'pdf'}" data-i="${i}">${p.pago ? 'Emitir recibo desta parcela' : 'Baixar este boleto em PDF'}</button>${pl && !p.pago ? `<button class="btn" type="button" data-act="cc" data-i="${i}">Copiar Pix copia e cola</button>` : ''}</div>`; requestAnimationFrame(() => fitBol(dv)); };
+  // atualização do valor em atraso: multa + juros proporcionais aos dias
+  const showUpd = i => {
+    const p = c.parcelas[i], A = p.atual || {}, dv = $('#docView'); dv.dataset.u = i; delete dv.dataset.i;
+    const mDef = A.multaP ?? (pct(c.multa || S.perfil.multa) || 2), jDef = A.jurosP ?? (pct(c.juros || S.perfil.juros) || 1);
+    dv.innerHTML = `<div class="updbox"><h3>Atualizar valor em atraso · ${M ? 'mensalidade ' + competExt(p) : 'parcela ' + p.n + '/' + N}</h3>
+      <p class="hint" style="margin:4px 0 12px">Vencimento original ${br(p.venc)} · valor ${money(p.valor)}. A multa incide uma vez sobre o valor; os juros são proporcionais aos dias de atraso até a nova data de pagamento.</p>
+      <div class="grid"><div class="f c2"><label for="u_data">Nova data para pagamento</label><input type="date" id="u_data" value="${esc(A.venc || today())}"></div>
+      <div class="f c2"><label for="u_multa">Multa (%)</label><input id="u_multa" inputmode="decimal" value="${esc(String(mDef).replace('.', ','))}"></div>
+      <div class="f c2"><label for="u_juros">Juros ao mês (%)</label><input id="u_juros" inputmode="decimal" value="${esc(String(jDef).replace('.', ','))}"></div></div>
+      <div class="calc" id="uCalc"></div>
+      <div class="actions"><button class="btn pri" type="button" data-act="updGo" data-i="${i}">Salvar e emitir boleto atualizado (PDF)</button>${p.atual ? `<button class="btn" type="button" data-act="updDel" data-i="${i}">Voltar ao valor original</button>` : ''}</div></div>`;
+    const go = () => { const r = calcAtraso(p, $('#u_data').value || today(), pct($('#u_multa').value), pct($('#u_juros').value)); $('#uCalc').innerHTML = r.dias ? `<b>${r.dias} dia${r.dias === 1 ? '' : 's'} de atraso</b> · parcela ${money(p.valor)} + multa ${money(r.multa)} + juros ${money(r.juros)} = <b>${money(r.total)}</b>` : 'Essa data não está em atraso: não há multa nem juros.'; return r; };
+    dv.querySelectorAll('input').forEach(x => x.addEventListener('input', go)); go(); dv.upd = go;
+  };
   if (viewing !== undefined && c.parcelas[+viewing]) showDoc(+viewing);
+  if (updating !== undefined && c.parcelas[+updating] && !c.parcelas[+updating].pago) showUpd(+updating);
   sh.addEventListener('change', async e => {
     const inp = e.target.closest('input[data-i]'); if (!inp) return; const i = +inp.dataset.i, nc = structuredClone(c);
-    if (inp.dataset.f === 'venc') { if (!inp.value) return; const adj = diaUtil(inp.value); nc.parcelas[i].vencOriginal = inp.value; nc.parcelas[i].venc = adj; if (adj !== inp.value) toast(`Data cai em fim de semana ou feriado: antecipada para ${br(adj)}`); }
-    else { const v = parseMoney(inp.value); if (!(v > 0)) { toast('Valor inválido'); inp.value = Number(c.parcelas[i].valor).toFixed(2).replace('.', ','); return; } nc.parcelas[i].valor = v; }
+    if (inp.dataset.f === 'venc') { if (!inp.value) return; const adj = diaUtil(inp.value); nc.parcelas[i].vencOriginal = inp.value; nc.parcelas[i].venc = adj; delete nc.parcelas[i].atual; if (adj !== inp.value) toast(`Data cai em fim de semana ou feriado: antecipada para ${br(adj)}`); }
+    else { const v = parseMoney(inp.value); if (!(v > 0)) { toast('Valor inválido'); inp.value = Number(c.parcelas[i].valor).toFixed(2).replace('.', ','); return; } nc.parcelas[i].valor = v; delete nc.parcelas[i].atual; }
     inp.blur(); await put('cob', nc); if (!(inp.dataset.f === 'venc' && nc.parcelas[i].venc !== inp.value)) toast('Parcela atualizada');
   });
   sh.addEventListener('click', async e => {
     const b = e.target.closest('[data-act]'); if (!b) return; const i = +b.dataset.i, p = c.parcelas[i];
     if (b.dataset.act === 'emitAll') return emitirClick(c.id, abertas, b);
     if (b.dataset.act === 'pdf') return emitirClick(c.id, [i], b);
+    if (b.dataset.act === 'recibo') return emitirRecibo(c.id, i, b);
     if (b.dataset.act === 'msg') return copy(mensagem(c, p), 'Mensagem copiada');
     if (b.dataset.act === 'cc') return copy(payloadOf(c, p), 'Pix copia e cola copiado');
     if (b.dataset.act === 'ver') { showDoc(i); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (b.dataset.act === 'upd') { showUpd(i); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (b.dataset.act === 'updGo') {
+      const r = $('#docView').upd(); if (!r.dias) { toast('Escolha uma data depois do vencimento para calcular multa e juros.'); return; }
+      const nc = structuredClone(c); nc.parcelas[i].atual = r; await put('cob', nc, true);
+      await logEv('emissao', `Valor atualizado (atraso de ${r.dias} dias): ${M ? competExt(p) : 'parcela ' + p.n + '/' + N} de ${cli.nome || 'cliente'} passou de ${money(p.valor)} para ${money(r.total)}, pagamento até ${br(r.venc)}`, {cobId: c.id, cliId: c.clienteId});
+      return emitirClick(c.id, [i], b);
+    }
+    if (b.dataset.act === 'updDel') { const nc = structuredClone(c); delete nc.parcelas[i].atual; delete $('#docView').dataset.u; $('#docView').innerHTML = ''; await put('cob', nc); toast('Valor original restaurado'); return; }
+    if (b.dataset.act === 'mais') {
+      const last = c.parcelas[N - 1], v = Number(c.fixo || last.valor), nc = structuredClone(c);
+      nc.parcelas.push(...gerarParcelas(round2(v * 12), 12, addMonths(last.vencOriginal || last.venc, 1), v, last.n));
+      await put('cob', nc, true); await logEv('cobranca', `Mais 12 mensalidades geradas para ${cli.nome || 'cliente'} (${money(v)} por mês)`, {cobId: c.id, cliId: c.clienteId});
+      render(); toast('12 novas mensalidades geradas. Use “Emitir boletos em aberto” para gerar os PDFs.'); return;
+    }
     if (b.dataset.act === 'pago') {
       const nc = structuredClone(c), q = nc.parcelas[i]; q.pago = !q.pago; q.pagoEm = q.pago ? today() : '';
-      await put('cob', nc, true); await logEv('pagamento', `${q.pago ? 'Parcela paga' : 'Pagamento desfeito'}: ${q.n}/${N} de ${cli.nome || 'cliente'} (${money(q.valor)}, doc. ${docNum(c, q)})`, {cobId: c.id, cliId: c.clienteId});
-      render(); toast(q.pago ? 'Parcela marcada como paga' : 'Pagamento desfeito');
+      if (q.pago) q.valorPago = cobrado(c.parcelas[i]); else delete q.valorPago;
+      await put('cob', nc, true); await logEv('pagamento', `${q.pago ? 'Pagamento recebido' : 'Pagamento desfeito'}: ${M ? 'mensalidade ' + competExt(q) : 'parcela ' + q.n + '/' + N} de ${cli.nome || 'cliente'} (${money(q.valorPago || q.valor)}, doc. ${docNum(c, q)})`, {cobId: c.id, cliId: c.clienteId, valor: q.valorPago || q.valor});
+      render(); toast(q.pago ? 'Parcela paga. Use “Emitir recibo” para gerar o recibo.' : 'Pagamento desfeito');
     }
   });
 }
 $('#cobList').addEventListener('click', e => { const r = e.target.closest('[data-cob]'); if (r) openCob(r.dataset.cob); });
 for (const sel of ['#cobList', '#cliList', '#overlay']) $(sel).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row')) { e.preventDefault(); e.target.click(); } });
+
+/* ---------- salvar um PDF avulso (recibo, relatório) ---------- */
+async function prepOne(name, desc) {
+  if (autoDir) { try { if (await ensurePerm()) return {kind: 'auto'}; } catch {} }
+  try { if (window.showSaveFilePicker) return {kind: 'file', fh: await window.showSaveFilePicker({suggestedName: name, types: [{description: desc, accept: {'application/pdf': ['.pdf']}}]})}; }
+  catch (e) { if (e && e.name === 'AbortError') return null; }
+  return {kind: 'download'};
+}
+async function saveOne(dest, name, blob, path) {
+  const sub = async () => { let d = autoDir; for (const p of path) d = await d.getDirectoryHandle(safeName(p), {create: true}); return d; };
+  if (dest.kind === 'auto') { await writeFile(await sub(), name, blob); return [autoDir.name, ...path.map(p => safeName(p))].join('/'); }
+  let where;
+  if (dest.kind === 'file') { const w = await dest.fh.createWritable(); await w.write(blob); await w.close(); where = dest.fh.name; }
+  else { if (!(await saveBlob(name, blob, 'application/pdf'))) return null; where = 'Downloads'; }
+  if (autoDir && dirPerm === 'granted') { try { await writeFile(await sub(), name, blob); } catch {} }
+  return where;
+}
+async function emitirRecibo(cobId, i, btn) {
+  if (!checkPerfil()) return;
+  const cob = S.cobrancas.find(c => c.id === cobId), p = cob?.parcelas[i]; if (!p || !p.pago) return;
+  const cli = cliOf(cob.clienteId) || {};
+  const name = `Recibo ${mensal(cob) ? competCurta(p).replace('/', '-') : pad2(p.n) + ' de ' + pad2(cob.parcelas.length)} - pago ${br(p.pagoEm || today()).replace(/\//g, '-')} - ${safeName(cli.nome || 'cliente', 60)}.pdf`;
+  const dest = await prepOne(name, 'Recibo em PDF'); if (!dest) { toast('Emissão do recibo cancelada.'); return; }
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Gerando recibo…'; }
+  let where;
+  try { where = await saveOne(dest, name, await reciboBlob(cob, p), ['Recibos', cli.nome || 'cliente']); }
+  catch (e) { toast(e && e.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet e tente de novo.' : 'Não foi possível salvar o recibo.'); return; }
+  finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = btn.dataset.t; } }
+  if (!where) return;
+  const nc = structuredClone(cob); nc.parcelas[i].reciboEm = today(); await put('cob', nc, true);
+  await logEv('recibo', `Recibo emitido: ${mensal(cob) ? 'mensalidade ' + competExt(p) : 'parcela ' + p.n + '/' + cob.parcelas.length} de ${cli.nome || 'cliente'} (${money(p.valorPago || p.valor)}) salvo em ${where}`, {cobId: cob.id, cliId: cob.clienteId});
+  render(); toast(`Recibo salvo em PDF${where !== 'Downloads' ? ' em ' + where : ''}`);
+}
+
+/* ---------- relatórios: entradas, saídas e atrasos (para a contabilidade) ---------- */
+function periodo(k) {
+  const t = parseYmd(today()), y = t.getFullYear(), m = t.getMonth(), f = d => ymd(d);
+  if (k === 'mes') return [f(new Date(y, m, 1)), f(new Date(y, m + 1, 0))];
+  if (k === 'ant') return [f(new Date(y, m - 1, 1)), f(new Date(y, m, 0))];
+  if (k === 'tri') { const q = Math.floor(m / 3) * 3; return [f(new Date(y, q, 1)), f(new Date(y, q + 3, 0))]; }
+  if (k === 'ano') return [f(new Date(y, 0, 1)), f(new Date(y, 11, 31))];
+  if (k === 'anoant') return [f(new Date(y - 1, 0, 1)), f(new Date(y - 1, 11, 31))];
+  return null;
+}
+function relDados(de, ate) {
+  const ref = ate < today() ? ate : today();
+  const ent = [], atr = [];
+  for (const c of S.cobrancas) { const cli = cliOf(c.clienteId) || {}; for (const p of c.parcelas) {
+    const base = {cliente: cli.nome || '—', doc: cli.doc ? docLabel(cli.doc) : '', servico: c.descricao, parcela: mensal(c) ? 'Mensal. ' + competCurta(p) : `${p.n}/${c.parcelas.length}`, num: docNum(c, p), venc: p.venc};
+    if (p.pago && p.pagoEm >= de && p.pagoEm <= ate) ent.push({...base, data: p.pagoEm, valor: Number(p.valorPago || p.valor)});
+    if (!p.pago && p.venc < ref) atr.push({...base, dias: diasEntre(p.venc, ref), valor: Number(p.valor)});
+  } }
+  const sai = S.saidas.filter(s => s.data >= de && s.data <= ate).map(s => ({...s, valor: Number(s.valor)}));
+  ent.sort((a, b) => a.data.localeCompare(b.data)); sai.sort((a, b) => a.data.localeCompare(b.data)); atr.sort((a, b) => a.venc.localeCompare(b.venc));
+  const sum = a => round2(a.reduce((s, x) => s + x.valor, 0));
+  const tEnt = sum(ent), tSai = sum(sai), aliq = pct(S.perfil.impAliq), est = round2(tEnt * aliq / 100), pagos = sum(sai.filter(s => /impost|tribut|taxa|das\b|iss|darf/i.test(s.categoria || ''))), prov = Math.max(0, round2(est - pagos));
+  // resumo mês a mês para o balanço
+  const meses = {}; const mk = d => d.slice(0, 7), add = (k, f, v) => { (meses[k] ||= {ent: 0, sai: 0, imp: 0})[f] += v; };
+  ent.forEach(x => add(mk(x.data), 'ent', x.valor)); sai.forEach(x => add(mk(x.data), 'sai', x.valor)); sai.filter(s => /impost|tribut|taxa|das\b|iss|darf/i.test(s.categoria || '')).forEach(x => add(mk(x.data), 'imp', x.valor));
+  const mensalRes = Object.keys(meses).sort().map(k => { const m = meses[k], e = round2(m.ent), sa = round2(m.sai), es = round2(e * aliq / 100); return {mes: k, ent: e, sai: sa, impPagos: round2(m.imp), impEst: es, res: round2(e - sa), liq: round2(e - sa - Math.max(0, es - m.imp))}; });
+  return {de, ate, ref, ent, sai, atr, tEnt, tSai, tAtr: sum(atr), res: round2(tEnt - tSai), aliq, regime: S.perfil.impRegime || '', est, pagos, prov, liq: round2(tEnt - tSai - prov), mensalRes};
+}
+const relRange = () => { const de = $('#rDe').value, ate = $('#rAte').value; return de && ate && de <= ate ? [de, ate] : null; };
+function renderRel() {
+  const r = relRange(); if (!r) { $('#rStats').innerHTML = ''; $('#rBody').innerHTML = '<div class="empty">Escolha um período válido.</div>'; return; }
+  const d = relDados(...r);
+  $('#rStats').innerHTML = `<div class="stat"><span>Entradas (recebido)</span><b class="okc">${money(d.tEnt)}</b><small>${d.ent.length} pagamento${d.ent.length === 1 ? '' : 's'}</small></div>
+    <div class="stat"><span>Saídas (despesas)</span><b>${money(d.tSai)}</b><small>${d.sai.length} lançamento${d.sai.length === 1 ? '' : 's'}</small></div>
+    <div class="stat"><span>Resultado do período</span><b class="${d.res < 0 ? 'duec' : ''}">${money(d.res)}</b><small>entradas − saídas</small></div>
+    <div class="stat due"><span>Em atraso em ${br(d.ref)}</span><b>${money(d.tAtr)}</b><small>${d.atr.length} parcela${d.atr.length === 1 ? '' : 's'}</small></div>
+    <div class="stat"><span>Impostos estimados (${String(d.aliq).replace('.', ',')}%)</span><b>${money(d.est)}</b><small>já pagos ${money(d.pagos)} · a provisionar ${money(d.prov)}</small></div>
+    <div class="stat"><span>Resultado após impostos</span><b class="${d.liq < 0 ? 'duec' : 'okc'}">${money(d.liq)}</b><small>resultado − provisão de impostos</small></div>`;
+  const tb = (cols, rows, empty) => rows.length ? `<div style="overflow-x:auto"><table class="rtab"><thead><tr>${cols.map(c => `<th${c[2] ? ' class="num"' : ''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td${c[2] ? ' class="num"' : ''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
+  $('#rBody').innerHTML = `<h3>Balanço mês a mês</h3>${tb([['Mês', x => x.mes.split('-').reverse().join('/')], ['Entradas', x => money(x.ent), 1], ['Saídas', x => money(x.sai), 1], ['Impostos pagos', x => money(x.impPagos), 1], ['Impostos estimados', x => money(x.impEst), 1], ['Resultado', x => money(x.res), 1], ['Após impostos', x => money(x.liq), 1]], d.mensalRes, 'Sem movimento no período.')}
+    <h3>Entradas · ${money(d.tEnt)}</h3>${tb([['Data', x => br(x.data)], ['Cliente', x => esc(x.cliente)], ['Serviço', x => esc(x.servico)], ['Parcela', x => esc(x.parcela)], ['Valor', x => money(x.valor), 1]], d.ent, 'Nenhum pagamento recebido no período.')}
+    <h3>Saídas · ${money(d.tSai)}</h3>${tb([['Data', x => br(x.data)], ['Descrição', x => esc(x.descricao)], ['Categoria', x => esc(x.categoria || '—')], ['Valor', x => money(x.valor), 1], ['', x => `<button class="btn sm" type="button" data-sai="${esc(x.id)}">Editar</button>`, 1]], d.sai, 'Nenhuma saída lançada no período. Use “+ Lançar saída” para registrar despesas.')}
+    <h3>Em atraso · ${money(d.tAtr)}</h3>${tb([['Vencimento', x => br(x.venc)], ['Dias', x => x.dias, 1], ['Cliente', x => esc(x.cliente)], ['Serviço', x => esc(x.servico)], ['Parcela', x => esc(x.parcela)], ['Valor', x => money(x.valor), 1]], d.atr, 'Nenhuma parcela em atraso.')}`;
+}
+function setPer(k) { const p = periodo(k); if (p) { $('#rDe').value = p[0]; $('#rAte').value = p[1]; } renderRel(); }
+$('#rPer').addEventListener('change', e => setPer(e.target.value));
+for (const id of ['#rDe', '#rAte']) $(id).addEventListener('change', () => { $('#rPer').value = 'pers'; renderRel(); });
+$('#rBody').addEventListener('click', e => { const b = e.target.closest('[data-sai]'); if (b) saidaForm(S.saidas.find(s => s.id === b.dataset.sai)); });
+$('#rSaida').addEventListener('click', () => saidaForm());
+function saidaForm(s = {}) {
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>${s.id ? 'Editar saída' : 'Lançar saída (despesa)'}</h2>
+  <form id="fSai" novalidate style="margin-top:16px"><div class="grid">
+    <div class="f c2"><label for="s_data">Data <em>*</em></label><input id="s_data" name="data" type="date" value="${esc(s.data || today())}"></div>
+    <div class="f c2"><label for="s_valor">Valor (R$) <em>*</em></label><input id="s_valor" name="valor" inputmode="decimal" value="${esc(s.valor ? Number(s.valor).toFixed(2).replace('.', ',') : '')}"></div>
+    <div class="f c2"><label for="s_cat">Categoria</label><input id="s_cat" name="categoria" list="cats" value="${esc(s.categoria || '')}" placeholder="Ex.: Aluguel"><datalist id="cats">${['Aluguel', 'Água, luz e internet', 'Impostos e taxas', 'Anuidade do conselho', 'Custas e despesas processuais', 'Salários e encargos', 'Contador', 'Software e assinaturas', 'Material de escritório', 'Transporte', 'Marketing', 'Outros'].map(c => `<option value="${c}">`).join('')}</datalist></div>
+    <div class="f"><label for="s_desc">Descrição <em>*</em></label><input id="s_desc" name="descricao" value="${esc(s.descricao || '')}" placeholder="Ex.: Aluguel da sala - dezembro"></div>
+  </div><div class="actions"><button class="btn pri" type="submit">Salvar saída</button>${s.id ? '<button class="btn danger" type="button" id="sDel">Excluir</button>' : ''}</div></form>`);
+  if (s.id) armDelete($('#sDel'), async () => { closeSheet(); await del('sai', s.id); await logEv('saida', `Saída excluída: ${s.descricao} (${money(s.valor)})`); renderRel(); toast('Saída excluída'); });
+  $('#fSai').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target.elements, o = {...s, id: s.id || uid(), data: f.data.value, valor: parseMoney(f.valor.value), categoria: f.categoria.value.trim(), descricao: f.descricao.value.trim()};
+    if (!o.data || !(o.valor > 0) || !o.descricao) { toast('Preencha data, valor e descrição.'); return; }
+    await put('sai', o); await logEv('saida', `${s.id ? 'Saída alterada' : 'Saída lançada'}: ${o.descricao} (${money(o.valor)}, ${br(o.data)})`); closeSheet(); renderRel(); toast('Saída salva');
+  });
+  setTimeout(() => $('#s_valor').focus(), 30);
+}
+async function relBlob(d) {
+  const {jsPDF} = window.jspdf || {}; if (!jsPDF) throw new Error('jspdf');
+  const pf = S.perfil, doc = new jsPDF({unit: 'mm', format: 'a4'}), L = 12, R = 198, {fit, txt} = pdfKit(doc);
+  let y = 14;
+  const topo = () => { txt(fit(pf.razao || 'Lex Pay', 120, 12, true), L, y + 2, {s: 12, b: 1, raw: true}); txt([docLabel(pf.doc), consOf(pf)].filter(Boolean).join(' · '), L, y + 7, {s: 8, c: PMUTE}); txt('BALANÇO FINANCEIRO', R, y + 2, {s: 12, b: 1, c: PGOLD, a: 'right'}); txt(`Período: ${br(d.de)} a ${br(d.ate)}`, R, y + 7, {s: 8.5, a: 'right'}); doc.setDrawColor(...PINK); doc.setLineWidth(.5); doc.line(L, y + 10, R, y + 10); doc.setLineWidth(.2); y += 16; };
+  const need = h => { if (y + h > 282) { doc.addPage(); y = 14; topo(); } };
+  topo();
+  const box = (x, w, l, v, c) => { doc.setFillColor(...PFILL); doc.roundedRect(x, y, w, 16, 2, 2, 'F'); txt(l, x + 3, y + 5, {s: 7, c: PMUTE, b: 1}); txt(v, x + 3, y + 12.5, {s: 12, b: 1, c}); };
+  const bw = (R - L - 9) / 4; box(L, bw, 'ENTRADAS', money(d.tEnt), [46, 118, 80]); box(L + bw + 3, bw, 'SAÍDAS', money(d.tSai)); box(L + 2 * (bw + 3), bw, 'RESULTADO', money(d.res), d.res < 0 ? PRED : undefined); box(L + 3 * (bw + 3), bw, `EM ATRASO (${br(d.ref)})`, money(d.tAtr), PRED);
+  y += 20;
+  { const [t1, z1] = pdfKit(doc).shrink(`Impostos estimados (${d.regime ? d.regime + ', ' : ''}alíquota ${String(d.aliq).replace('.', ',')}%): ${money(d.est)}  ·  já pagos: ${money(d.pagos)}  ·  a provisionar: ${money(d.prov)}  ·  resultado após impostos: ${money(d.liq)}`, R - L, 8, true, 5.5); txt(t1, L, y, {s: z1, b: 1, raw: true}); }
+  txt('Estimativa para controle interno. Confirme os valores dos tributos com seu contador.', L, y + 4, {s: 6.8, c: PMUTE}); y += 11;
+  const tabela = (titulo, cols, rows, total) => {
+    need(20); txt(titulo, L, y, {s: 11, b: 1, c: PGOLD}); y += 3;
+    const head = () => { doc.setFillColor(...PINK); doc.rect(L, y, R - L, 6, 'F'); let x = L; cols.forEach(c => { txt(c.t, c.r ? x + c.w - 1.5 : x + 1.5, y + 4.2, {s: 7, b: 1, c: [255, 255, 255], a: c.r ? 'right' : undefined}); x += c.w; }); y += 6; };
+    head();
+    if (!rows.length) { txt('Nenhum lançamento no período.', L + 1.5, y + 4.5, {s: 8, c: PMUTE}); y += 7; }
+    rows.forEach((r, k) => { if (y + 6 > 282) { doc.addPage(); y = 14; topo(); head(); } if (k % 2) { doc.setFillColor(248, 246, 240); doc.rect(L, y, R - L, 6, 'F'); } let x = L; cols.forEach(c => { const v = String(c.v(r)); const [tv, tz] = pdfKit(doc).shrink(v, c.w - 3, 7.6, false, 5); txt(tv, c.r ? x + c.w - 1.5 : x + 1.5, y + 4.2, {s: tz, a: c.r ? 'right' : undefined, raw: true}); x += c.w; }); y += 6; });
+    doc.setDrawColor(...PINK); doc.line(L, y, R, y); txt(`${titulo.startsWith('Balanço') ? 'Resultado após impostos' : 'Total'}: ${money(total)}`, R - 1.5, y + 4.6, {s: 9, b: 1, a: 'right'}); y += 12;
+  };
+  tabela('Balanço mês a mês', [{t: 'Mês', w: 24, v: r => r.mes.split('-').reverse().join('/')}, {t: 'Entradas', w: 27, r: 1, v: r => money(r.ent)}, {t: 'Saídas', w: 27, r: 1, v: r => money(r.sai)}, {t: 'Impostos pagos', w: 27, r: 1, v: r => money(r.impPagos)}, {t: 'Impostos estim.', w: 27, r: 1, v: r => money(r.impEst)}, {t: 'Resultado', w: 27, r: 1, v: r => money(r.res)}, {t: 'Após impostos', w: 27, r: 1, v: r => money(r.liq)}], d.mensalRes, d.liq);
+  tabela('Entradas (pagamentos recebidos)', [{t: 'Data', w: 20, v: r => br(r.data)}, {t: 'Cliente', w: 46, v: r => r.cliente}, {t: 'CPF/CNPJ', w: 40, v: r => r.doc}, {t: 'Serviço', w: 40, v: r => r.servico}, {t: 'Parcela', w: 16, v: r => r.parcela}, {t: 'Valor', w: 24, r: 1, v: r => money(r.valor)}], d.ent, d.tEnt);
+  tabela('Saídas (despesas)', [{t: 'Data', w: 20, v: r => br(r.data)}, {t: 'Descrição', w: 90, v: r => r.descricao}, {t: 'Categoria', w: 52, v: r => r.categoria || ''}, {t: 'Valor', w: 24, r: 1, v: r => money(r.valor)}], d.sai, d.tSai);
+  tabela(`Em atraso (posição em ${br(d.ref)})`, [{t: 'Vencimento', w: 22, v: r => br(r.venc)}, {t: 'Dias', w: 12, r: 1, v: r => r.dias}, {t: 'Cliente', w: 52, v: r => r.cliente}, {t: 'Serviço', w: 58, v: r => r.servico}, {t: 'Parcela', w: 18, v: r => r.parcela}, {t: 'Valor', w: 24, r: 1, v: r => money(r.valor)}], d.atr, d.tAtr);
+  const n = doc.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); txt(`Gerado no Lex Pay em ${br(today())} · página ${i} de ${n}`, R, 290, {s: 6.5, c: PMUTE, a: 'right'}); }
+  doc.setProperties({title: `Relatório ${br(d.de)} a ${br(d.ate)}`, creator: 'Lex Pay'});
+  return doc.output('blob');
+}
+const relNome = (d, ext) => `Balanco financeiro ${br(d.de).replace(/\//g, '-')} a ${br(d.ate).replace(/\//g, '-')}.${ext}`;
+$('#rPdf').addEventListener('click', async e => {
+  const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
+  const d = relDados(...r), name = relNome(d, 'pdf'), dest = await prepOne(name, 'Relatório em PDF'); if (!dest) return;
+  const b = e.currentTarget; b.disabled = true;
+  try { const where = await saveOne(dest, name, await relBlob(d), ['Relatórios']); if (where) { await logEv('relatorio', `Relatório financeiro de ${br(d.de)} a ${br(d.ate)} salvo em ${where}`); toast('Relatório salvo em PDF'); } }
+  catch (er) { toast(er && er.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet.' : 'Não foi possível salvar o relatório.'); }
+  finally { b.disabled = false; }
+});
+$('#rCsv').addEventListener('click', async () => {
+  const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
+  const d = relDados(...r), n2 = v => Number(v).toFixed(2).replace('.', ',');
+  const rows = [['Tipo', 'Data', 'Vencimento', 'Dias de atraso', 'Cliente / descrição', 'CPF/CNPJ', 'Serviço / categoria', 'Parcela', 'Nº documento', 'Valor'],
+    ...d.ent.map(x => ['Entrada', br(x.data), br(x.venc), '', x.cliente, x.doc, x.servico, x.parcela, x.num, n2(x.valor)]),
+    ...d.sai.map(x => ['Saída', br(x.data), '', '', x.descricao, '', x.categoria || '', '', '', n2(-x.valor)]),
+    ...d.atr.map(x => ['Em atraso', '', br(x.venc), x.dias, x.cliente, x.doc, x.servico, x.parcela, x.num, n2(x.valor)]),
+    [], ['BALANÇO MÊS A MÊS'], ['Mês', 'Entradas', 'Saídas', 'Impostos pagos', 'Impostos estimados', 'Resultado', 'Resultado após impostos'],
+    ...d.mensalRes.map(m => [m.mes.split('-').reverse().join('/'), n2(m.ent), n2(m.sai), n2(m.impPagos), n2(m.impEst), n2(m.res), n2(m.liq)]),
+    [], ['Total de entradas', '', '', '', '', '', '', '', '', n2(d.tEnt)], ['Total de saídas', '', '', '', '', '', '', '', '', n2(d.tSai)], ['Resultado', '', '', '', '', '', '', '', '', n2(d.res)], ['Total em atraso', '', '', '', '', '', '', '', '', n2(d.tAtr)],
+    ['Impostos estimados (' + String(d.aliq).replace('.', ',') + '% ' + (d.regime || '') + ')', '', '', '', '', '', '', '', '', n2(d.est)], ['Impostos já pagos', '', '', '', '', '', '', '', '', n2(d.pagos)], ['Impostos a provisionar', '', '', '', '', '', '', '', '', n2(d.prov)], ['Resultado após impostos', '', '', '', '', '', '', '', '', n2(d.liq)]];
+  if (await saveBlob(relNome(d, 'csv'), csv(rows), 'text/csv')) { await logEv('relatorio', `Planilha do relatório de ${br(d.de)} a ${br(d.ate)} exportada`); toast('Planilha salva (abre no Excel)'); }
+});
+
+// impostos: regime e alíquota estimada (guardados no perfil)
+const REGIMES = {simples3: ['Simples Nacional - Anexo III (faixa inicial)', 6], simples5: ['Simples Nacional - Anexo V (faixa inicial)', 15.5], simples4: ['Simples Nacional - Anexo IV (faixa inicial)', 4.5], presumido: ['Lucro Presumido (serviços, com ISS 5%)', 16.33], pf: ['Pessoa física - carnê-leão (estimativa)', 15], outro: ['Personalizado', 0]};
+function fillImp() { $('#rReg').value = S.perfil.impRegimeK || ''; $('#rAliq').value = S.perfil.impAliq || ''; }
+$('#rReg').addEventListener('change', async e => { const r = REGIMES[e.target.value]; const p = {...S.perfil, impRegimeK: e.target.value, impRegime: r ? r[0] : ''}; if (r && r[1]) { p.impAliq = String(r[1]).replace('.', ','); $('#rAliq').value = p.impAliq; } await put('perfil', p, true); renderRel(); });
+$('#rAliq').addEventListener('change', async e => { await put('perfil', {...S.perfil, impAliq: e.target.value.trim()}, true); renderRel(); });
 
 /* ---------- boas-vindas e instalação como web app ---------- */
 const WK = 'lexpay.welcome.v1';
