@@ -145,6 +145,13 @@ legend{font:700 15px var(--f-head);margin-bottom:12px;padding:0;color:var(--gold
 .okc{color:var(--ok)} .duec{color:var(--due)}
 .fixo{display:inline-block;font-size:11px;font-weight:700;color:var(--gold);border:1px solid var(--gold);border-radius:6px;padding:0 5px;margin-left:6px;vertical-align:middle}
 .chk{display:flex;gap:8px;align-items:center;font-weight:400;cursor:pointer}.chk input{width:auto;accent-color:var(--gold)}
+.prox{border:2px solid var(--gold);background:var(--surface);border-radius:14px;padding:14px 16px;margin-bottom:22px}
+.prox h3{margin:0 0 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.prox .pr{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.prox .pr:first-of-type{border-top:0}
+.prox .pr .d{font-weight:800;font-variant-numeric:tabular-nums;min-width:86px}
+.prox .pr .hj{color:var(--due)}
+.prox .pr .v{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chips span.a{border-color:var(--gold);color:var(--ink)}
@@ -295,6 +302,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <div><h2>Cobranças</h2><p>Carnês de serviços parcelados. Cada parcela vira um boleto em PDF pago somente por Pix.</p></div>
       <button class="btn pri" id="btnNova" type="button">+ Nova cobrança</button>
     </div>
+    <div id="prox"></div>
     <div class="stats" id="stats"></div>
     <div id="cobList"></div>
   </section>
@@ -446,7 +454,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.1 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.2 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -469,6 +477,7 @@ const money = v => BRL.format(Number(v) || 0);
 const parseMoney = s => { s = String(s ?? '').trim(); if (!s) return 0; s = s.replace(/[^\d,.-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
 const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
 const br = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${d}/${m}/${y}`; };
 const addMonths = (s, k) => { const b = parseYmd(s); const day = b.getDate(); const t = new Date(b.getFullYear(), b.getMonth() + k, 1); const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); t.setDate(Math.min(day, last)); return ymd(t); };
@@ -553,7 +562,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.1';
+const APP_VER = '1.2';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -986,7 +995,7 @@ function route() {
 }
 window.addEventListener('hashchange', () => { route(); requestAnimationFrame(() => fitBol()); });
 window.addEventListener('resize', () => { clearTimeout(fitBol.t); fitBol.t = setTimeout(() => fitBol(), 150); });
-function render() { renderStats(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); route(); if (openId) openCob(openId, true); }
+function render() { renderStats(); renderProx(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); route(); if (openId) openCob(openId, true); }
 function renderStats() {
   const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
   const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
@@ -995,6 +1004,17 @@ function renderStats() {
     <div class="stat due"><span>Vencidas</span><b>${money(sum(ven))}</b><small>${pl(ven.length, 'parcela')}</small></div>
     <div class="stat"><span>Recebido neste mês</span><b>${money(sum(rec))}</b><small>${pl(rec.length, 'pagamento')}</small></div>`;
 }
+// parcelas que vão vencer nos próximos 10 dias, em destaque no painel
+function renderProx() {
+  const t = today(), lim = addDays(t, 10), list = [];
+  for (const c of S.cobrancas) for (const p of c.parcelas) if (!p.pago && p.venc >= t && p.venc <= lim) list.push({c, p});
+  list.sort((a, b) => a.p.venc.localeCompare(b.p.venc));
+  const el = $('#prox'); if (!list.length) { el.innerHTML = ''; return; }
+  const quando = d => { const n = diasEntre(t, d); return n === 0 ? 'vence hoje' : n === 1 ? 'vence amanhã' : `vence em ${n} dias`; };
+  el.innerHTML = `<div class="prox"><h3><span>A vencer nos próximos 10 dias</span><span>${money(list.reduce((s, x) => s + cobrado(x.p), 0))}</span></h3>${list.map(({c, p}) => { const cli = cliOf(c.clienteId) || {}, n = diasEntre(t, p.venc);
+    return `<div class="pr" data-cob="${esc(c.id)}" tabindex="0" role="button"><span class="d${n <= 1 ? ' hj' : ''}">${br(p.venc)}</span><span style="flex:1;min-width:0"><b>${esc(cli.nome || 'Cliente')}</b><span class="s"> · ${esc(mensal(c) ? 'mensalidade ' + competExt(p) : 'parcela ' + p.n + '/' + c.parcelas.length)} · ${quando(p.venc)}</span></span><span class="v">${money(cobrado(p))}</span></div>`; }).join('')}</div>`;
+}
+$('#prox').addEventListener('click', e => { const r = e.target.closest('[data-cob]'); if (r) openCob(r.dataset.cob); });
 function cobRow(c) {
   const cli = cliOf(c.clienteId) || {}, N = c.parcelas.length, pagas = c.parcelas.filter(p => p.pago).length, prox = c.parcelas.find(p => !p.pago), st = prox ? status(prox) : 'ok', total = c.parcelas.reduce((s, p) => s + Number(p.valor), 0);
   return `<div class="row" data-cob="${esc(c.id)}" tabindex="0" role="button">
@@ -1274,7 +1294,7 @@ function openCob(id, refresh) {
   });
 }
 $('#cobList').addEventListener('click', e => { const r = e.target.closest('[data-cob]'); if (r) openCob(r.dataset.cob); });
-for (const sel of ['#cobList', '#cliList', '#overlay']) $(sel).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row')) { e.preventDefault(); e.target.click(); } });
+for (const sel of ['#cobList', '#cliList', '#overlay', '#prox']) $(sel).addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.row, .pr')) { e.preventDefault(); e.target.click(); } });
 
 /* ---------- salvar um PDF avulso (recibo, relatório) ---------- */
 async function prepOne(name, desc) {
