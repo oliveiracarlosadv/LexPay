@@ -106,6 +106,9 @@ input.bad{border-color:var(--due)}
 .err{font-size:12.5px;color:var(--due)}
 fieldset{border:0;padding:0;margin:0 0 28px}
 legend{font:700 15px var(--f-head);margin-bottom:12px;padding:0;color:var(--gold)}
+.qrhow{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.qrhow summary{cursor:pointer;font-weight:600;color:var(--gold)}
+.qrhow ol{margin:10px 0 6px;padding-left:22px;display:grid;gap:6px}
 .drop{border:1.5px dashed var(--line);border-radius:12px;padding:12px;display:flex;align-items:center;gap:14px;min-height:96px;background:var(--surface)}
 .drop img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px;flex:none}
 .drop .ph{width:72px;height:72px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);font-size:12px;flex:none;text-align:center;background:var(--bg)}
@@ -379,9 +382,22 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
           <div class="f c4"><label for="p_chave">Chave Pix <em>*</em></label><input id="p_chave" name="chave" autocomplete="off"><span class="err" id="p_chave_err"></span></div>
           <div class="f"><label>QR Code do Pix</label>
             <div class="drop" id="dropQr"><span class="ph" id="qrPh">Sem QR</span><img id="qrImg" alt="QR Code do Pix enviado" hidden>
-              <div><span class="hint">Opcional. Imagem do QR Code fixo gerado pelo seu banco.</span>
+              <div><span class="hint">Opcional. Imagem do QR Code de cobrança gerado no app do seu banco. <a href="#" id="qrHowLink">Como gerar?</a></span>
                 <span class="actions" style="margin:0"><label class="btn sm" for="qrFile">Enviar QR Code</label><button type="button" class="btn sm danger" id="qrDel" hidden>Remover</button></span>
-                <input type="file" id="qrFile" accept="image/*"></div></div></div>
+                <input type="file" id="qrFile" accept="image/*"></div></div>
+            <details class="qrhow" id="qrHow"><summary>Como criar o QR Code de cobrança no app do seu banco e anexar aqui</summary>
+              <ol>
+                <li><b>Abra o app do seu banco</b> (o da conta onde está a sua chave Pix) e entre na área <b>Pix</b>.</li>
+                <li>Toque em <b>Receber</b> ou <b>Cobrar</b> (alguns bancos chamam de “Cobrar com QR Code” ou “Gerar QR Code”).</li>
+                <li>Escolha a <b>chave Pix</b> que você cadastrou acima.</li>
+                <li><b>Deixe o valor em branco</b> (QR Code sem valor ou “valor livre”). Assim o mesmo QR Code serve para todas as parcelas, e o cliente digita o valor do boleto ao pagar.</li>
+                <li>Se o app pedir, marque o QR Code como <b>reutilizável / sem prazo de validade</b>. Evite QR Code com vencimento ou de uso único.</li>
+                <li>Toque em <b>Compartilhar</b> ou <b>Salvar imagem</b>. Se não houver essa opção, tire um <b>print da tela</b> e recorte deixando só o QR Code.</li>
+                <li>Volte ao Lex Pay, toque em <b>Enviar QR Code</b> e escolha a imagem. O Lex Pay passa a usar esse QR Code nos boletos.</li>
+                <li>Clique em <b>Salvar perfil</b> e confira a prévia do boleto mais abaixo. Teste: leia o QR Code com outro celular e veja se aparece o seu nome como recebedor.</li>
+              </ol>
+              <p class="hint"><b>Dica:</b> o QR Code automático do Lex Pay (opção recomendada abaixo) já leva o valor de cada parcela e o Pix copia e cola. Use o QR Code do banco se preferir o QR oficial gerado pelo seu banco. Em qualquer opção, o boleto mostra a sua chave Pix em destaque.</p>
+            </details></div>
           <div class="f"><label for="p_qrmodo">QR Code no boleto</label>
             <select id="p_qrmodo" name="qrModo">
               <option value="auto">Gerar automático com o valor de cada parcela (recomendado)</option>
@@ -1071,7 +1087,8 @@ function loadImage(file, max) {
 const setLogo = v => tmpLogo = v, setQr = v => tmpQr = v;
 async function takeImg(file, max, set) { try { set(await loadImage(file, max)); perfilDirty = true; showImgs(); renderPreview(); } catch { toast('Escolha uma imagem PNG ou JPG.'); } }
 $('#logoFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeImg(f, 480, setLogo); });
-$('#qrFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeImg(f, 600, setQr); });
+$('#qrFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; takeImg(f, 600, src => { setQr(src); const m = $('#p_qrmodo'); if (m.value !== 'imagem') { m.value = 'imagem'; m.dispatchEvent(new Event('input', {bubbles: true})); m.dispatchEvent(new Event('change', {bubbles: true})); toast('QR Code do banco anexado: os boletos vão usar esta imagem. Clique em Salvar perfil.'); } }); });
+$('#qrHowLink').addEventListener('click', e => { e.preventDefault(); const d = $('#qrHow'); d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'center'}); });
 for (const [zone, max, set] of [['#dropLogo', 480, setLogo], ['#dropQr', 600, setQr]]) { const z = $(zone); z.addEventListener('dragover', e => e.preventDefault()); z.addEventListener('drop', e => { e.preventDefault(); takeImg(e.dataTransfer.files[0], max, set); }); }
 $('#logoDel').addEventListener('click', () => { tmpLogo = ''; perfilDirty = true; showImgs(); renderPreview(); });
 $('#qrDel').addEventListener('click', () => { tmpQr = ''; perfilDirty = true; showImgs(); renderPreview(); });
