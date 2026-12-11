@@ -75,6 +75,13 @@ main{padding-block:24px 64px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .stat{background:var(--surface);border-radius:14px;padding:14px 16px}
+.stat.click{border:1.5px solid transparent;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;transition:border-color .15s,transform .15s}
+.stat.click:hover,.stat.click:focus-visible{border-color:var(--gold);transform:translateY(-1px);outline:none}
+.stat.click small{display:block}
+.rtab.clk tbody tr{cursor:pointer}.rtab.clk tbody tr:hover{background:var(--surface)}
+.rtot{background:var(--surface);border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0}
+.btn.armed{background:var(--due);color:#fff;border-color:var(--due)}
+.rtab .adj{display:block;font-size:12px;color:var(--mute)}
 .stat span{font-size:13px;color:var(--mute)}
 .stat b{display:block;font:800 clamp(20px,3.2vw,28px)/1.2 var(--f-head);font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat small{color:var(--mute);font-size:13px}
@@ -355,6 +362,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     <div class="filters">
       <select id="rPer" aria-label="Período"><option value="mes">Este mês</option><option value="ant">Mês passado</option><option value="tri">Este trimestre</option><option value="ano">Este ano</option><option value="anoant">Ano passado</option><option value="pers">Personalizado</option></select>
       <input id="rDe" type="date" aria-label="De"><input id="rAte" type="date" aria-label="Até">
+      <select id="rCli" aria-label="Cliente"><option value="">Todos os clientes</option></select>
     </div>
     <div class="filters">
       <select id="rReg" aria-label="Regime tributário"><option value="">Regime tributário…</option><option value="simples3">Simples Nacional - Anexo III</option><option value="simples4">Simples Nacional - Anexo IV (advocacia)</option><option value="simples5">Simples Nacional - Anexo V</option><option value="presumido">Lucro Presumido</option><option value="pf">Pessoa física (carnê-leão)</option><option value="outro">Personalizado</option></select>
@@ -573,7 +581,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <details id="m-painel"><summary>10. Painel de cobranças</summary>
 <ul>
 <li><b>A vencer nos próximos 10 dias:</b> quadro dourado no topo com as parcelas que vão vencer. As que vencem hoje ou amanhã aparecem em vermelho. Clique para abrir o carnê.</li>
-<li><b>A receber, Vencidas e Recebido neste mês:</b> resumo do que está em aberto, atrasado e recebido.</li>
+<li><b>A receber, Vencidas e Recebido neste mês:</b> resumo do que está em aberto, atrasado e recebido. <b>Clique em cada quadro</b> para ver a lista: em “A receber”, tudo o que ainda resta pagar; em “Vencidas”, quais parcelas estão atrasadas e há quantos dias; em “Recebido neste mês”, o que entrou e o que ainda falta receber no mês. Clique numa linha para abrir o carnê.</li>
 <li>A lista mostra cada carnê com o progresso de pagamento. Clientes fixos aparecem com a etiqueta <b>FIXO</b>.</li>
 </ul>
 </details>
@@ -585,7 +593,9 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <details id="m-balanco"><summary>12. Balanço financeiro, impostos e planilha para o contador</summary>
 <ol>
 <li>Abra a aba <b>Balanço</b> e escolha o período (este mês, mês passado, trimestre, ano ou personalizado).</li>
-<li><b>Entradas</b> são os pagamentos marcados como pagos no período.</li>
+<li><b>Cliente:</b> escolha “Todos os clientes” ou um cliente específico para ver o balanço só dele.</li>
+<li><b>Balanço por cliente:</b> para cada cliente cadastrado com cobranças, mostra o total lançado, o recebido no período, o recebido no total, o que está em aberto e em atraso. Clique no cliente para filtrar.</li>
+<li><b>Entradas</b> são os pagamentos marcados como pagos no período. Clique numa entrada para abrir o carnê; o botão <b>Excluir</b> (clique duas vezes para confirmar) desfaz o pagamento e a parcela volta a ficar em aberto.</li>
 <li><b>Saídas</b> são as despesas que você lança em <b>+ Lançar saída (despesa)</b>: data, valor, categoria e descrição. Lance os impostos pagos (DAS, DARF, ISS) na categoria <b>Impostos e taxas</b>.</li>
 <li><b>Impostos:</b> escolha o regime tributário e ajuste a alíquota estimada. O Lex Pay mostra o imposto estimado, o já pago e o que falta provisionar. É uma estimativa: confirme com seu contador.</li>
 <li><b>Em atraso:</b> parcelas vencidas e não pagas, com os dias de atraso.</li>
@@ -686,7 +696,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.4 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.6 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -794,7 +804,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.4';
+const APP_VER = '1.6';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1232,11 +1242,43 @@ function renderStats() {
   const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
   const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  $('#stats').innerHTML = `<div class="stat"><span>A receber</span><b>${money(sum(ab))}</b><small>${pl(ab.length, 'parcela')} em aberto</small></div>
-    <div class="stat due"><span>Vencidas</span><b>${money(sum(ven))}</b><small>${pl(ven.length, 'parcela')}</small></div>
-    <div class="stat"><span>Recebido neste mês</span><b>${money(sum(rec))}</b><small>${pl(rec.length, 'pagamento')}</small></div>`;
+  $('#stats').innerHTML = `<button type="button" class="stat click" data-stat="receber"><span>A receber</span><b>${money(sum(ab))}</b><small>${pl(ab.length, 'parcela')} em aberto · ver lista ›</small></button>
+    <button type="button" class="stat due click" data-stat="vencidas"><span>Vencidas</span><b>${money(sum(ven))}</b><small>${pl(ven.length, 'parcela')} · ver quais ›</small></button>
+    <button type="button" class="stat click" data-stat="mes"><span>Recebido neste mês</span><b>${money(rec.reduce((s, p) => s + Number(p.valorPago || p.valor || 0), 0))}</b><small>${pl(rec.length, 'pagamento')} · ver o que falta ›</small></button>`;
 }
-// parcelas que vão vencer nos próximos 10 dias, em destaque no painel
+// lista de parcelas ao clicar nos quadros do painel
+function statSheet(kind) {
+  const t = today(), mes = t.slice(0, 7), rows = [];
+  for (const c of S.cobrancas) for (const p of c.parcelas) rows.push({c, p, cli: cliOf(c.clienteId) || {}});
+  rows.sort((a, b) => a.p.venc.localeCompare(b.p.venc));
+  const lbl = ({c, p}) => mensal(c) ? 'Mensalidade ' + competCurta(p) : `Parcela ${p.n}/${c.parcelas.length}`;
+  const tab = (list, cols, vazio) => list.length ? `<div style="overflow-x:auto"><table class="rtab clk"><thead><tr>${cols.map(x => `<th${x[2] ? ' class="num"' : ''}>${x[0]}</th>`).join('')}</tr></thead><tbody>${list.map(r => `<tr data-cob="${esc(r.c.id)}" tabindex="0">${cols.map(x => `<td${x[2] ? ' class="num"' : ''}>${x[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<div class="empty">${vazio}</div>`;
+  const tot = list => money(list.reduce((s, r) => s + (r.p.pago ? Number(r.p.valorPago || r.p.valor) : cobrado(r.p)), 0));
+  const C = {venc: ['Vencimento', r => br(r.p.venc)], cli: ['Cliente', r => `<b>${esc(r.cli.nome || '—')}</b><span class="adj">${esc(r.c.descricao)}</span>`], parc: ['Parcela', r => esc(lbl(r))], val: ['Valor', r => money(r.p.pago ? (r.p.valorPago || r.p.valor) : cobrado(r.p)), 1],
+    sit: ['Situação', r => { const st = status(r.p); return `<span class="pill ${st}">${st === 'due' ? diasEntre(r.p.venc, t) + ' dias de atraso' : ST[st]}</span>`; }], dias: ['Atraso', r => `<span class="pill due">${diasEntre(r.p.venc, t)} dia${diasEntre(r.p.venc, t) === 1 ? '' : 's'}</span>`], pago: ['Pago em', r => br(r.p.pagoEm)]};
+  let title, body;
+  if (kind === 'receber') {
+    const ab = rows.filter(r => !r.p.pago), v = ab.filter(r => r.p.venc < t);
+    title = 'A receber: o que ainda resta pagar';
+    body = `<p class="hint">${ab.length} parcela${ab.length === 1 ? '' : 's'} em aberto, somando <b>${tot(ab)}</b>${v.length ? `, das quais ${v.length} vencida${v.length === 1 ? '' : 's'} (${tot(v)})` : ''}.</p>${tab(ab, [C.venc, C.cli, C.parc, C.sit, C.val], 'Nenhuma parcela em aberto. Tudo recebido!')}`;
+  } else if (kind === 'vencidas') {
+    const v = rows.filter(r => !r.p.pago && r.p.venc < t);
+    title = 'Parcelas vencidas';
+    body = `<p class="hint">${v.length} parcela${v.length === 1 ? '' : 's'} vencida${v.length === 1 ? '' : 's'} e não paga${v.length === 1 ? '' : 's'}, somando <b>${tot(v)}</b>. Clique para abrir o carnê e usar “Informar atraso”, “WhatsApp” ou “Marcar paga”.</p>${tab(v, [C.venc, C.dias, C.cli, C.parc, C.val], 'Nenhuma parcela vencida.')}`;
+  } else {
+    const rec = rows.filter(r => r.p.pago && (r.p.pagoEm || '').startsWith(mes)).sort((a, b) => a.p.pagoEm.localeCompare(b.p.pagoEm));
+    const falta = rows.filter(r => !r.p.pago && r.p.venc.startsWith(mes)), atras = rows.filter(r => !r.p.pago && r.p.venc < mes + '-01');
+    const [y, m] = mes.split('-'), nm = `${MESES[+m - 1]}/${y}`;
+    title = `Recebimentos de ${nm}`;
+    body = `<h3 style="margin:6px 0 8px">Recebido neste mês · ${tot(rec)}</h3>${tab(rec, [C.pago, C.cli, C.parc, C.val], 'Nenhum pagamento recebido neste mês ainda.')}
+      <h3 style="margin:22px 0 8px">Ainda falta receber neste mês · ${tot(falta)}</h3><p class="hint" style="margin-top:0">Parcelas com vencimento em ${nm} que ainda não foram pagas.</p>${tab(falta, [C.venc, C.cli, C.parc, C.sit, C.val], 'Nada mais a receber com vencimento neste mês.')}
+      ${atras.length ? `<h3 style="margin:22px 0 8px">Atrasadas de meses anteriores · ${tot(atras)}</h3>${tab(atras, [C.venc, C.dias, C.cli, C.parc, C.val], '')}` : ''}`;
+  }
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>${title}</h2><div style="margin-top:12px">${body}</div>`);
+  const sh = $('#overlay .sheet'), go = e => { const r = e.target.closest('tr[data-cob]'); if (r && (e.type === 'click' || e.key === 'Enter')) openCob(r.dataset.cob); };
+  sh.addEventListener('click', go); sh.addEventListener('keydown', go);
+}
+$('#stats').addEventListener('click', e => { const b = e.target.closest('[data-stat]'); if (b) statSheet(b.dataset.stat); });
 function renderProx() {
   const t = today(), lim = addDays(t, 10), list = [];
   for (const c of S.cobrancas) for (const p of c.parcelas) if (!p.pago && p.venc >= t && p.venc <= lim) list.push({c, p});
@@ -1572,15 +1614,19 @@ function periodo(k) {
   if (k === 'anoant') return [f(new Date(y - 1, 0, 1)), f(new Date(y - 1, 11, 31))];
   return null;
 }
-function relDados(de, ate) {
+function relDados(de, ate, cliId = '') {
   const ref = ate < today() ? ate : today();
-  const ent = [], atr = [];
-  for (const c of S.cobrancas) { const cli = cliOf(c.clienteId) || {}; for (const p of c.parcelas) {
-    const base = {cliente: cli.nome || '—', doc: cli.doc ? docLabel(cli.doc) : '', servico: c.descricao, parcela: mensal(c) ? 'Mensal. ' + competCurta(p) : `${p.n}/${c.parcelas.length}`, num: docNum(c, p), venc: p.venc};
-    if (p.pago && p.pagoEm >= de && p.pagoEm <= ate) ent.push({...base, data: p.pagoEm, valor: Number(p.valorPago || p.valor)});
-    if (!p.pago && p.venc < ref) atr.push({...base, dias: diasEntre(p.venc, ref), valor: Number(p.valor)});
-  } }
-  const sai = S.saidas.filter(s => s.data >= de && s.data <= ate).map(s => ({...s, valor: Number(s.valor)}));
+  const ent = [], atr = [], porCli = {};
+  for (const c of S.cobrancas) { if (cliId && c.clienteId !== cliId) continue; const cli = cliOf(c.clienteId) || {};
+    const pc = porCli[c.clienteId] ||= {cliId: c.clienteId, cliente: cli.nome || '—', doc: cli.doc ? docLabel(cli.doc) : '', fixo: !!cli.fixo, cobs: 0, lancado: 0, recPer: 0, recTot: 0, aberto: 0, atraso: 0}; pc.cobs++;
+    c.parcelas.forEach((p, i) => {
+    const base = {cobId: c.id, idx: i, cliId: c.clienteId, cliente: cli.nome || '—', doc: cli.doc ? docLabel(cli.doc) : '', servico: c.descricao, parcela: mensal(c) ? 'Mensal. ' + competCurta(p) : `${p.n}/${c.parcelas.length}`, num: docNum(c, p), venc: p.venc};
+    pc.lancado += Number(p.valor);
+    if (p.pago) { pc.recTot += Number(p.valorPago || p.valor); if (p.pagoEm >= de && p.pagoEm <= ate) { pc.recPer += Number(p.valorPago || p.valor); ent.push({...base, data: p.pagoEm, valor: Number(p.valorPago || p.valor)}); } }
+    else { pc.aberto += Number(p.valor); if (p.venc < ref) { pc.atraso += Number(p.valor); atr.push({...base, dias: diasEntre(p.venc, ref), valor: Number(p.valor)}); } }
+  }); }
+  const clientes = Object.values(porCli).map(x => ({...x, lancado: round2(x.lancado), recPer: round2(x.recPer), recTot: round2(x.recTot), aberto: round2(x.aberto), atraso: round2(x.atraso)})).sort((a, b) => a.cliente.localeCompare(b.cliente));
+  const sai = cliId ? [] : S.saidas.filter(s => s.data >= de && s.data <= ate).map(s => ({...s, valor: Number(s.valor)}));
   ent.sort((a, b) => a.data.localeCompare(b.data)); sai.sort((a, b) => a.data.localeCompare(b.data)); atr.sort((a, b) => a.venc.localeCompare(b.venc));
   const sum = a => round2(a.reduce((s, x) => s + x.valor, 0));
   const tEnt = sum(ent), tSai = sum(sai), aliq = pct(S.perfil.impAliq), est = round2(tEnt * aliq / 100), pagos = sum(sai.filter(s => /impost|tribut|taxa|das\b|iss|darf/i.test(s.categoria || ''))), prov = Math.max(0, round2(est - pagos));
@@ -1588,28 +1634,51 @@ function relDados(de, ate) {
   const meses = {}; const mk = d => d.slice(0, 7), add = (k, f, v) => { (meses[k] ||= {ent: 0, sai: 0, imp: 0})[f] += v; };
   ent.forEach(x => add(mk(x.data), 'ent', x.valor)); sai.forEach(x => add(mk(x.data), 'sai', x.valor)); sai.filter(s => /impost|tribut|taxa|das\b|iss|darf/i.test(s.categoria || '')).forEach(x => add(mk(x.data), 'imp', x.valor));
   const mensalRes = Object.keys(meses).sort().map(k => { const m = meses[k], e = round2(m.ent), sa = round2(m.sai), es = round2(e * aliq / 100); return {mes: k, ent: e, sai: sa, impPagos: round2(m.imp), impEst: es, res: round2(e - sa), liq: round2(e - sa - Math.max(0, es - m.imp))}; });
-  return {de, ate, ref, ent, sai, atr, tEnt, tSai, tAtr: sum(atr), res: round2(tEnt - tSai), aliq, regime: S.perfil.impRegime || '', est, pagos, prov, liq: round2(tEnt - tSai - prov), mensalRes};
+  return {de, ate, ref, cliId, cliNome: cliId ? (cliOf(cliId)?.nome || '') : '', clientes, ent, sai, atr, tEnt, tSai, tAtr: sum(atr), res: round2(tEnt - tSai), aliq, regime: S.perfil.impRegime || '', est, pagos, prov, liq: round2(tEnt - tSai - prov), mensalRes};
 }
 const relRange = () => { const de = $('#rDe').value, ate = $('#rAte').value; return de && ate && de <= ate ? [de, ate] : null; };
+function fillRelCli() { const sel = $('#rCli'), v = sel.value; sel.innerHTML = '<option value="">Todos os clientes</option>' + [...S.clientes].sort((a, b) => (a.nome || '').localeCompare(b.nome || '')).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join(''); sel.value = S.clientes.some(c => c.id === v) ? v : ''; }
 function renderRel() {
+  fillRelCli();
   const r = relRange(); if (!r) { $('#rStats').innerHTML = ''; $('#rBody').innerHTML = '<div class="empty">Escolha um período válido.</div>'; return; }
-  const d = relDados(...r);
+  const d = relDados(...r, $('#rCli').value);
   $('#rStats').innerHTML = `<div class="stat"><span>Entradas (recebido)</span><b class="okc">${money(d.tEnt)}</b><small>${d.ent.length} pagamento${d.ent.length === 1 ? '' : 's'}</small></div>
     <div class="stat"><span>Saídas (despesas)</span><b>${money(d.tSai)}</b><small>${d.sai.length} lançamento${d.sai.length === 1 ? '' : 's'}</small></div>
     <div class="stat"><span>Resultado do período</span><b class="${d.res < 0 ? 'duec' : ''}">${money(d.res)}</b><small>entradas − saídas</small></div>
     <div class="stat due"><span>Em atraso em ${br(d.ref)}</span><b>${money(d.tAtr)}</b><small>${d.atr.length} parcela${d.atr.length === 1 ? '' : 's'}</small></div>
     <div class="stat"><span>Impostos estimados (${String(d.aliq).replace('.', ',')}%)</span><b>${money(d.est)}</b><small>já pagos ${money(d.pagos)} · a provisionar ${money(d.prov)}</small></div>
     <div class="stat"><span>Resultado após impostos</span><b class="${d.liq < 0 ? 'duec' : 'okc'}">${money(d.liq)}</b><small>resultado − provisão de impostos</small></div>`;
-  const tb = (cols, rows, empty) => rows.length ? `<div style="overflow-x:auto"><table class="rtab"><thead><tr>${cols.map(c => `<th${c[2] ? ' class="num"' : ''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td${c[2] ? ' class="num"' : ''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
-  $('#rBody').innerHTML = `<h3>Balanço mês a mês</h3>${tb([['Mês', x => x.mes.split('-').reverse().join('/')], ['Entradas', x => money(x.ent), 1], ['Saídas', x => money(x.sai), 1], ['Impostos pagos', x => money(x.impPagos), 1], ['Impostos estimados', x => money(x.impEst), 1], ['Resultado', x => money(x.res), 1], ['Após impostos', x => money(x.liq), 1]], d.mensalRes, 'Sem movimento no período.')}
-    <h3>Entradas · ${money(d.tEnt)}</h3>${tb([['Data', x => br(x.data)], ['Cliente', x => esc(x.cliente)], ['Serviço', x => esc(x.servico)], ['Parcela', x => esc(x.parcela)], ['Valor', x => money(x.valor), 1]], d.ent, 'Nenhum pagamento recebido no período.')}
-    <h3>Saídas · ${money(d.tSai)}</h3>${tb([['Data', x => br(x.data)], ['Descrição', x => esc(x.descricao)], ['Categoria', x => esc(x.categoria || '—')], ['Valor', x => money(x.valor), 1], ['', x => `<button class="btn sm" type="button" data-sai="${esc(x.id)}">Editar</button>`, 1]], d.sai, 'Nenhuma saída lançada no período. Use “+ Lançar saída” para registrar despesas.')}
-    <h3>Em atraso · ${money(d.tAtr)}</h3>${tb([['Vencimento', x => br(x.venc)], ['Dias', x => x.dias, 1], ['Cliente', x => esc(x.cliente)], ['Serviço', x => esc(x.servico)], ['Parcela', x => esc(x.parcela)], ['Valor', x => money(x.valor), 1]], d.atr, 'Nenhuma parcela em atraso.')}`;
+  const tb = (cols, rows, empty, attr) => rows.length ? `<div style="overflow-x:auto"><table class="rtab${attr ? ' clk' : ''}"><thead><tr>${cols.map(c => `<th${c[2] ? ' class="num"' : ''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${attr ? ' ' + attr(r) + ' tabindex="0"' : ''}>${cols.map(c => `<td${c[2] ? ' class="num"' : ''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
+  const sc = a => a.reduce((s, x) => s + x, 0);
+  const cliTab = `<h3>Balanço por cliente${d.cliId ? ' · ' + esc(d.cliNome) : ''}</h3><p class="hint" style="margin-top:0">Lançado = soma de todas as parcelas cadastradas do cliente. ${d.cliId ? '' : 'Clique em um cliente para ver só o balanço dele.'}</p>${tb([['Cliente', x => `<b>${esc(x.cliente)}</b>${x.fixo ? '<span class="fixo">FIXO</span>' : ''}<span class="adj">${x.cobs} cobrança${x.cobs === 1 ? '' : 's'}${x.doc ? ' · ' + esc(x.doc) : ''}</span>`], ['Lançado', x => money(x.lancado), 1], ['Recebido no período', x => money(x.recPer), 1], ['Recebido no total', x => money(x.recTot), 1], ['Em aberto', x => money(x.aberto), 1], ['Em atraso', x => x.atraso ? `<span class="duec">${money(x.atraso)}</span>` : money(0), 1]], d.clientes, 'Nenhum cliente com cobranças lançadas.', x => `data-relcli="${esc(x.cliId)}"`)}
+    ${d.clientes.length > 1 ? `<div class="rtot">Totais: lançado <b>${money(sc(d.clientes.map(x => x.lancado)))}</b> · recebido no período <b>${money(sc(d.clientes.map(x => x.recPer)))}</b> · recebido no total <b>${money(sc(d.clientes.map(x => x.recTot)))}</b> · em aberto <b>${money(sc(d.clientes.map(x => x.aberto)))}</b> · em atraso <b>${money(sc(d.clientes.map(x => x.atraso)))}</b></div>` : ''}
+    ${d.cliId ? '<div class="actions" style="margin:8px 0 0"><button class="btn sm" type="button" id="rCliAll">Ver todos os clientes</button></div>' : ''}`;
+  $('#rBody').innerHTML = `${cliTab}<h3>Balanço mês a mês</h3>${tb([['Mês', x => x.mes.split('-').reverse().join('/')], ['Entradas', x => money(x.ent), 1], ['Saídas', x => money(x.sai), 1], ['Impostos pagos', x => money(x.impPagos), 1], ['Impostos estimados', x => money(x.impEst), 1], ['Resultado', x => money(x.res), 1], ['Após impostos', x => money(x.liq), 1]], d.mensalRes, 'Sem movimento no período.')}
+    <h3>Entradas · ${money(d.tEnt)}</h3><p class="hint" style="margin-top:0">Clique em uma entrada para abrir o carnê. “Excluir” desfaz o pagamento (a parcela volta a ficar em aberto).</p>${tb([['Data', x => br(x.data)], ['Cliente', x => esc(x.cliente)], ['Serviço', x => esc(x.servico)], ['Parcela', x => esc(x.parcela)], ['Valor', x => money(x.valor), 1], ['', x => `<button class="btn sm danger" type="button" data-entdel="${esc(x.cobId)}|${x.idx}">Excluir</button>`, 1]], d.ent, 'Nenhum pagamento recebido no período.', x => `data-cob="${esc(x.cobId)}"`)}
+    <h3>Saídas · ${money(d.tSai)}</h3>${d.cliId ? '<p class="hint" style="margin-top:0">As saídas (despesas) não são ligadas a clientes: escolha “Todos os clientes” para vê-las.</p>' : ''}${tb([['Data', x => br(x.data)], ['Descrição', x => esc(x.descricao)], ['Categoria', x => esc(x.categoria || '—')], ['Valor', x => money(x.valor), 1], ['', x => `<button class="btn sm" type="button" data-sai="${esc(x.id)}">Editar</button>`, 1]], d.sai, 'Nenhuma saída lançada no período. Use “+ Lançar saída” para registrar despesas.')}
+    <h3>Em atraso · ${money(d.tAtr)}</h3>${tb([['Vencimento', x => br(x.venc)], ['Dias', x => x.dias, 1], ['Cliente', x => esc(x.cliente)], ['Serviço', x => esc(x.servico)], ['Parcela', x => esc(x.parcela)], ['Valor', x => money(x.valor), 1]], d.atr, 'Nenhuma parcela em atraso.', x => `data-cob="${esc(x.cobId)}"`)}`;
 }
 function setPer(k) { const p = periodo(k); if (p) { $('#rDe').value = p[0]; $('#rAte').value = p[1]; } renderRel(); }
 $('#rPer').addEventListener('change', e => setPer(e.target.value));
 for (const id of ['#rDe', '#rAte']) $(id).addEventListener('change', () => { $('#rPer').value = 'pers'; renderRel(); });
-$('#rBody').addEventListener('click', e => { const b = e.target.closest('[data-sai]'); if (b) saidaForm(S.saidas.find(s => s.id === b.dataset.sai)); });
+$('#rCli').addEventListener('change', renderRel);
+$('#rBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sai]'); if (b) { saidaForm(S.saidas.find(s => s.id === b.dataset.sai)); return; }
+  if (e.target.closest('#rCliAll')) { $('#rCli').value = ''; renderRel(); return; }
+  const del = e.target.closest('[data-entdel]');
+  if (del) {
+    e.stopPropagation();
+    if (!del.classList.contains('armed')) { del.classList.add('armed'); del.textContent = 'Confirmar exclusão'; setTimeout(() => { if (del.isConnected) { del.classList.remove('armed'); del.textContent = 'Excluir'; } }, 4000); return; }
+    const [cobId, i] = del.dataset.entdel.split('|'), c = S.cobrancas.find(x => x.id === cobId); if (!c) return;
+    const nc = structuredClone(c), q = nc.parcelas[+i], cli = cliOf(c.clienteId) || {}, v = q.valorPago || q.valor, em = q.pagoEm;
+    q.pago = false; q.pagoEm = ''; delete q.valorPago; delete q.reciboEm;
+    await put('cob', nc, true); await logEv('pagamento', `Entrada excluída no balanço: ${mensal(c) ? 'mensalidade ' + competExt(q) : 'parcela ' + q.n + '/' + c.parcelas.length} de ${cli.nome || 'cliente'} (${money(v)}, recebida em ${br(em)}). A parcela voltou a ficar em aberto.`, {cobId: c.id, cliId: c.clienteId});
+    render(); renderRel(); toast('Entrada excluída: a parcela voltou a ficar em aberto'); return;
+  }
+  const rc = e.target.closest('[data-relcli]'); if (rc) { $('#rCli').value = rc.dataset.relcli; renderRel(); $('#v-balanco').scrollIntoView({behavior: 'smooth'}); return; }
+  const r = e.target.closest('tr[data-cob]'); if (r) openCob(r.dataset.cob);
+});
+$('#rBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr[data-cob], tr[data-relcli]')) e.target.click(); });
 $('#rSaida').addEventListener('click', () => saidaForm());
 function saidaForm(s = {}) {
   sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>${s.id ? 'Editar saída' : 'Lançar saída (despesa)'}</h2>
@@ -1631,7 +1700,7 @@ async function relBlob(d) {
   const {jsPDF} = window.jspdf || {}; if (!jsPDF) throw new Error('jspdf');
   const pf = S.perfil, doc = new jsPDF({unit: 'mm', format: 'a4'}), L = 12, R = 198, {fit, txt} = pdfKit(doc);
   let y = 14;
-  const topo = () => { txt(fit(pf.razao || 'Lex Pay', 120, 12, true), L, y + 2, {s: 12, b: 1, raw: true}); txt([docLabel(pf.doc), consOf(pf)].filter(Boolean).join(' · '), L, y + 7, {s: 8, c: PMUTE}); txt('BALANÇO FINANCEIRO', R, y + 2, {s: 12, b: 1, c: PGOLD, a: 'right'}); txt(`Período: ${br(d.de)} a ${br(d.ate)}`, R, y + 7, {s: 8.5, a: 'right'}); doc.setDrawColor(...PINK); doc.setLineWidth(.5); doc.line(L, y + 10, R, y + 10); doc.setLineWidth(.2); y += 16; };
+  const topo = () => { txt(fit(pf.razao || 'Lex Pay', 120, 12, true), L, y + 2, {s: 12, b: 1, raw: true}); txt([docLabel(pf.doc), consOf(pf)].filter(Boolean).join(' · '), L, y + 7, {s: 8, c: PMUTE}); txt('BALANÇO FINANCEIRO', R, y + 2, {s: 12, b: 1, c: PGOLD, a: 'right'}); txt(`Período: ${br(d.de)} a ${br(d.ate)}${d.cliId ? ' · Cliente: ' + d.cliNome : ''}`, R, y + 7, {s: 8.5, a: 'right'}); doc.setDrawColor(...PINK); doc.setLineWidth(.5); doc.line(L, y + 10, R, y + 10); doc.setLineWidth(.2); y += 16; };
   const need = h => { if (y + h > 282) { doc.addPage(); y = 14; topo(); } };
   topo();
   const box = (x, w, l, v, c) => { doc.setFillColor(...PFILL); doc.roundedRect(x, y, w, 16, 2, 2, 'F'); txt(l, x + 3, y + 5, {s: 7, c: PMUTE, b: 1}); txt(v, x + 3, y + 12.5, {s: 12, b: 1, c}); };
@@ -1645,8 +1714,9 @@ async function relBlob(d) {
     head();
     if (!rows.length) { txt('Nenhum lançamento no período.', L + 1.5, y + 4.5, {s: 8, c: PMUTE}); y += 7; }
     rows.forEach((r, k) => { if (y + 6 > 282) { doc.addPage(); y = 14; topo(); head(); } if (k % 2) { doc.setFillColor(248, 246, 240); doc.rect(L, y, R - L, 6, 'F'); } let x = L; cols.forEach(c => { const v = String(c.v(r)); const [tv, tz] = pdfKit(doc).shrink(v, c.w - 3, 7.6, false, 5); txt(tv, c.r ? x + c.w - 1.5 : x + 1.5, y + 4.2, {s: tz, a: c.r ? 'right' : undefined, raw: true}); x += c.w; }); y += 6; });
-    doc.setDrawColor(...PINK); doc.line(L, y, R, y); txt(`${titulo.startsWith('Balanço') ? 'Resultado após impostos' : 'Total'}: ${money(total)}`, R - 1.5, y + 4.6, {s: 9, b: 1, a: 'right'}); y += 12;
+    doc.setDrawColor(...PINK); doc.line(L, y, R, y); txt(`${titulo === 'Balanço mês a mês' ? 'Resultado após impostos' : titulo === 'Balanço por cliente' ? 'Total em aberto' : 'Total'}: ${money(total)}`, R - 1.5, y + 4.6, {s: 9, b: 1, a: 'right'}); y += 12;
   };
+  tabela('Balanço por cliente', [{t: 'Cliente', w: 56, v: r => r.cliente}, {t: 'Lançado', w: 26, r: 1, v: r => money(r.lancado)}, {t: 'Receb. período', w: 26, r: 1, v: r => money(r.recPer)}, {t: 'Receb. total', w: 26, r: 1, v: r => money(r.recTot)}, {t: 'Em aberto', w: 26, r: 1, v: r => money(r.aberto)}, {t: 'Em atraso', w: 26, r: 1, v: r => money(r.atraso)}], d.clientes, d.clientes.reduce((s, x) => s + x.aberto, 0));
   tabela('Balanço mês a mês', [{t: 'Mês', w: 24, v: r => r.mes.split('-').reverse().join('/')}, {t: 'Entradas', w: 27, r: 1, v: r => money(r.ent)}, {t: 'Saídas', w: 27, r: 1, v: r => money(r.sai)}, {t: 'Impostos pagos', w: 27, r: 1, v: r => money(r.impPagos)}, {t: 'Impostos estim.', w: 27, r: 1, v: r => money(r.impEst)}, {t: 'Resultado', w: 27, r: 1, v: r => money(r.res)}, {t: 'Após impostos', w: 27, r: 1, v: r => money(r.liq)}], d.mensalRes, d.liq);
   tabela('Entradas (pagamentos recebidos)', [{t: 'Data', w: 20, v: r => br(r.data)}, {t: 'Cliente', w: 46, v: r => r.cliente}, {t: 'CPF/CNPJ', w: 40, v: r => r.doc}, {t: 'Serviço', w: 40, v: r => r.servico}, {t: 'Parcela', w: 16, v: r => r.parcela}, {t: 'Valor', w: 24, r: 1, v: r => money(r.valor)}], d.ent, d.tEnt);
   tabela('Saídas (despesas)', [{t: 'Data', w: 20, v: r => br(r.data)}, {t: 'Descrição', w: 90, v: r => r.descricao}, {t: 'Categoria', w: 52, v: r => r.categoria || ''}, {t: 'Valor', w: 24, r: 1, v: r => money(r.valor)}], d.sai, d.tSai);
@@ -1655,10 +1725,10 @@ async function relBlob(d) {
   doc.setProperties({title: `Relatório ${br(d.de)} a ${br(d.ate)}`, creator: 'Lex Pay'});
   return doc.output('blob');
 }
-const relNome = (d, ext) => `Balanco financeiro ${br(d.de).replace(/\//g, '-')} a ${br(d.ate).replace(/\//g, '-')}.${ext}`;
+const relNome = (d, ext) => `Balanco financeiro ${br(d.de).replace(/\//g, '-')} a ${br(d.ate).replace(/\//g, '-')}${d.cliId ? ' - ' + safeName(d.cliNome, 50) : ''}.${ext}`;
 $('#rPdf').addEventListener('click', async e => {
   const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
-  const d = relDados(...r), name = relNome(d, 'pdf'), dest = await prepOne(name, 'Relatório em PDF'); if (!dest) return;
+  const d = relDados(...r, $('#rCli').value), name = relNome(d, 'pdf'), dest = await prepOne(name, 'Relatório em PDF'); if (!dest) return;
   const b = e.currentTarget; b.disabled = true;
   try { const where = await saveOne(dest, name, await relBlob(d), ['Relatórios']); if (where) { await logEv('relatorio', `Relatório financeiro de ${br(d.de)} a ${br(d.ate)} salvo em ${where}`); toast('Relatório salvo em PDF'); } }
   catch (er) { toast(er && er.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet.' : 'Não foi possível salvar o relatório.'); }
@@ -1666,11 +1736,13 @@ $('#rPdf').addEventListener('click', async e => {
 });
 $('#rCsv').addEventListener('click', async () => {
   const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
-  const d = relDados(...r), n2 = v => Number(v).toFixed(2).replace('.', ',');
+  const d = relDados(...r, $('#rCli').value), n2 = v => Number(v).toFixed(2).replace('.', ',');
   const rows = [['Tipo', 'Data', 'Vencimento', 'Dias de atraso', 'Cliente / descrição', 'CPF/CNPJ', 'Serviço / categoria', 'Parcela', 'Nº documento', 'Valor'],
     ...d.ent.map(x => ['Entrada', br(x.data), br(x.venc), '', x.cliente, x.doc, x.servico, x.parcela, x.num, n2(x.valor)]),
     ...d.sai.map(x => ['Saída', br(x.data), '', '', x.descricao, '', x.categoria || '', '', '', n2(-x.valor)]),
     ...d.atr.map(x => ['Em atraso', '', br(x.venc), x.dias, x.cliente, x.doc, x.servico, x.parcela, x.num, n2(x.valor)]),
+    [], ['BALANÇO POR CLIENTE'], ['Cliente', 'CPF/CNPJ', 'Lançado', 'Recebido no período', 'Recebido no total', 'Em aberto', 'Em atraso'],
+    ...d.clientes.map(x => [x.cliente, x.doc, n2(x.lancado), n2(x.recPer), n2(x.recTot), n2(x.aberto), n2(x.atraso)]),
     [], ['BALANÇO MÊS A MÊS'], ['Mês', 'Entradas', 'Saídas', 'Impostos pagos', 'Impostos estimados', 'Resultado', 'Resultado após impostos'],
     ...d.mensalRes.map(m => [m.mes.split('-').reverse().join('/'), n2(m.ent), n2(m.sai), n2(m.impPagos), n2(m.impEst), n2(m.res), n2(m.liq)]),
     [], ['Total de entradas', '', '', '', '', '', '', '', '', n2(d.tEnt)], ['Total de saídas', '', '', '', '', '', '', '', '', n2(d.tSai)], ['Resultado', '', '', '', '', '', '', '', '', n2(d.res)], ['Total em atraso', '', '', '', '', '', '', '', '', n2(d.tAtr)],
