@@ -79,6 +79,7 @@ main{padding-block:24px 64px}
 .stat.click:hover,.stat.click:focus-visible{border-color:var(--gold);transform:translateY(-1px);outline:none}
 .stat.click small{display:block}
 .rtab.clk tbody tr{cursor:pointer}.rtab.clk tbody tr:hover{background:var(--surface)}
+.pagobox{border:1.5px solid var(--ok);border-radius:14px;padding:16px}
 .rtot{background:var(--surface);border-radius:10px;padding:10px 12px;font-size:14px;margin:6px 0}
 .btn.armed{background:var(--due);color:#fff;border-color:var(--due)}
 .rtab .adj{display:block;font-size:12px;color:var(--mute)}
@@ -572,7 +573,8 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <details id="m-pago"><summary>9. Pagamento recebido e recibo</summary>
 <ol>
 <li>Confira no extrato do banco que o Pix entrou.</li>
-<li>No carnê, clique em <b>Marcar paga</b>. A data de hoje fica como data do pagamento (se houve atraso informado, vale o valor atualizado).</li>
+<li>No carnê (ou pelo histórico do cliente, em Clientes), clique em <b>Marcar paga</b>. Informe a <b>data do pagamento</b> (o Lex Pay sugere a data de hoje) e confira o <b>valor recebido</b> (se houve atraso informado, já vem o valor atualizado). Clique em <b>Confirmar pagamento</b>.</li>
+<li>Errou a data? Na parcela paga, clique em <b>Alterar data</b>.</li>
 <li>Clique em <b>Emitir recibo</b>: sai um PDF em duas vias (pagador e beneficiário) com valor por extenso, parcela, data do Pix, saldo remanescente e assinatura do responsável.</li>
 <li>Marcou por engano? Clique em <b>Desfazer pagamento</b>.</li>
 </ol>
@@ -696,7 +698,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.6 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.7 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -804,7 +806,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.6';
+const APP_VER = '1.7';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1483,7 +1485,7 @@ $('#btnNova').addEventListener('click', () => cobForm());
 function openCob(id, refresh) {
   const c = S.cobrancas.find(x => x.id === id); if (!c) { if (refresh) closeSheet(); return; }
   if (refresh && document.activeElement && $('#overlay').contains(document.activeElement) && document.activeElement.matches('input')) return;
-  const dvOld = refresh ? $('#docView') : null, viewing = dvOld?.dataset.i, updating = dvOld?.dataset.u;
+  const dvOld = refresh ? $('#docView') : null, viewing = dvOld?.dataset.i, updating = dvOld?.dataset.u, paying = dvOld?.dataset.g;
   openId = id; const cli = cliOf(c.clienteId) || {}, N = c.parcelas.length, M = mensal(c);
   const total = c.parcelas.reduce((s, p) => s + Number(p.valor), 0), pago = c.parcelas.filter(p => p.pago).reduce((s, p) => s + Number(p.valorPago || p.valor), 0), aberto = c.parcelas.filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
   const abertas = c.parcelas.map((p, i) => p.pago ? -1 : i).filter(i => i >= 0);
@@ -1504,7 +1506,7 @@ function openCob(id, refresh) {
       <td><span class="pill ${st}">${ST[st]}${p.pago && p.pagoEm ? ' ' + br(p.pagoEm) : ''}</span>${p.emitidoEm ? `<span class="adj">PDF emitido ${br(p.emitidoEm)}</span>` : ''}${p.reciboEm ? `<span class="adj">recibo ${br(p.reciboEm)}</span>` : ''}</td>
       <td class="full"><div class="acts">
         <button class="btn sm" type="button" data-act="ver" data-i="${i}">Ver</button>
-        ${p.pago ? `<button class="btn sm pri" type="button" data-act="recibo" data-i="${i}">Emitir recibo</button>` : `<button class="btn sm" type="button" data-act="pdf" data-i="${i}">Boleto PDF</button>
+        ${p.pago ? `<button class="btn sm pri" type="button" data-act="recibo" data-i="${i}">Emitir recibo</button><button class="btn sm" type="button" data-act="pagoData" data-i="${i}">Alterar data</button>` : `<button class="btn sm" type="button" data-act="pdf" data-i="${i}">Boleto PDF</button>
         <button class="btn sm${st === 'due' || A ? ' warn' : ''}" type="button" data-act="upd" data-i="${i}">${A ? 'Atraso informado: alterar' : 'Informar atraso'}</button>
         <button class="btn sm" type="button" data-act="msg" data-i="${i}">Copiar mensagem</button>
         ${wa ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length <= 11 ? '55' + wa : wa}?text=${encodeURIComponent(mensagem(c, p))}">WhatsApp</a>` : ''}`}
@@ -1530,8 +1532,19 @@ function openCob(id, refresh) {
     const go = () => { const r = calcAtraso(p, $('#u_data').value || today(), pct($('#u_multa').value), pct($('#u_juros').value)); $('#uCalc').innerHTML = r.dias ? `<b>${r.dias} dia${r.dias === 1 ? '' : 's'} de atraso</b> · parcela ${money(p.valor)} + multa ${money(r.multa)} + juros ${money(r.juros)} = <b>${money(r.total)}</b>` : 'Essa data não está em atraso: não há multa nem juros.'; return r; };
     dv.querySelectorAll('input').forEach(x => x.addEventListener('input', go)); go(); dv.upd = go;
   };
+  // registrar pagamento: pergunta a data (sugere hoje) e o valor recebido
+  const showPago = i => {
+    const p = c.parcelas[i], dv = $('#docView'); dv.dataset.g = i; delete dv.dataset.i; delete dv.dataset.u;
+    dv.innerHTML = `<div class="pagobox"><h3>${p.pago ? 'Alterar pagamento' : 'Registrar pagamento'} · ${M ? 'mensalidade ' + competExt(p) : 'parcela ' + p.n + '/' + N}</h3>
+      <p class="hint" style="margin:4px 0 12px">Vencimento ${br(p.venc)} · valor ${money(p.valor)}${atual(p) ? ` · atualizado com encargos para ${money(atual(p).total)}` : ''}. Informe a data em que o Pix foi recebido.</p>
+      <div class="grid"><div class="f c3"><label for="g_data">Data do pagamento</label><input type="date" id="g_data" value="${esc(p.pagoEm || today())}" max="${today()}"><span class="hint">Sugerida: hoje, ${br(today())}.</span></div>
+      <div class="f c3"><label for="g_valor">Valor recebido (R$)</label><input id="g_valor" inputmode="decimal" value="${esc(Number(p.pago ? (p.valorPago || p.valor) : cobrado(p)).toFixed(2).replace('.', ','))}"></div></div>
+      <div class="actions"><button class="btn pri" type="button" data-act="pagoGo" data-i="${i}">Confirmar pagamento</button><button class="btn" type="button" data-act="pagoCancel" data-i="${i}">Cancelar</button></div></div>`;
+    setTimeout(() => $('#g_data')?.focus(), 50);
+  };
   if (viewing !== undefined && c.parcelas[+viewing]) showDoc(+viewing);
   if (updating !== undefined && c.parcelas[+updating] && !c.parcelas[+updating].pago) showUpd(+updating);
+  if (paying !== undefined && c.parcelas[+paying]) showPago(+paying);
   sh.addEventListener('change', async e => {
     const inp = e.target.closest('input[data-i]'); if (!inp) return; const i = +inp.dataset.i, nc = structuredClone(c);
     if (inp.dataset.f === 'venc') { if (!inp.value) return; const adj = diaUtil(inp.value); nc.parcelas[i].vencOriginal = inp.value; nc.parcelas[i].venc = adj; delete nc.parcelas[i].atual; if (adj !== inp.value) toast(`Data cai em fim de semana ou feriado: antecipada para ${br(adj)}`); }
@@ -1559,6 +1572,19 @@ function openCob(id, refresh) {
       nc.parcelas.push(...gerarParcelas(round2(v * 12), 12, addMonths(last.vencOriginal || last.venc, 1), v, last.n));
       await put('cob', nc, true); await logEv('cobranca', `Mais 12 mensalidades geradas para ${cli.nome || 'cliente'} (${money(v)} por mês)`, {cobId: c.id, cliId: c.clienteId});
       render(); toast('12 novas mensalidades geradas. Use “Emitir boletos em aberto” para gerar os PDFs.'); return;
+    }
+    if (b.dataset.act === 'pago' && !p.pago) { showPago(i); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (b.dataset.act === 'pagoData') { showPago(i); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (b.dataset.act === 'pagoCancel') { delete $('#docView').dataset.g; $('#docView').innerHTML = ''; return; }
+    if (b.dataset.act === 'pagoGo') {
+      const dt = $('#g_data').value, v = parseMoney($('#g_valor').value);
+      if (!dt) { toast('Informe a data do pagamento.'); return; }
+      if (dt > today()) { toast('A data do pagamento não pode ser futura.'); return; }
+      if (!(v > 0)) { toast('Informe o valor recebido.'); return; }
+      const nc = structuredClone(c), q = nc.parcelas[i], era = p.pago; q.pago = true; q.pagoEm = dt; q.valorPago = v;
+      delete $('#docView').dataset.g; $('#docView').innerHTML = '';
+      await put('cob', nc, true); await logEv('pagamento', `${era ? 'Data do pagamento alterada' : 'Pagamento recebido'}: ${M ? 'mensalidade ' + competExt(q) : 'parcela ' + q.n + '/' + N} de ${cli.nome || 'cliente'} (${money(v)}, pago em ${br(dt)}, doc. ${docNum(c, q)})`, {cobId: c.id, cliId: c.clienteId, valor: v});
+      render(); toast(era ? 'Pagamento atualizado' : `Parcela paga em ${br(dt)}. Use “Emitir recibo” para gerar o recibo.`); return;
     }
     if (b.dataset.act === 'pago') {
       const nc = structuredClone(c), q = nc.parcelas[i]; q.pago = !q.pago; q.pagoEm = q.pago ? today() : '';
