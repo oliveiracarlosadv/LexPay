@@ -71,7 +71,7 @@ Depois é só enviar os PDFs ao cliente (há um botão de **WhatsApp** e um de *
 - **Cliente fixo (mensalista)**: cadastre a mensalidade e o dia de vencimento; o app gera os boletos mês a mês e, quando acabar, gera mais 12 com um clique.
 - **Atualizar valor em atraso**: calcula multa e juros proporcionais aos dias de atraso até a nova data e emite um boleto atualizado, com o Pix já no novo valor.
 - **Recibo de pagamento em PDF**: com valor por extenso, parcela, data do Pix, saldo remanescente e assinatura, em duas vias.
-- **Contrato (termo de confissão de dívida) editável, em .docx** (Word, Google Docs, LibreOffice): qualificação das partes, valor contratado, parcelas, vencimentos, multa, juros e cláusula de título executivo extrajudicial, em uma ou no máximo duas páginas.
+- **Contrato (termo de confissão de dívida) editável, em .docx** (Word, Google Docs, LibreOffice): papel timbrado com o logo e os dados do escritório, qualificação das partes, valor contratado, parcelas, vencimentos, multa, juros e cláusula de título executivo extrajudicial, em uma ou no máximo duas páginas.
 - **Balanço financeiro**: entradas, saídas (despesas que você lança), impostos estimados pelo regime tributário e parcelas em atraso, mês a mês, com **planilha para o contador** (abre no Excel) e PDF.
 - **Mensagem pronta para o WhatsApp** com a chave Pix cadastrada no perfil.
 - **Manual completo dentro do app** (aba Manual): todas as rotinas passo a passo, com busca, impressão e o guia para usar os mesmos dados no PC e no celular por meio do backup.
