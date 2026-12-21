@@ -325,6 +325,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <a href="#tributacao" data-tab="tributacao">Tributação</a>
       <a href="#simulador" data-tab="simulador">Simulador</a>
       <a href="#socios" data-tab="socios">Sócios</a>
+      <a href="#diretorios" data-tab="diretorios">Diretórios</a>
       <a href="#perfil" data-tab="perfil">Perfil</a>
       <a href="#manual" data-tab="manual">Manual</a>
       <a href="#sobre" data-tab="sobre">Sobre</a>
@@ -403,6 +404,32 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
   </section>
 
   <!-- SIMULADOR -->
+  <section id="v-diretorios" hidden>
+    <div class="head"><div><h2>Diretórios</h2><p>Onde o Lex Pay salva boletos, recibos, contratos, propostas, relatórios, dados e backups.</p></div></div>
+      <fieldset>
+        <legend>Pasta principal e backup</legend>
+        <div class="box" id="dirBox">
+          <div id="dirInfo"></div>
+          <div class="actions" style="margin:0" id="dirActs"></div>
+        </div>
+        <div class="box" style="margin-top:12px">
+          <div><b>Backup manual</b><div class="hint">Baixe um arquivo com perfil, clientes, carnês e histórico, ou restaure a partir dele em outro aparelho. <a href="#manual" data-man="m-pc-celular">Como usar os mesmos dados no PC e no celular</a></div></div>
+          <div class="actions" style="margin:0">
+            <button type="button" class="btn sm" id="btnExport">Baixar backup (.json)</button>
+            <label class="btn sm" for="importFile">Restaurar backup</label><input type="file" id="importFile" accept=".json,application/json" hidden>
+          </div>
+          <div id="restoreBox" hidden></div>
+        </div>
+      </fieldset>
+    <fieldset style="margin-top:22px">
+      <legend>Nomes das subpastas</legend>
+      <p class="hint" style="margin-top:0">Dentro da pasta principal, cada tipo de documento vai para a sua subpasta (boletos, recibos, contratos e propostas ainda separados por cliente). Mude os nomes se quiser; vale para os próximos arquivos.</p>
+      <div class="grid" id="pastasGrid"></div>
+      <div class="actions"><button class="btn pri" type="button" id="pastasSalvar">Salvar nomes</button><button class="btn" type="button" id="pastasPadrao">Voltar aos nomes padrão</button></div>
+      <div class="box" style="margin-top:12px" id="pastasArv"></div>
+    </fieldset>
+  </section>
+
   <section id="v-socios" hidden>
     <div class="head"><div><h2>Sócios</h2><p>Cadastro dos sócios da empresa e da participação de cada um. É usado na distribuição de lucro do Balanço.</p></div></div>
     <div id="socAviso"></div>
@@ -532,21 +559,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       </fieldset>
       <div class="actions"><button class="btn pri" type="submit">Salvar perfil</button><span class="hint" id="perfilMsg"></span></div>
 
-      <fieldset style="margin-top:30px">
-        <legend>Cópias automáticas e backup</legend>
-        <div class="box" id="dirBox">
-          <div id="dirInfo"></div>
-          <div class="actions" style="margin:0" id="dirActs"></div>
-        </div>
-        <div class="box" style="margin-top:12px">
-          <div><b>Backup manual</b><div class="hint">Baixe um arquivo com perfil, clientes, carnês e histórico, ou restaure a partir dele em outro aparelho. <a href="#manual" data-man="m-pc-celular">Como usar os mesmos dados no PC e no celular</a></div></div>
-          <div class="actions" style="margin:0">
-            <button type="button" class="btn sm" id="btnExport">Baixar backup (.json)</button>
-            <label class="btn sm" for="importFile">Restaurar backup</label><input type="file" id="importFile" accept=".json,application/json" hidden>
-          </div>
-          <div id="restoreBox" hidden></div>
-        </div>
-      </fieldset>
+      <p class="hint" style="margin-top:22px">Pasta de cópias automáticas e backup ficam na aba <a href="#diretorios">Diretórios</a>.</p>
     </form>
     <h3 style="margin:8px 0 10px">Prévia do boleto</h3>
     <div id="perfilPreview"></div>
@@ -880,7 +893,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.58 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.59 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -999,7 +1012,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.58';
+const APP_VER = '1.59';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1013,12 +1026,25 @@ async function boot() {
 
 /* ======================= pasta de cópias automáticas ======================= */
 const fsOK = 'showDirectoryPicker' in window;
+const PASTAS = [['boletos', 'Boletos', 'boletos em PDF, por cliente'], ['recibos', 'Recibos', 'recibos de pagamento, por cliente'], ['contratos', 'Contratos', 'contratos e termos, por cliente'], ['propostas', 'Propostas', 'propostas de honorários, por cliente'], ['relatorios', 'Relatórios', 'balanços e livro caixa'], ['dados', 'Dados', 'cópia dos dados e planilhas'], ['backups', 'Backups', 'backup datado a cada 5 dias']];
+const PASTA = k => safeName(((S.perfil.pastas || {})[k] || '').trim() || PASTAS.find(x => x[0] === k)[1]);
+function renderPastas() {
+  $('#pastasGrid').innerHTML = PASTAS.map(([k, d, h]) => `<div class="f c3"><label for="pa_${k}">${esc(h[0].toUpperCase() + h.slice(1))}</label><input id="pa_${k}" data-pasta="${k}" value="${esc((S.perfil.pastas || {})[k] || '')}" placeholder="${esc(d)}"></div>`).join('');
+  const raiz = autoDir ? autoDir.name : 'Pasta escolhida';
+  $('#pastasArv').innerHTML = `<b>Como fica organizado</b><ul style="margin:6px 0 0;font-family:ui-monospace,Menlo,monospace;font-size:13px;list-style:none;padding-left:0"><li>${esc(raiz)}/</li>${PASTAS.map(([k, , h]) => `<li>&nbsp;&nbsp;├ ${esc(PASTA(k))}/${['boletos', 'recibos', 'contratos', 'propostas'].includes(k) ? '<i>nome do cliente</i>/' : ''} <span class="hint" style="font-family:inherit">· ${esc(h)}</span></li>`).join('')}</ul>${fsOK ? '' : '<p class="hint">Neste navegador os arquivos vão para Downloads; as subpastas valem no Chrome e no Edge do computador.</p>'}`;
+}
+$('#pastasSalvar').addEventListener('click', async () => {
+  const P = {}; document.querySelectorAll('[data-pasta]').forEach(i => { const v = i.value.trim(); if (v) P[i.dataset.pasta] = v; });
+  S.perfil.pastas = P; await put('perfil', S.perfil); renderPastas(); renderDir(); logEv('perfil', 'Nomes das subpastas atualizados: ' + PASTAS.map(x => PASTA(x[0])).join(', ')); toast('Nomes das subpastas salvos');
+});
+$('#pastasPadrao').addEventListener('click', async () => { S.perfil.pastas = {}; await put('perfil', S.perfil); renderPastas(); renderDir(); toast('Nomes padrão restaurados'); });
 let autoDir = null, dirPerm = 'none';
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('lexpay', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 async function kv(key, val) { try { const d = await idb(); return await new Promise((res, rej) => { const tx = d.transaction('kv', val === undefined ? 'readonly' : 'readwrite'); const st = tx.objectStore('kv'); const r = val === undefined ? st.get(key) : (val === null ? st.delete(key) : st.put(val, key)); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch { return undefined; } }
 async function loadDir() { if (!fsOK) { renderDir(); return; } autoDir = (await kv('dir')) || null; dirPerm = autoDir ? await autoDir.queryPermission({mode: 'readwrite'}) : 'none'; renderDir(); }
 async function ensurePerm() { if (!autoDir) return false; dirPerm = await autoDir.queryPermission({mode: 'readwrite'}); if (dirPerm !== 'granted') dirPerm = await autoDir.requestPermission({mode: 'readwrite'}); renderDir(); return dirPerm === 'granted'; }
 function renderDir() {
+  try { renderPastas(); } catch {}
   const info = $('#dirInfo'), acts = $('#dirActs'), st = $('#dirState');
   if (!fsOK) {
     info.innerHTML = '<b>Pasta de cópias automáticas</b><div class="hint">Disponível no Chrome e no Edge do computador. Neste navegador (como no celular), os boletos são baixados normalmente e você usa o backup manual abaixo.</div>';
@@ -1029,9 +1055,9 @@ function renderDir() {
     acts.innerHTML = '<button type="button" class="btn sm pri" data-dir="pick">Escolher pasta</button>'; st.textContent = 'Cópias automáticas: desligadas'; return;
   }
   const ok = dirPerm === 'granted';
-  info.innerHTML = `<b>Pasta de cópias: ${esc(autoDir.name)}</b><div class="hint">${ok ? `Ativa. Boletos vão para “Boletos/nome do cliente”, os dados para “Dados” (lexpay-backup.json e planilhas .csv) e, a cada 5 dias, um backup datado vai para “Backups”${localStorage.getItem(BK5) ? ` (último: ${br(localStorage.getItem(BK5))})` : ''}.` : 'O navegador pede sua autorização de novo a cada vez que o Lex Pay é aberto. Toque em “Reconectar pasta”.'}</div>`;
+  info.innerHTML = `<b>Pasta de cópias: ${esc(autoDir.name)}</b><div class="hint">${ok ? `Ativa. Boletos vão para “${esc(PASTA('boletos'))}/nome do cliente”, os dados para “${esc(PASTA('dados'))}” (lexpay-backup.json e planilhas .csv) e, a cada 5 dias, um backup datado vai para “${esc(PASTA('backups'))}”${localStorage.getItem(BK5) ? ` (último: ${br(localStorage.getItem(BK5))})` : ''}.` : 'O navegador pede sua autorização de novo a cada vez que o Lex Pay é aberto. Toque em “Reconectar pasta”.'}</div>`;
   acts.innerHTML = `${ok ? '<button type="button" class="btn sm" data-dir="now">Salvar cópia agora</button>' : '<button type="button" class="btn sm pri" data-dir="perm">Reconectar pasta</button>'}<button type="button" class="btn sm" data-dir="pick">Trocar pasta</button><button type="button" class="btn sm danger" data-dir="off">Desligar</button>`;
-  st.textContent = ok ? `Cópias automáticas em: ${autoDir.name}` : 'Cópias automáticas: reconecte a pasta no Perfil';
+  st.textContent = ok ? `Cópias automáticas em: ${autoDir.name}` : 'Cópias automáticas: reconecte a pasta em Diretórios';
 }
 $('#dirActs').addEventListener('click', async e => {
   const b = e.target.closest('[data-dir]'); if (!b) return;
@@ -1051,7 +1077,7 @@ async function writeBackup(manual) {
   if (!autoDir) return;
   try {
     if ((await autoDir.queryPermission({mode: 'readwrite'})) !== 'granted') { dirPerm = 'prompt'; renderDir(); return; }
-    const dir = await autoDir.getDirectoryHandle('Dados', {create: true});
+    const dir = await autoDir.getDirectoryHandle(PASTA('dados'), {create: true});
     await writeFile(dir, 'lexpay-backup.json', backupJSON());
     await writeFile(dir, 'clientes.csv', csv([['Nome', 'CPF/CNPJ', 'Telefone', 'E-mail', 'Endereço'], ...S.clientes.map(c => [c.nome, fmtDoc(c.doc), c.telefone, c.email, c.endereco])]));
     await writeFile(dir, 'parcelas.csv', csv([['Nº documento', 'Cliente', 'Serviço', 'Parcela', 'Vencimento', 'Valor', 'Situação', 'Pago em', 'Boleto emitido em'], ...S.cobrancas.flatMap(c => c.parcelas.map(p => [docNum(c, p), cliOf(c.clienteId)?.nome || '', c.descricao, `${p.n}/${c.parcelas.length}`, br(p.venc), String(Number(p.valor).toFixed(2)).replace('.', ','), ST[status(p)], p.pagoEm ? br(p.pagoEm) : '', p.emitidoEm ? br(p.emitidoEm) : '']))]));
@@ -1067,7 +1093,7 @@ async function backup5(silencioso) {
   if (!autoDir || !bk5Devido() || !S.perfil.razao) return false;
   try {
     if ((await autoDir.queryPermission({mode: 'readwrite'})) !== 'granted') return false;
-    const dir = await autoDir.getDirectoryHandle('Backups', {create: true});
+    const dir = await autoDir.getDirectoryHandle(PASTA('backups'), {create: true});
     await writeFile(dir, `Lex Pay backup ${today()}.json`, backupJSON());
     localStorage.setItem(BK5, today()); await logEv('perfil', `Backup automático (a cada ${BK5_DIAS} dias) salvo em ${autoDir.name}/Backups`);
     if (!silencioso) toast(`Backup automático salvo em ${autoDir.name}/Backups`); else toast('Backup automático de 5 dias salvo');
@@ -1599,14 +1625,14 @@ async function emitir(cobId, idxs, dest) {
   try {
     if (dest.kind === 'auto' || dest.kind === 'dir') {
       let dir = dest.dir;
-      if (dest.kind === 'auto') { dir = await (await autoDir.getDirectoryHandle('Boletos', {create: true})).getDirectoryHandle(safeName(cli.nome), {create: true}); where = `${autoDir.name}/Boletos/${safeName(cli.nome)}`; }
+      if (dest.kind === 'auto') { dir = await (await autoDir.getDirectoryHandle(PASTA('boletos'), {create: true})).getDirectoryHandle(safeName(cli.nome), {create: true}); where = `${autoDir.name}/Boletos/${safeName(cli.nome)}`; }
       else where = dir.name;
       for (const p of ps) await writeFile(dir, fileName(cob, p), await pdfBlob(cob, [p]));
     } else {
       const blob = await pdfBlob(cob, ps);
       if (dest.kind === 'file') { const w = await dest.fh.createWritable(); await w.write(blob); await w.close(); where = dest.fh.name; }
       else { if (!(await saveBlob(bundleName(cob, ps), blob, 'application/pdf'))) return; where = 'Downloads'; }
-      if (autoDir && dest.kind !== 'auto' && dirPerm === 'granted') { const dir = await (await autoDir.getDirectoryHandle('Boletos', {create: true})).getDirectoryHandle(safeName(cli.nome), {create: true}); for (const p of ps) await writeFile(dir, fileName(cob, p), await pdfBlob(cob, [p])); }
+      if (autoDir && dest.kind !== 'auto' && dirPerm === 'granted') { const dir = await (await autoDir.getDirectoryHandle(PASTA('boletos'), {create: true})).getDirectoryHandle(safeName(cli.nome), {create: true}); for (const p of ps) await writeFile(dir, fileName(cob, p), await pdfBlob(cob, [p])); }
     }
   } catch (e) { toast(e && e.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet e tente de novo.' : 'Não foi possível salvar os boletos. Tente outra pasta.'); return; }
   const nc = structuredClone(cob); for (const i of idxs) nc.parcelas[i].emitidoEm = today();
@@ -1638,7 +1664,7 @@ function mensagem(cob, p) {
 }
 
 /* ======================= telas ======================= */
-const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'tributacao', 'simulador', 'socios', 'perfil', 'manual', 'sobre'];
+const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'tributacao', 'simulador', 'socios', 'diretorios', 'perfil', 'manual', 'sobre'];
 function route() {
   let h = location.hash.slice(1); if (!TABS.includes(h)) h = S.perfil.razao ? 'cobrancas' : 'perfil';
   TABS.forEach(t => { $('#v-' + t).hidden = t !== h; const a = document.querySelector(`[data-tab="${t}"]`); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -2458,7 +2484,7 @@ async function emitirContrato(cobId, t, btn) {
   const dest = await prepOne(name, 'Documento do Word', {[DOCX]: ['.docx']}); if (!dest) { toast('Emissão do contrato cancelada.'); return; }
   btn.disabled = true; btn.textContent = 'Gerando contrato…';
   let where;
-  try { where = await saveOne(dest, name, await termoDocx(cob, t), ['Contratos', cli.nome || 'cliente'], true); }
+  try { where = await saveOne(dest, name, await termoDocx(cob, t), [PASTA('contratos'), cli.nome || 'cliente'], true); }
   catch { toast('Não foi possível salvar o contrato. Feche o arquivo se ele estiver aberto e tente de novo.'); return; }
   finally { if (btn.isConnected) { btn.disabled = false; btn.textContent = 'Gerar contrato (Word / .docx)'; } }
   if (!where) return;
@@ -2479,7 +2505,7 @@ async function emitirRecibo(cobId, i, btn) {
   const dest = await prepOne(name, 'Recibo em PDF'); if (!dest) { toast('Emissão do recibo cancelada.'); return; }
   if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = 'Gerando recibo…'; }
   let where;
-  try { where = await saveOne(dest, name, await reciboBlob(cob, p), ['Recibos', cli.nome || 'cliente']); }
+  try { where = await saveOne(dest, name, await reciboBlob(cob, p), [PASTA('recibos'), cli.nome || 'cliente']); }
   catch (e) { toast(e && e.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet e tente de novo.' : 'Não foi possível salvar o recibo.'); return; }
   finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = btn.dataset.t; } }
   if (!where) return;
@@ -2751,7 +2777,7 @@ $('#sProp').addEventListener('click', async () => {
   const v = simLer(); if (!v.cli) { toast('Informe o cliente da proposta.'); $('#s_cli').focus(); return; }
   const r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc), name = `Proposta de honorarios - ${safeName(v.cli, 60)} ${br(today()).replace(/\//g, '-')}.docx`;
   const dest = await prepOne(name, 'Documento do Word', {[DOCX]: ['.docx']}); if (!dest) return;
-  let where; try { where = await saveOne(dest, name, await propostaDocx(v, r), ['Propostas', v.cli], true); } catch { toast('Não foi possível salvar a proposta. Feche o arquivo se ele estiver aberto e tente de novo.'); return; }
+  let where; try { where = await saveOne(dest, name, await propostaDocx(v, r), [PASTA('propostas'), v.cli], true); } catch { toast('Não foi possível salvar a proposta. Feche o arquivo se ele estiver aberto e tente de novo.'); return; }
   if (!where) return; await logEv('relatorio', `Proposta de honorários para ${v.cli} (${money(r.cobrado)} em ${v.n}×) gerada`); toast(`Proposta salva em ${where} (abre no Word)`);
 });
 $('#sCriar').addEventListener('click', () => {
@@ -2994,7 +3020,7 @@ $('#rPdf').addEventListener('click', async e => {
   const b = e.currentTarget, r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
   const d = relDados(...r, $('#rCli').value), name = relNome(d, 'pdf'), dest = await prepOne(name, 'Relatório em PDF'); if (!dest) return;
   b.disabled = true;
-  try { const where = await saveOne(dest, name, await relBlob(d), ['Relatórios']); if (where) { await logEv('relatorio', `Relatório financeiro de ${br(d.de)} a ${br(d.ate)} salvo em ${where}`); toast('Relatório salvo em PDF'); } }
+  try { const where = await saveOne(dest, name, await relBlob(d), [PASTA('relatorios')]); if (where) { await logEv('relatorio', `Relatório financeiro de ${br(d.de)} a ${br(d.ate)} salvo em ${where}`); toast('Relatório salvo em PDF'); } }
   catch (er) { toast(er && er.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet.' : 'Não foi possível salvar o relatório.'); }
   finally { b.disabled = false; }
 });
@@ -3113,6 +3139,7 @@ function novidades(todas) {
     ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Gerar proposta de honorários (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['1.59', 'Aba Diretórios', 'Nova aba <b>Diretórios</b>: pasta principal de cópias automáticas, backup e os nomes das subpastas (Boletos, Recibos, Contratos, Propostas, Relatórios, Dados e Backups), que você pode mudar.'],
     ['1.58', 'A receber no mês', 'No painel de Cobranças, novo quadro <b>A receber em (mês)</b>: soma das parcelas que vencem no mês atual e ainda não foram pagas. Clique para ver a lista.'],
     ['1.57', 'Termo de quitação', 'Na tela do cliente: <b>Emitir termo de quitação</b>, em papel timbrado. Cobrança toda paga: quitação total. Com parcelas em aberto: quitação só das pagas, informando o que falta.'],
     ['1.56', 'Balanço: Excel, CSV e PDF', 'No Balanço, três botões: <b>Exportar em planilha do Excel</b> (.xlsx, com números prontos para somar), <b>Exportar em CSV</b> e <b>Exportar em PDF</b>.'],
