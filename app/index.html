@@ -593,6 +593,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>Clique em <b>Gerar contrato (Word / .docx)</b>. Ele sai em <b>.docx</b>, já formatado (fonte 12, justificado), com o <b>logo e os dados do escritório</b> cadastrados no Perfil no alto da página.</li>
 <li><b>Para editar:</b> no computador, abra com o Word ou o LibreOffice. No <b>Google Docs</b>, envie o arquivo ao Google Drive e escolha <b>Abrir com › Documentos Google</b>.</li>
 </ol>
+<p>Se a cobrança foi criada com <b>Repassar os tributos ao cliente</b>, o termo inclui automaticamente a cláusula <b>Do repasse dos tributos</b>, com a alíquota, o valor repassado e a parte dele contida na dívida confessada.</p>
 <p>Só entram as parcelas <b>em aberto</b>, com os valores e vencimentos do carnê. No cliente fixo, você escolhe entre só as mensalidades vencidas ou todas em aberto. A multa e os juros do termo passam a valer também no carnê.</p>
 <p><b>Atenção:</b> o termo só vale como título executivo depois de assinado. É um modelo: leia e ajuste ao caso antes de colher as assinaturas. As mudanças feitas no documento não voltam para o Lex Pay: se alterar valor, data, multa ou juros, altere também no carnê.</p>
 </details>
@@ -715,7 +716,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.11 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.12 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -823,7 +824,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.11';
+const APP_VER = '1.12';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1213,18 +1214,26 @@ function termoTexto(cob, t, pf, cli) {
   cl.push(['Da dívida e de sua origem', `O CONTRATANTE reconhece e confessa, de forma irrevogável e irretratável, dever ao CONTRATADO a quantia líquida e certa de ${val(total)}, decorrente do **contrato de ${v(t.origem)}** celebrado em ${br(t.dataOrigem)}, referente a: ${v(cob.descricao)}. ` +
     (M ? `O valor mensal contratado é de ${money(cob.fixo || ps[0]?.valor)}.` : `O valor total contratado é de **${money(contratado)}**${quitado ? `, do qual já foram quitados ${money(quitado)}` : ''}.`) + (enc ? ` No valor confessado já estão incluídos ${money(enc)} de multa e juros por atraso.` : '')]);
   cl.push(['Do pagamento', `O CONTRATANTE pagará a dívida em ${n === 1 ? '**parcela única**' : `**${n} parcelas**`}, ${pf.chave ? `via Pix, chave ${KEYTIPO[pf.tipoChave || 'cpf']} **${v(keyFmt(pf))}**, de titularidade do CONTRATADO, ` : ''}${n === 1 ? 'no valor e vencimento abaixo:' : 'nos valores e vencimentos abaixo:'}`, 'tabela']);
+  // repasse dos tributos ao cliente, quando a cobrança foi criada com essa opção
+  const T = cob.trib;
+  if (T?.repassado && T.aliq) {
+    const parte = round2(ps.reduce((s, p) => s + Number(p.valor) - Number(p.valor) / (1 + T.aliq / 100), 0)), oQue = adv ? 'honorários' : 'serviços';
+    const regime = pf.impRegime ? `conforme o regime tributário do CONTRATADO (${v(pf.impRegime)})` : ehPJ(pf.doc) ? 'conforme o regime tributário do CONTRATADO' : 'a título de imposto de renda da pessoa física (carnê-leão)';
+    cl.push(['Do repasse dos tributos', `Os tributos incidentes sobre os ${oQue}, ${regime}, estimados em **${pc(T.aliq)}** sobre ${M ? `o valor de cada mensalidade (${money(T.base)}), no valor de **${money(T.valor)} por mês**` : `o montante de ${money(T.base)}, no valor de **${money(T.valor)}**`}, são **repassados ao CONTRATANTE** e já estão incluídos no${M ? ' valor da mensalidade' : ' valor contratado'} de ${money(T.bruto)}. Do valor ora confessado, **${money(parte)}** correspondem a esse repasse. O CONTRATANTE declara estar ciente e de acordo com o repasse, que integra a dívida para todos os efeitos, inclusive para cobrança e execução.`]);
+  }
   const vencidas = ps.filter(p => vencDe(p) < t.data).length;
   const mora = [t.multa ? `multa de **${pc(t.multa)}**` : '', t.juros ? `juros de mora de **${pc(t.juros)} ao mês**, calculados proporcionalmente aos dias de atraso` : ''].filter(Boolean);
   if (mora.length) cl.push(['Do atraso', `A parcela não paga no vencimento será acrescida de ${mora.join(' e ')}, sobre o valor da parcela vencida, independentemente de notificação.${vencidas ? ' As parcelas com vencimento anterior à data deste termo já estão vencidas e são exigíveis de imediato.' : ''}`]);
+  const iExec = cl.length; // posição da cláusula de execução, citada no título executivo
   if (t.antecip) cl.push(['Da execução', `O atraso superior a **${t.antecip} dias** no pagamento de qualquer parcela ${n > 1 && vencidas < n ? 'acarretará o vencimento antecipado das demais e ' : ''}autorizará o CONTRATADO a promover, de imediato, a **execução judicial** de todo o saldo devedor${mora.length ? ', com os encargos da cláusula anterior sobre o valor vencido' : ''}.`]);
   if (t.honor) cl.push(['Do acordo e dos honorários', `${t.antecip ? `Ultrapassado o prazo de ${t.antecip} dias de atraso` : 'Havendo inadimplemento'}, qualquer acordo, judicial ou extrajudicial, somente será admitido com o pagamento de **honorários advocatícios, desde já fixados em ${pc(t.honor)} sobre o valor total da dívida**, e das custas e despesas processuais, se houver.`]);
-  cl.push(['Do título executivo', `Este termo constitui **título executivo extrajudicial**, nos termos do art. 784, III${fisica ? '' : ' e § 4º'}, do Código de Processo Civil${adv && ehOAB(pf) ? ', e tem origem em contrato escrito de honorários advocatícios, também título executivo por força do art. 24 da Lei nº 8.906/1994 (Estatuto da Advocacia)' : ''}. O inadimplemento permite a execução direta da dívida (art. 786 do CPC), ${t.antecip ? `na forma da cláusula ${mora.length ? 'quarta' : 'terceira'}, ` : ''}sem necessidade de prévia ação de conhecimento.`]);
+  cl.push(['Do título executivo', `Este termo constitui **título executivo extrajudicial**, nos termos do art. 784, III${fisica ? '' : ' e § 4º'}, do Código de Processo Civil${adv && ehOAB(pf) ? ', e tem origem em contrato escrito de honorários advocatícios, também título executivo por força do art. 24 da Lei nº 8.906/1994 (Estatuto da Advocacia)' : ''}. O inadimplemento permite a execução direta da dívida (art. 786 do CPC), ${t.antecip ? `na forma da cláusula ${ORD[iExec].toLowerCase()}, ` : ''}sem necessidade de prévia ação de conhecimento.`]);
   cl.push(['Das disposições gerais', `Este termo não importa novação do contrato de origem, que permanece válido. A tolerância quanto a eventual atraso não constitui renúncia de direito. As obrigações aqui assumidas vinculam os herdeiros e sucessores das partes.`]);
   cl.push(['Do foro', `Fica eleito o foro da comarca de **${v(t.foro)}** para dirimir as questões oriundas deste termo.`]);
   const fim = `E, por estarem de acordo, as partes assinam este termo${fisica ? ' em duas vias de igual teor, na presença das duas testemunhas abaixo' : ' eletronicamente, por meio de provedor de assinatura que assegure a sua integridade, dispensadas as testemunhas (art. 784, § 4º, do CPC)'}.`;
   return {credor, devedor, cl, fim, ps, total, fisica, local: `${v(t.foro)}, ${dataExt(t.data)}.`};
 }
-const ORD = ['PRIMEIRA', 'SEGUNDA', 'TERCEIRA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÉTIMA', 'OITAVA'];
+const ORD = ['PRIMEIRA', 'SEGUNDA', 'TERCEIRA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÉTIMA', 'OITAVA', 'NONA', 'DÉCIMA'];
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 // um .docx é um zip de arquivos XML: aqui ele é montado no próprio aparelho, sem compressão e sem biblioteca
 function zipBlob(files, type) {
@@ -1245,17 +1254,19 @@ async function termoDocx(cob, t) {
   const pf = S.perfil, cli = cliOf(cob.clienteId) || {}, X = termoTexto(cob, t, pf, cli), W = 9638, nr = String(cob.numero || 1).padStart(4, '0');
   const x = s => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const run = (s, b, pr = '') => s ? `<w:r>${b || pr ? `<w:rPr>${b ? '<w:b/>' : ''}${pr}</w:rPr>` : ''}<w:t xml:space="preserve">${x(s)}</w:t></w:r>` : '';
-  const runs = s => s.split('**').map((q, k) => run(q, k % 2)).join('');
-  const P = (s, o = {}) => `<w:p><w:pPr>${o.st ? `<w:pStyle w:val="${o.st}"/>` : ''}${o.keep ? '<w:keepNext/>' : ''}${o.top ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>' : ''}${o.sp !== undefined || o.bf ? `<w:spacing w:before="${o.bf || 0}" w:after="${o.sp ?? 100}"/>` : ''}${o.al ? `<w:jc w:val="${o.al}"/>` : ''}</w:pPr>${o.raw ? s : runs(s)}</w:p>`;
+  const runs = (s, pr = '') => s.split('**').map((q, k) => run(q, k % 2, pr)).join('');
+  const P = (s, o = {}) => `<w:p><w:pPr>${o.st ? `<w:pStyle w:val="${o.st}"/>` : ''}${o.keep ? '<w:keepNext/>' : ''}${o.top ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>' : ''}${o.sp !== undefined || o.bf ? `<w:spacing w:before="${o.bf || 0}" w:after="${o.sp ?? 100}"/>` : ''}${o.al ? `<w:jc w:val="${o.al}"/>` : ''}</w:pPr>${o.raw ? s : runs(s, o.z ? `<w:sz w:val="${o.z * 2}"/><w:szCs w:val="${o.z * 2}"/>` : '')}</w:p>`;
   const cel = (w, inner, o = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.bd ? '<w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFB8A3"/></w:tcBorders>' : ''}${o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="F6F1E3"/>' : ''}<w:vAlign w:val="${o.va || 'center'}"/></w:tcPr>${inner}</w:tc>`;
-  const tbl = (ws, rows) => `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
+  const tbl = (ws, rows, mar = 60) => `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a, b) => a + b, 0)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="${mar}" w:type="dxa"/><w:right w:w="${mar}" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`;
   const soUma = X.ps.length > 45; // carnê longo: timbre só na primeira página e menos espaço entre parágrafos, para caber em duas
   // parcelas em 1, 2 ou 3 blocos lado a lado, para o termo não passar de duas páginas
   const tabela = () => {
-    const n = X.ps.length, bl = n <= 4 ? 1 : n <= 16 ? 2 : 3, linhas = Math.ceil(n / bl), vao = bl > 1 ? 160 : 0, u = Math.floor((W - vao * (bl - 1)) / bl), c3 = bl === 3, prop = c3 ? [.16, .45, .39] : [.28, .36, .36], cw = prop.map(q => Math.floor(u * q)), al = ['left', 'center', 'right'];
+    // acima de 60 parcelas: 4 blocos com a tabela em fonte 10 (o texto do termo continua em 12)
+    const n = X.ps.length, big = n > 60, bl = n <= 4 ? 1 : n <= 16 ? 2 : big ? 4 : 3, linhas = Math.ceil(n / bl), vao = big ? 80 : bl > 1 ? 160 : 0, u = Math.floor((W - vao * (bl - 1)) / bl), c3 = bl >= 3, z = big ? 10 : 0, prop = big ? [.16, .43, .41] : c3 ? [.16, .45, .39] : [.28, .36, .36], cw = prop.map(q => Math.floor(u * q)), al = ['left', 'center', 'right'];
     const ws = Array.from({length: bl}, (_, b) => [...(b ? [vao] : []), ...cw]).flat();
-    const linha = (f, o) => `<w:tr><w:trPr><w:cantSplit/>${o.fill ? '<w:tblHeader/>' : ''}</w:trPr>${Array.from({length: bl}, (_, b) => { const v = f(b); return (b ? cel(vao, P('', {sp: 0})) : '') + cw.map((w, k) => cel(w, P(v ? (o.fill ? `**${v[k]}**` : v[k]) : '', {sp: 0, al: al[k], keep: o.fill}), v ? o : {})).join(''); }).join('')}</w:tr>`;
-    return tbl(ws, [linha(() => c3 ? ['Nº', 'Vencimento', 'Valor (R$)'] : [mensal(cob) ? 'Mês' : 'Parcela', 'Vencimento', 'Valor'], {fill: 1}), ...Array.from({length: linhas}, (_, r) => linha(b => { const p = X.ps[b * linhas + r]; return p && [c3 ? String(p.n) : mensal(cob) ? competCurta(p) : `${p.n}/${cob.parcelas.length}`, br(vencDe(p)), c3 ? money(cobrado(p)).replace(/^R\$\s*/, '') : money(cobrado(p))]; }, {bd: 1}))])
+    const linha = (f, o) => `<w:tr><w:trPr><w:cantSplit/>${o.fill ? '<w:tblHeader/>' : ''}</w:trPr>${Array.from({length: bl}, (_, b) => { const v = f(b); return (b ? cel(vao, P('', {sp: 0})) : '') + cw.map((w, k) => cel(w, P(v ? (o.fill ? `**${v[k]}**` : v[k]) : '', {sp: 0, al: al[k], keep: o.fill, z}), v ? o : {})).join(''); }).join('')}</w:tr>`;
+    return tbl(ws, [linha(() => big ? ['Nº', 'Venc.', 'Valor'] : c3 ? ['Nº', 'Vencimento', 'Valor (R$)'] : [mensal(cob) ? 'Mês' : 'Parcela', 'Vencimento', 'Valor'], {fill: 1}), ...Array.from({length: linhas}, (_, r) => linha(b => { const p = X.ps[b * linhas + r]; return p && [c3 ? String(p.n) : mensal(cob) ? competCurta(p) : `${p.n}/${cob.parcelas.length}`, br(vencDe(p)), c3 ? money(cobrado(p)).replace(/^R\$\s*/, '') : money(cobrado(p))]; }, {bd: 1}))], big ? 40 : 60)
+      + (big ? P('Valores em reais (R$).', {al: 'left', sp: 0, z: 10}) : '')
       + P(`**Total da dívida confessada: ${money(X.total)}**`, {al: 'right', bf: 80});
   };
   const nome = s => String(s ?? '').replace(/\*/g, ''), hw = 4600, meio = W - 2 * hw;
@@ -1705,7 +1716,7 @@ function openCob(id, refresh) {
       <div class="calc" id="k2_calc"></div>
       <div class="actions"><button class="btn pri" type="submit" id="k2_go">Gerar contrato (Word / .docx)</button><button class="btn" type="button" data-act="ctrCancel">Cancelar</button></div></form>`;
     const el = id => $('#k2_' + id), g = id => (el(id)?.value || '').trim();
-    const sync = () => { const pj = ehPJ(g('doc')), ps = parcTermo(c, g('esc')), tot = round2(ps.reduce((s, p) => s + cobrado(p), 0)); dv.querySelector('.pfis').hidden = pj; dv.querySelector('.pjur').hidden = !pj; dv.querySelector('.test').hidden = g('ass') === 'eletronica'; $('#k2_calc').innerHTML = `Dívida confessada: <b>${money(tot)}</b> em ${ps.length} parcela${ps.length === 1 ? '' : 's'}${pct(g('juros')) > 1 ? ' · Atenção: juros acima de 1% ao mês podem ser contestados' : ''}${ps.some(p => vencDe(p) < (g('data') || today())) ? '<br>Há parcelas já vencidas: elas saem no termo com a data original e como exigíveis de imediato. Se você renegociou o prazo, altere antes as datas na tabela do carnê.' : ''}`; };
+    const sync = () => { const pj = ehPJ(g('doc')), ps = parcTermo(c, g('esc')), tot = round2(ps.reduce((s, p) => s + cobrado(p), 0)); dv.querySelector('.pfis').hidden = pj; dv.querySelector('.pjur').hidden = !pj; dv.querySelector('.test').hidden = g('ass') === 'eletronica'; $('#k2_calc').innerHTML = `Dívida confessada: <b>${money(tot)}</b> em ${ps.length} parcela${ps.length === 1 ? '' : 's'}${c.trib?.repassado ? ` · inclui a cláusula de repasse dos tributos (${String(c.trib.aliq).replace('.', ',')}%) ao cliente` : ''}${pct(g('juros')) > 1 ? ' · Atenção: juros acima de 1% ao mês podem ser contestados' : ''}${ps.some(p => vencDe(p) < (g('data') || today())) ? '<br>Há parcelas já vencidas: elas saem no termo com a data original e como exigíveis de imediato. Se você renegociou o prazo, altere antes as datas na tabela do carnê.' : ''}`; };
     for (const id of ['doc', 'repdoc', 't1d', 't2d']) el(id).addEventListener('input', e => e.target.value = fmtDoc(e.target.value));
     dv.firstElementChild.addEventListener('input', e => { e.target.classList.remove('bad'); sync(); }); sync();
     $('#fCtr').addEventListener('submit', e => {
