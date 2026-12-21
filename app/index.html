@@ -317,6 +317,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <a href="#clientes" data-tab="clientes">Clientes</a>
       <a href="#historico" data-tab="historico">Histórico</a>
       <a href="#balanco" data-tab="balanco">Balanço</a>
+      <a href="#tributacao" data-tab="tributacao">Tributação</a>
       <a href="#perfil" data-tab="perfil">Perfil</a>
       <a href="#manual" data-tab="manual">Manual</a>
       <a href="#sobre" data-tab="sobre">Sobre</a>
@@ -369,12 +370,25 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     </div>
     <div class="filters">
       <select id="rReg" aria-label="Regime tributário"><option value="">Regime tributário…</option><option value="simples3">Simples Nacional - Anexo III</option><option value="simples4">Simples Nacional - Anexo IV (advocacia)</option><option value="simples5">Simples Nacional - Anexo V</option><option value="presumido">Lucro Presumido</option><option value="pf">Pessoa física (carnê-leão)</option><option value="outro">Personalizado</option></select>
-      <input id="rAliq" inputmode="decimal" placeholder="Alíquota estimada (%)" aria-label="Alíquota estimada de impostos (%)">
+      <input id="rAliq" readonly aria-label="Alíquota total de tributos (%)" title="Definida na aba Tributação" style="max-width:220px"><a class="btn sm" href="#tributacao">Ver tributos</a>
     </div>
-    <p class="hint" style="margin:-6px 0 14px">Impostos estimados = entradas × alíquota. Lance os impostos pagos (DAS, DARF, ISS) como saída na categoria “Impostos e taxas”. É uma estimativa para controle: confirme com seu contador.</p>
+    <p class="hint" style="margin:-6px 0 14px">Tributos estimados = entradas × alíquota total da aba <a href="#tributacao">Tributação</a> (a mesma das cobranças). Lance os impostos pagos (DAS, DARF, GPS, ISS) como saída na categoria “Impostos e taxas”. É uma estimativa para controle: confirme com seu contador.</p>
     <div class="stats s6" id="rStats"></div>
     <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="rCsv" type="button">Exportar planilha (Excel / CSV)</button><button class="btn" id="rPdf" type="button">Balanço em PDF</button></div>
     <div id="rBody"></div>
+  </section>
+
+  <!-- TRIBUTAÇÃO -->
+  <section id="v-tributacao" hidden>
+    <div class="head"><div><h2>Tributação</h2><p>CBS + IBS, IRPF/IRPJ, INSS e ISS por cliente, conforme o seu Perfil. As mesmas alíquotas valem nas cobranças e no Balanço.</p></div></div>
+    <div class="filters">
+      <select id="tPer" aria-label="Período"><option value="mes">Este mês</option><option value="ant">Mês passado</option><option value="tri">Este trimestre</option><option value="ano" selected>Este ano</option><option value="anoant">Ano passado</option><option value="pers">Personalizado</option></select>
+      <input id="tDe" type="date" aria-label="De"><input id="tAte" type="date" aria-label="Até">
+      <select id="tBase" aria-label="Base de cálculo"><option value="rec">Base: recebido no período</option><option value="lan">Base: lançado (parcelas com vencimento no período)</option></select>
+    </div>
+    <div id="tCfg"></div>
+    <div class="stats" id="tStats"></div>
+    <div id="tBody"></div>
   </section>
 
   <!-- PERFIL -->
@@ -394,8 +408,8 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
             <label><input type="radio" name="cpfTecnico" value="sim"><span><b>CPF técnico</b><small>Pessoa física: imposto pelo carnê-leão</small></span></label>
             <label><input type="radio" name="cpfTecnico" value="nao"><span><b>CNPJ</b><small>Empresa: regime escolhido no Balanço</small></span></label></div>
             <span class="hint">Com CPF técnico, cobranças, termo e Balanço já usam as regras do carnê-leão (IR da pessoa física).</span></div>
-          <div class="f" data-cpf><label for="p_faixa">Faixa de tributação padrão <em>*</em></label><select id="p_faixa" name="faixaIR"><option value="">Escolha a sua faixa…</option><option value="0">Isento: até R$ 2.428,80 por mês</option><option value="7.5">7,5%: de R$ 2.428,81 a R$ 2.826,65</option><option value="15">15%: de R$ 2.826,66 a R$ 3.751,05</option><option value="22.5">22,5%: de R$ 3.751,06 a R$ 4.664,68</option><option value="27.5">27,5%: acima de R$ 4.664,68</option><option value="renda">Calcular a alíquota efetiva pela minha renda mensal</option></select><span class="hint">Tabela mensal do IR (carnê-leão). É a alíquota que vem preenchida em cada nova cobrança, e você pode mudá-la na hora.</span></div>
-          <div class="f c3" data-cpf data-renda><label for="p_renda">Renda mensal média (R$)</label><input id="p_renda" name="rendaMensal" inputmode="decimal" placeholder="Ex.: 10.000,00"><span class="hint">Tudo o que recebe como pessoa física por mês.</span></div>
+          <div class="f" data-cpf><label for="p_faixa">Faixa de tributação padrão <em>*</em></label><select id="p_faixa" name="faixaIR"><option value="">Escolha a sua faixa…</option><option value="0">Isento: até R$ 2.428,80 por mês</option><option value="7.5">7,5%: de R$ 2.428,81 a R$ 2.826,65</option><option value="15">15%: de R$ 2.826,66 a R$ 3.751,05</option><option value="22.5">22,5%: de R$ 3.751,06 a R$ 4.664,68</option><option value="27.5">27,5%: acima de R$ 4.664,68</option><option value="renda">Calcular a alíquota efetiva pela minha renda mensal</option></select><span class="hint">Tabela mensal do IR (carnê-leão). Entra nos tributos das cobranças junto com INSS e ISS (veja a aba Tributação).</span></div>
+          <div class="f c3" data-cpf><label for="p_renda">Renda mensal média (R$)</label><input id="p_renda" name="rendaMensal" inputmode="decimal" placeholder="Ex.: 10.000,00"><span class="hint">Tudo o que recebe como pessoa física por mês. Usada no IRPF (cálculo pela renda) e no teto do INSS.</span></div>
           <div class="f c3" data-cpf data-renda><label for="p_livro">Despesas do livro-caixa por mês (R$)</label><input id="p_livro" name="livroCaixa" inputmode="decimal" placeholder="0,00"><span class="hint">Opcional: despesas dedutíveis (aluguel, internet...).</span></div>
           <div class="f" data-cpf><div class="hint" id="p_irCalc" style="font-size:13.5px"></div></div>
           <div class="f c3"><label for="p_tel">Telefone / WhatsApp</label><input id="p_tel" name="telefone" inputmode="tel" autocomplete="tel"></div>
@@ -543,6 +557,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Parcelas iguais:</b> deixe “Valor fixo por parcela” em branco e o total é dividido igualmente.</li>
 <li><b>Valor fixo com quitação na última:</b> preencha “Valor fixo por parcela”. Exemplo: saldo de R$ 3.242,00, 6 parcelas, valor fixo R$ 500,00 → 5 parcelas de R$ 500,00 e a 6ª de R$ 742,00, que quita o saldo.</li>
 <li><b>Tributos:</b> no <b>Perfil</b>, marque a tributação: <b>CPF técnico</b> (pessoa física, carnê-leão) ou <b>CNPJ</b>. Com CPF técnico, o Balanço passa ao regime de pessoa física e o campo <b>Tributos do CPF técnico (%)</b> vem com a <b>faixa de tributação padrão</b> escolhida no Perfil (isento, 7,5%, 15%, 22,5% ou 27,5%, pela tabela mensal do IR). Se preferir, escolha <b>Calcular pela minha renda mensal</b>: o Lex Pay aplica a tabela progressiva sobre a renda média (descontado o livro-caixa e com a redução da Lei 15.270/2025) e usa a alíquota efetiva. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%. Sem faixa escolhida, nenhum percentual é sugerido. Com CNPJ, vale a alíquota do regime escolhido no Balanço. O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. O boleto informa o valor repassado. Para cobranças <b>já lançadas</b>, abra o carnê e use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>): só as parcelas em aberto são recalculadas; as pagas não mudam.</li>
+<li><b>Editar cobrança:</b> no carnê, o botão <b>Editar cobrança</b> muda cliente, descrição, multa e juros e refaz as parcelas em aberto (novo saldo, número de parcelas, 1º vencimento ou valor fixo; no cliente fixo, a mensalidade). As parcelas pagas não mudam.</li>
 <li>Confira o quadro de simulação (parcelas e datas) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
 </ol>
 <p>Cada boleto mostra a parcela paga com ele (ex.: “3 de 6” ou “Parcela final”), o saldo devedor antes do pagamento e o saldo que resta depois.</p>
@@ -625,7 +640,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Balanço por cliente:</b> para cada cliente cadastrado com cobranças, mostra o total lançado, o recebido no período, o recebido no total, o que está em aberto e em atraso. Clique no cliente para filtrar.</li>
 <li><b>Entradas</b> são os pagamentos marcados como pagos no período. Clique numa entrada para abrir o carnê; o botão <b>Excluir</b> (clique duas vezes para confirmar) desfaz o pagamento e a parcela volta a ficar em aberto.</li>
 <li><b>Saídas</b> são as despesas que você lança em <b>+ Lançar saída (despesa)</b>: data, valor, categoria e descrição. Lance os impostos pagos (DAS, DARF, ISS) na categoria <b>Impostos e taxas</b>.</li>
-<li><b>Impostos:</b> escolha o regime tributário e ajuste a alíquota estimada. O Lex Pay mostra o imposto estimado, o já pago e o que falta provisionar. É uma estimativa: confirme com seu contador.</li>
+<li><b>Tributação:</b> a aba <b>Tributação</b> mostra, por cliente, CBS + IBS, IRPF/IRPJ, INSS e ISS conforme o Perfil. Com CPF técnico: IRPF pela faixa (ou pela renda), INSS de contribuinte individual (20% até o teto) e ISS do município. Com CNPJ: conforme o regime (Simples Nacional, com o DAS; ou Lucro Presumido, com IRPJ + CSLL, PIS + Cofins e ISS). As alíquotas são editadas ali, e o total é o mesmo usado nas novas cobranças e nos tributos estimados do Balanço. Lance os impostos pagos como saída em “Impostos e taxas”. É uma estimativa: confirme com seu contador.</li>
 <li><b>Em atraso:</b> parcelas vencidas e não pagas, com os dias de atraso.</li>
 <li>Clique em <b>Exportar planilha (Excel / CSV)</b> para enviar ao contador, ou em <b>Balanço em PDF</b> para guardar ou imprimir.</li>
 </ol>
@@ -724,7 +739,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.15 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.16 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -832,7 +847,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.15';
+const APP_VER = '1.16';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1226,7 +1241,7 @@ function termoTexto(cob, t, pf, cli) {
   const T = cob.trib;
   if (T?.repassado && T.aliq) {
     const parte = round2(ps.reduce((s, p) => s + Number(p.valor) - Number(p.valor) / (1 + tribRate(cob, p) / 100), 0)), oQue = adv ? 'honorários' : 'serviços';
-    const regime = ehCPFt(pf) ? 'a título de imposto de renda da pessoa física do CONTRATADO (carnê-leão)' : `conforme o regime tributário do CONTRATADO${pf.impRegime ? ` (${v(pf.impRegime).replace(/\s*\(.*\)$/, '')})` : ''}`;
+    const regime = T.comp?.length ? `a título de ${T.comp.join(', ').replace(/, ([^,]*)$/, ' e $1')}, conforme a tributação do CONTRATADO (${ehCPFt(pf) ? 'pessoa física' : v(pf.impRegime || 'pessoa jurídica').replace(/\s*\(.*\)$/, '')})` : ehCPFt(pf) ? 'a título de imposto de renda da pessoa física do CONTRATADO (carnê-leão)' : `conforme o regime tributário do CONTRATADO${pf.impRegime ? ` (${v(pf.impRegime).replace(/\s*\(.*\)$/, '')})` : ''}`;
     cl.push(['Do repasse dos tributos', `Os tributos incidentes sobre os ${oQue}, ${regime}, estimados em **${pc(T.aliq)}** sobre ${M ? `o valor de cada mensalidade (${money(T.base)}), no valor de **${money(T.valor)} por mês**` : `o montante de ${money(T.base)}, no valor de **${money(T.valor)}**`}, são **repassados ao CONTRATANTE** e já estão incluídos no${M ? ' valor da mensalidade' : ' valor contratado'} de ${money(T.bruto)}. Do valor ora confessado, **${money(parte)}** correspondem a esse repasse. O CONTRATANTE declara estar ciente e de acordo com o repasse, que integra a dívida para todos os efeitos, inclusive para cobrança e execução.`]);
   }
   const vencidas = ps.filter(p => vencDe(p) < t.data).length;
@@ -1374,14 +1389,14 @@ function mensagem(cob, p) {
 }
 
 /* ======================= telas ======================= */
-const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'perfil', 'manual', 'sobre'];
+const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'tributacao', 'perfil', 'manual', 'sobre'];
 function route() {
   let h = location.hash.slice(1); if (!TABS.includes(h)) h = S.perfil.razao ? 'cobrancas' : 'perfil';
   TABS.forEach(t => { $('#v-' + t).hidden = t !== h; const a = document.querySelector(`[data-tab="${t}"]`); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
-window.addEventListener('hashchange', () => { route(); requestAnimationFrame(() => fitBol()); });
+window.addEventListener('hashchange', () => { route(); if (location.hash === '#tributacao') renderTrib(); requestAnimationFrame(() => fitBol()); });
 window.addEventListener('resize', () => { clearTimeout(fitBol.t); fitBol.t = setTimeout(() => fitBol(), 150); });
-function render() { renderStats(); renderProx(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); route(); if (openId) openCob(openId, true); }
+function render() { renderStats(); renderProx(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); if (typeof renderTrib === 'function' && location.hash === '#tributacao') renderTrib(); route(); if (openId) openCob(openId, true); }
 function renderStats() {
   const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
   const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
@@ -1502,9 +1517,9 @@ function renderIR() {
   f.querySelectorAll('[data-cpf]').forEach(e => e.hidden = !cpf || e.hasAttribute('data-renda') && fx !== 'renda');
   const r = irCPF(parseMoney(f.elements.rendaMensal.value), parseMoney(f.elements.livroCaixa.value));
   $('#p_irCalc').innerHTML = !fx ? 'Escolha a faixa de tributação padrão: sem ela, o Lex Pay não sugere tributos nas cobranças.'
-    : fx !== 'renda' ? `As novas cobranças virão com <b>${pctTxt(Number(fx))}</b> de tributos.`
+    : fx !== 'renda' ? `IRPF de <b>${pctTxt(Number(fx))}</b>. INSS, ISS e CBS + IBS ficam na aba Tributação.`
     : !r ? 'Informe a renda mensal média para o Lex Pay calcular a alíquota efetiva pela tabela progressiva do IR.'
-    : `IR estimado: <b>${money(r.ir)} por mês</b> (faixa de ${pctTxt(r.faixa)}). <b>Alíquota efetiva: ${pctTxt(r.aliq)}</b>, usada nas cobranças, no termo e no Balanço.${r.reducao ? ` Já considera a redução de ${money(r.reducao)} da Lei 15.270/2025.` : ''}`;
+    : `IR estimado: <b>${money(r.ir)} por mês</b> (faixa de ${pctTxt(r.faixa)}). <b>Alíquota efetiva do IRPF: ${pctTxt(r.aliq)}</b>. INSS, ISS e CBS + IBS ficam na aba Tributação.${r.reducao ? ` Já considera a redução de ${money(r.reducao)} da Lei 15.270/2025.` : ''}`;
 }
 $('#fPerfil').addEventListener('input', e => { if (['cpfTecnico', 'faixaIR', 'rendaMensal', 'livroCaixa'].includes(e.target.name)) renderIR(); });
 $('#fPerfil').addEventListener('change', e => { if (['cpfTecnico', 'faixaIR'].includes(e.target.name)) renderIR(); });
@@ -1588,16 +1603,48 @@ const pctTxt = n => String(n).replace('.', ',') + '%';
 const aliqRenda = (p = S.perfil) => p.faixaIR === 'renda' ? irCPF(parseMoney(p.rendaMensal || ''), parseMoney(p.livroCaixa || '')) : null;
 // alíquota padrão do CPF técnico: a faixa escolhida no Perfil, ou a efetiva calculada pela renda; sem escolha, nenhuma
 const aliqCPF = (p = S.perfil) => p.faixaIR === 'renda' ? aliqRenda(p)?.aliq ?? null : p.faixaIR ? Number(p.faixaIR) : null;
+// ===== modelo único de tributos (aba Tributação, cobranças e Balanço) =====
+const TRIB_CFG = {inss: '20', teto: '8.157,41', iss: '', issPres: '5', cbs: '0,9', ibs: '0,1', somaCbs: false, irpj: '4,8', csll: '2,88', pc: '3,65'};
+const r2p = n => Math.round(n * 100) / 100;
+function tribLinhas(p = S.perfil) {
+  const cfg = {...TRIB_CFG, ...(p.tribCfg || {})}, L = [], cbsIbs = r2p(pct(cfg.cbs) + pct(cfg.ibs)), k = p.impRegimeK || '';
+  const cbsNota = 'Reforma tributária: em 2026 é fase de teste (CBS 0,9% + IBS 0,1% destacados na nota, com dispensa de recolhimento para quem cumpre as obrigações acessórias). A partir de 2027 a CBS passa a valer integralmente; profissões regulamentadas têm redução de 30%.';
+  if (ehCPFt(p)) {
+    const renda = parseMoney(p.rendaMensal || ''), teto = parseMoney(cfg.teto), ir = aliqCPF(p), inss = pct(cfg.inss), inssEf = renda > 0 && teto > 0 && renda > teto ? r2p(inss * teto / renda) : inss;
+    L.push({k: 'ir', nome: 'IRPF (carnê-leão)', aliq: ir ?? 0, soma: true, nota: ir == null ? 'Escolha a faixa de tributação padrão no Perfil.' : p.faixaIR === 'renda' ? `Alíquota efetiva pela tabela progressiva sobre a renda de ${money(renda)}/mês.` : 'Faixa de tributação padrão escolhida no Perfil.'});
+    L.push({k: 'inss', nome: 'INSS (contribuinte individual)', aliq: inssEf, soma: true, edit: 'inss', nota: `${pctTxt(inss)} sobre a remuneração, limitado ao teto de ${money(teto)}${inssEf !== inss ? ` (com a sua renda, ${pctTxt(inssEf)} efetivo)` : ''}. Se o cliente for empresa, ela retém 11% e o restante é compensado.`, extra: 'teto'});
+    L.push({k: 'iss', nome: 'ISS', aliq: pct(cfg.iss), soma: true, edit: 'iss', nota: 'Autônomo costuma pagar ISS fixo anual ao município. Informe a % só se o seu município cobra sobre o valor do serviço.'});
+    L.push({k: 'cbs', nome: 'CBS + IBS', aliq: cbsIbs, soma: !!cfg.somaCbs, edit: 'cbs', nota: cbsNota});
+  } else if (/^simples/.test(k)) {
+    L.push({k: 'das', nome: 'Simples Nacional (DAS)', aliq: pct(p.impAliq), soma: true, edit: 'impAliq', nota: `Guia única: IRPJ, CSLL, PIS/Cofins e ISS${k === 'simples4' ? '' : ', e INSS patronal (CPP)'}. Use a alíquota efetiva da sua faixa.`});
+    L.push({k: 'ir', nome: 'IRPJ + CSLL', aliq: 0, soma: false, nota: 'Incluídos no DAS.'});
+    L.push({k: 'inss', nome: 'INSS', aliq: 0, soma: false, nota: k === 'simples4' ? 'Anexo IV (advocacia): o INSS patronal (CPP) fica fora do DAS, 20% sobre a folha e o pró-labore, não sobre o faturamento.' : 'CPP incluída no DAS; sobre o pró-labore incidem 11% do sócio.'});
+    L.push({k: 'iss', nome: 'ISS', aliq: 0, soma: false, nota: 'Incluído no DAS.'});
+    L.push({k: 'cbs', nome: 'CBS + IBS', aliq: 0, soma: false, nota: 'Optantes do Simples continuam no DAS; a CBS e o IBS podem ser recolhidos por fora a partir de 2027, por opção.'});
+  } else if (k === 'presumido') {
+    L.push({k: 'ir', nome: 'IRPJ + CSLL', aliq: r2p(pct(cfg.irpj) + pct(cfg.csll)), soma: true, edit: 'irpj', nota: 'Serviços: IRPJ 4,8% (15% sobre 32%) + CSLL 2,88%. Adicional de 10% do IRPJ sobre a parte do lucro presumido acima de R$ 20 mil por mês.'});
+    L.push({k: 'pc', nome: 'PIS + Cofins', aliq: pct(cfg.pc), soma: true, edit: 'pc', nota: 'Regime cumulativo: 0,65% + 3%. Substituídos pela CBS a partir de 2027.'});
+    L.push({k: 'inss', nome: 'INSS', aliq: 0, soma: false, nota: 'Incide sobre a folha e o pró-labore (20% patronal), não sobre o faturamento.'});
+    L.push({k: 'iss', nome: 'ISS', aliq: pct(cfg.issPres), soma: true, edit: 'issPres', nota: 'Alíquota do seu município (de 2% a 5%). Sociedades uniprofissionais podem ter ISS fixo.'});
+    L.push({k: 'cbs', nome: 'CBS + IBS', aliq: cbsIbs, soma: !!cfg.somaCbs, edit: 'cbs', nota: cbsNota});
+  } else {
+    L.push({k: 'imp', nome: 'Impostos (alíquota estimada)', aliq: pct(p.impAliq), soma: true, edit: 'impAliq', nota: 'Escolha o regime tributário no Balanço ou marque CPF técnico no Perfil para ver os tributos separados.'});
+  }
+  return L;
+}
+const tribTotal = (p = S.perfil) => r2p(tribLinhas(p).filter(l => l.soma).reduce((t, l) => t + l.aliq, 0));
+const tribComp = (p = S.perfil) => tribLinhas(p).filter(l => l.soma && l.aliq).map(l => `${l.nome.replace(/ \(.*\)$/, '')} ${pctTxt(l.aliq)}`);
+const tribRegimeNome = (p = S.perfil) => ehCPFt(p) ? 'CPF técnico (pessoa física)' : p.impRegime ? 'CNPJ · ' + p.impRegime : 'CNPJ (regime não escolhido)';
 // CPF técnico: profissional pessoa física, tributado pelo carnê-leão. Sem resposta no Perfil, vale o tipo do documento.
 function ehCPFt(p = S.perfil) { return p.cpfTecnico ? p.cpfTecnico === 'sim' : digits(p.doc).length !== 14; }
 // aplica as regras do CPF técnico ao perfil: Balanço no regime de pessoa física, com a alíquota das cobranças
 function regrasCPF(p) {
-  if (!ehCPFt(p)) { if (p.impRegimeK === 'pf') { p.impRegimeK = ''; p.impRegime = ''; } return p; }
+  if (!ehCPFt(p)) { if (p.impRegimeK === 'pf') { p.impRegimeK = ''; p.impRegime = ''; p.impAliq = ''; } return p; }
   p.impRegimeK = 'pf'; p.impRegime = REGIMES.pf[0];
   const a = aliqCPF(p); if (a != null) { p.impAliq = String(a).replace('.', ','); p.tribAliq = p.impAliq; } else if (S.perfil.impRegimeK !== 'pf') p.impAliq = ''; return p;
 }
 // CPF técnico: alíquota salva das cobranças (padrão 15%); senão, a do regime do Balanço
-const tribPadrao = () => ehCPFt() ? aliqCPF() ?? (S.perfil.tribAliq ? pct(S.perfil.tribAliq) : '') : pct(S.perfil.impAliq);
+const tribPadrao = () => tribTotal() || '';
 function cobForm(pre = {}) {
   if (!S.perfil.razao) { toast('Preencha seu perfil primeiro.'); location.hash = 'perfil'; return; }
   const opts = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${esc(c.id)}"${pre.clienteId === c.id ? ' selected' : ''}>${esc(c.nome)}${c.fixo ? ' (cliente fixo)' : ''}</option>`).join('');
@@ -1618,7 +1665,7 @@ function cobForm(pre = {}) {
     <div class="f c2"><label for="k_venc">1º vencimento <em>*</em></label><input id="k_venc" name="venc" type="date" value="${esc(pre.venc || addMonths(today(), 1))}"></div>
     <div class="f c2"><label for="k_multa">Multa (%)</label><input id="k_multa" name="multa" inputmode="decimal" value="${esc(S.perfil.multa || '')}"></div>
     <div class="f c2"><label for="k_juros">Juros ao mês (%)</label><input id="k_juros" name="juros" inputmode="decimal" value="${esc(S.perfil.juros || '')}"></div>
-    <div class="f c2"><label for="k_trib">${ehCPFt() ? 'Tributos do CPF técnico (%)' : 'Tributos (%)'}</label><input id="k_trib" name="trib" inputmode="decimal" placeholder="0" value="${esc(String(pre.trib ?? tribPadrao()).replace('.', ','))}"><span class="hint">${!ehCPFt() ? 'Alíquota do regime escolhido no Balanço.' : aliqRenda() ? `Alíquota efetiva do carnê-leão sobre a sua renda de ${money(parseMoney(S.perfil.rendaMensal))}/mês. Mude no Perfil.` : aliqCPF() != null ? 'Sua faixa de tributação padrão (Perfil). Pode mudar aqui.' : 'Escolha a sua faixa de tributação padrão no Perfil, ou digite a alíquota.'}</span></div>
+    <div class="f c2"><label for="k_trib">Tributos (%)</label><input id="k_trib" name="trib" inputmode="decimal" placeholder="0" value="${esc(String(pre.trib ?? tribPadrao()).replace('.', ','))}"><span class="hint">${tribComp().length ? esc(tribComp().join(' + ')) + ' (aba Tributação).' : 'Defina na aba Tributação.'} Pode mudar aqui.</span></span></div>
     <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" name="repassa" id="k_rep"${(pre.repassa ?? S.perfil.tribRepassa) ? ' checked' : ''}> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">O valor dos tributos, calculado sobre o montante informado, é somado à cobrança.</small></span></label></div>
   </div>
   <div class="calc" id="kCalc"></div>
@@ -1629,7 +1676,7 @@ function cobForm(pre = {}) {
     if (!v || !f.venc.value) return {err: `Informe ${isM() ? 'o valor da mensalidade' : 'o valor total'} e o 1º vencimento para ver as parcelas.`};
     // tributo sobre o montante inteiro informado; ao repassar, ele é somado à cobrança
     const a = Math.min(pct(f.trib.value), 100), rep = f.repassa.checked && a > 0, gr = x => rep ? round2(x * (1 + a / 100)) : x;
-    const trib = {aliq: a, repassado: rep, base: v, valor: round2(v * a / 100)}; trib.bruto = rep ? round2(v + trib.valor) : v;
+    const trib = {aliq: a, repassado: rep, base: v, valor: round2(v * a / 100), ...(a === tribTotal() && tribComp().length ? {comp: tribComp()} : {})}; trib.bruto = rep ? round2(v + trib.valor) : v;
     if (isM()) return {t: round2(gr(v) * n), n, fx: gr(v), trib};
     if (fx > 0 && round2(fx * (n - 1)) >= v) return {err: `Com ${money(fx)} por mês, o saldo de ${money(v)} acaba antes da ${n}ª parcela. Use no máximo ${Math.ceil(v / fx)} parcelas ou diminua o valor fixo.`};
     return {t: gr(v), n, fx: fx > 0 ? gr(fx) : fx, trib};
@@ -1659,7 +1706,7 @@ function cobForm(pre = {}) {
     const numero = S.cobrancas.reduce((m, c) => Math.max(m, c.numero || 0), 0) + 1;
     const cob = {id: uid(), numero, tipo: isM() ? 'mensal' : 'parcelado', clienteId: f.cli.value, descricao: f.desc.value.trim(), multa: f.multa.value.trim(), juros: f.juros.value.trim(), fixo: pl.fx || 0, ...(pl.trib.aliq ? {trib: pl.trib} : {}), emissao: today(), criado: new Date().toISOString(), parcelas: gerarParcelas(pl.t, pl.n, f.venc.value, pl.fx)};
     const ta = String(pl.trib.aliq).replace('.', ',');
-    if (ehCPFt() && aliqCPF() == null && (S.perfil.tribAliq !== ta || S.perfil.impAliq !== ta) || !!S.perfil.tribRepassa !== pl.trib.repassado) put('perfil', {...S.perfil, ...(ehCPFt() ? {tribAliq: ta, impAliq: ta, impRegimeK: 'pf', impRegime: REGIMES.pf[0]} : {}), tribRepassa: pl.trib.repassado}, true);
+    if (!!S.perfil.tribRepassa !== pl.trib.repassado) put('perfil', {...S.perfil, tribRepassa: pl.trib.repassado}, true);
     const dest = await prepDest(cob, cob.parcelas); // pergunta onde salvar enquanto o clique ainda vale
     const btn = $('#kGo'); if (btn) { btn.disabled = true; btn.textContent = 'Gerando boletos…'; }
     await put('cob', cob, true);
@@ -1687,6 +1734,53 @@ function tribPlano(c, a, rep) {
   const base = M ? semRep(fx.valor, fx.tribRep) : round2(pagoBase + baseAb);
   return {ab, baseAb, brutoAb, novo, nr, fx, M, trib: {aliq: a, repassado: nr > 0, base, valor: round2(base * a / 100), bruto: M ? novo(fx) : round2(pagoBruto + brutoAb)}};
 }
+// editar cobrança: dados gerais e, nas parcelas em aberto, novo saldo / nº de parcelas / vencimentos (as pagas não mudam)
+function showEdit(c) {
+  const M = mensal(c), ab = c.parcelas.filter(p => !p.pago), saldo = round2(ab.reduce((t, p) => t + Number(p.valor), 0));
+  const opts = [...S.clientes].sort((a, b) => (a.nome || '').localeCompare(b.nome || '')).map(x => `<option value="${esc(x.id)}"${x.id === c.clienteId ? ' selected' : ''}>${esc(x.nome)}</option>`).join('');
+  const mn = v => esc(Number(v || 0).toFixed(2).replace('.', ',')), comT = tribRate(c, ab[0]) ? ` <small class="hint">(com tributos de ${pctTxt(tribRate(c, ab[0]))} repassados)</small>` : '';
+  $('#docView').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Editar cobrança</h3>
+    <div class="grid"><div class="f c3"><label for="e_cli">Cliente</label><select id="e_cli">${opts}</select></div>
+    <div class="f c3"><label for="e_desc">Descrição do serviço</label><input id="e_desc" value="${esc(c.descricao)}"></div>
+    <div class="f c2"><label for="e_multa">Multa por atraso (%)</label><input id="e_multa" inputmode="decimal" value="${esc(String(c.multa ?? '').replace('.', ','))}"></div>
+    <div class="f c2"><label for="e_juros">Juros ao mês (%)</label><input id="e_juros" inputmode="decimal" value="${esc(String(c.juros ?? '').replace('.', ','))}"></div>
+    ${!ab.length ? '' : M ? `<div class="f c2"><label for="e_fixo">Mensalidade dos meses em aberto (R$)${comT}</label><input id="e_fixo" inputmode="decimal" value="${mn(c.fixo || ab[0].valor)}"></div>`
+      : `<div class="f c2"><label for="e_saldo">Saldo em aberto (R$)${comT}</label><input id="e_saldo" inputmode="decimal" value="${mn(saldo)}"></div>
+    <div class="f c2"><label for="e_n">Nº de parcelas em aberto</label><input id="e_n" type="number" min="1" max="120" value="${ab.length}"></div>
+    <div class="f c2"><label for="e_venc">Vencimento da 1ª em aberto</label><input id="e_venc" type="date" value="${esc(ab[0].vencOriginal || ab[0].venc)}"></div>
+    <div class="f c2"><label for="e_fx">Valor fixo por parcela (opcional)</label><input id="e_fx" inputmode="decimal" placeholder="Dividir igualmente"></div>`}</div>
+    <div class="hint" id="e_calc" style="font-size:13.5px;margin-top:8px"></div>
+    <div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-act="editOk">Salvar alterações</button><button class="btn" type="button" data-act="ctrCancel">Cancelar</button></div></div>`;
+  const calc = () => { const P = editPlano(c); $('#e_calc').innerHTML = P.err ? `<span class="duec">${P.err}</span>` : P.txt; };
+  $('#docView').querySelectorAll('input, select').forEach(e => e.addEventListener('input', calc)); calc();
+}
+function editPlano(c) {
+  const M = mensal(c), ab = c.parcelas.filter(p => !p.pago), pagas = c.parcelas.filter(p => p.pago), tr = tribRate(c, ab[0]);
+  if (!ab.length) return {parc: c.parcelas, txt: 'Todas as parcelas estão pagas: só os dados gerais podem ser alterados.'};
+  if (M) { const v = parseMoney($('#e_fixo').value); if (!(v > 0)) return {err: 'Informe a mensalidade.'};
+    const parc = c.parcelas.map(p => p.pago || round2(v) === Number(p.valor) ? p : (q => (delete q.atual, q))({...p, valor: round2(v)}));
+    const mud = parc.filter((p, i) => p !== c.parcelas[i]).length;
+    return {parc, fixo: round2(v), mud, txt: mud ? `${mud === 1 ? '1 mês em aberto passa' : mud + ' meses em aberto passam'} a ${money(v)}. Meses pagos não mudam.` : 'Mensalidade sem alteração.'}; }
+  const saldo = parseMoney($('#e_saldo').value), n = Math.floor(+$('#e_n').value), venc = $('#e_venc').value, fx = parseMoney($('#e_fx').value) || 0;
+  if (!(saldo > 0) || !(n >= 1) || n > 120 || !venc) return {err: 'Informe saldo, nº de parcelas (1 a 120) e vencimento.'};
+  if (fx > 0 && fx * (n - 1) >= saldo) return {err: 'Valor fixo alto demais para esse saldo e nº de parcelas.'};
+  const igual = n === ab.length && !fx && round2(saldo) === round2(ab.reduce((t, p) => t + Number(p.valor), 0)) && venc === (ab[0].vencOriginal || ab[0].venc);
+  if (igual) return {parc: c.parcelas, mud: 0, txt: 'Parcelas em aberto sem alteração.'};
+  const n0 = pagas.reduce((m, p) => Math.max(m, p.n), 0), novas = gerarParcelas(round2(saldo), n, venc, fx, n0).map(p => ({...p, tribRep: tr}));
+  const parc = [...pagas, ...novas].sort((a, b) => a.n - b.n);
+  return {parc, mud: novas.length, txt: `Novo plano: ${n}× ${fx ? `de ${money(fx)}` : `de ${money(novas[0].valor)}`}${novas[n - 1].valor !== novas[0].valor ? ` (última de ${money(novas[n - 1].valor)})` : ''}, de ${br(novas[0].venc)} a ${br(novas[n - 1].venc)}. ${pagas.length ? (pagas.length === 1 ? 'A parcela paga não muda. ' : `As ${pagas.length} parcelas pagas não mudam. `) : ''}Os boletos das novas parcelas precisam ser emitidos.`};
+}
+async function salvarEdit(id) {
+  const c = S.cobrancas.find(x => x.id === id); if (!c) return; const P = editPlano(c); if (P.err) return toast(P.err);
+  const desc = $('#e_desc').value.trim(); if (!desc) return toast('Informe a descrição do serviço.');
+  const nc = {...c, clienteId: $('#e_cli').value || c.clienteId, descricao: desc, multa: pct($('#e_multa').value), juros: pct($('#e_juros').value), parcelas: P.parc.map(p => ({...p, tribRep: tribRate(c, p)})), ...(P.fixo ? {fixo: P.fixo} : {})};
+  if (c.trib) nc.trib = {...c.trib, ...tribPlano(nc, c.trib.aliq, c.trib.repassado).trib};
+  const muda = [nc.clienteId !== c.clienteId && 'cliente', desc !== c.descricao && 'descrição', (nc.multa !== c.multa || nc.juros !== c.juros) && 'multa/juros', P.mud && (mensal(c) ? 'mensalidade' : 'parcelas em aberto')].filter(Boolean);
+  if (!muda.length) return toast('Nada foi alterado.');
+  await put('cob', nc); const cli = cliOf(nc.clienteId) || {};
+  await logEv('cobranca', `Cobrança nº ${String(c.numero || 1).padStart(4, '0')} de ${cli.nome || 'cliente'} editada: ${muda.join(', ')}.`, {cobId: c.id, cliId: nc.clienteId});
+  openCob(id); toast('Cobrança atualizada' + (P.mud ? '. Emita os boletos das parcelas alteradas.' : ''));
+}
 function showTrib(c) {
   const a0 = c.trib ? c.trib.aliq : tribPadrao(), r0 = c.trib ? c.trib.repassado : !!S.perfil.tribRepassa;
   $('#docView').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="margin-top:0">${c.trib ? 'Alterar' : 'Incluir'} tributos nesta cobrança</h3>
@@ -1707,7 +1801,7 @@ async function aplicarTrib(id, a, rep) {
   const P = tribPlano(c, a, rep), mud = P.ab.filter(p => P.novo(p) !== Number(p.valor)).length;
   const nc = {...c, parcelas: c.parcelas.map(p => { if (p.pago) return {...p, tribRep: tribRate(c, p)}; const v = P.novo(p), q = {...p, valor: v, tribRep: P.nr}; if (v !== Number(p.valor)) delete q.atual; return q; })};
   if (P.M && c.fixo) nc.fixo = P.novo(P.fx);
-  if (a) nc.trib = P.trib; else delete nc.trib;
+  if (a) nc.trib = {...P.trib, ...(a === tribTotal() && tribComp().length ? {comp: tribComp()} : {})}; else delete nc.trib;
   await put('cob', nc);
   await logEv('cobranca', `Tributos ${a ? `de ${pctTxt(a)} ${P.trib.repassado ? 'repassados ao cliente' : 'não repassados'} (${money(P.trib.valor)}${P.M ? ' por mês' : ''})` : 'removidos'} no carnê nº ${String(c.numero || 1).padStart(4, '0')}: ${mud} parcela${mud === 1 ? '' : 's'} em aberto recalculada${mud === 1 ? '' : 's'}.`, {cobId: c.id, cliId: c.clienteId});
   openCob(id); toast(mud ? `Tributos aplicados: ${mud} parcela${mud === 1 ? '' : 's'} recalculada${mud === 1 ? '' : 's'}` : 'Tributos registrados');
@@ -1726,6 +1820,7 @@ function openCob(id, refresh) {
     <div class="actions" style="margin-bottom:16px">
       <button class="btn pri" type="button" data-act="emitAll"${abertas.length ? '' : ' disabled'}>Emitir ${abertas.length} boleto${abertas.length === 1 ? '' : 's'} em aberto (PDF)</button>
       <button class="btn" type="button" data-act="contrato"${abertas.length ? '' : ' disabled title="Não há parcelas em aberto"'}>Emitir contrato</button>
+      <button class="btn" type="button" data-act="editar">Editar cobrança</button>
       <button class="btn" type="button" data-act="trib"${abertas.length ? '' : ' disabled title="Não há parcelas em aberto"'}>${c.trib ? 'Alterar tributos' : 'Incluir tributos'}</button>
       ${M ? '<button class="btn" type="button" data-act="mais">+ Gerar mais 12 mensalidades</button>' : ''}
       <button class="btn danger" type="button" id="cobDel">Excluir</button>
@@ -1833,6 +1928,8 @@ function openCob(id, refresh) {
       showContrato(); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return;
     }
     if (b.dataset.act === 'ctrCancel') { $('#docView').innerHTML = ''; return; }
+    if (b.dataset.act === 'editar') { showEdit(c); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (b.dataset.act === 'editOk') return salvarEdit(c.id);
     if (b.dataset.act === 'trib') { showTrib(c); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
     if (b.dataset.act === 'tribOk') return aplicarTrib(c.id, pct($('#t2_aliq').value), $('#t2_rep').checked);
     if (b.dataset.act === 'msg') return copy(mensagem(c, p), 'Mensagem copiada');
@@ -1956,12 +2053,12 @@ function relDados(de, ate, cliId = '') {
   const sai = cliId ? [] : S.saidas.filter(s => s.data >= de && s.data <= ate).map(s => ({...s, valor: Number(s.valor)}));
   ent.sort((a, b) => a.data.localeCompare(b.data)); sai.sort((a, b) => a.data.localeCompare(b.data)); atr.sort((a, b) => a.venc.localeCompare(b.venc));
   const sum = a => round2(a.reduce((s, x) => s + x.valor, 0));
-  const tEnt = sum(ent), tSai = sum(sai), aliq = pct(S.perfil.impAliq), est = round2(tEnt * aliq / 100), pagos = sum(sai.filter(s => /impost|tribut|taxa|das\b|iss|darf/i.test(s.categoria || ''))), prov = Math.max(0, round2(est - pagos));
+  const tEnt = sum(ent), tSai = sum(sai), aliq = tribTotal(), est = round2(tEnt * aliq / 100), pagos = sum(sai.filter(s => /impost|tribut|taxa|das\b|iss|darf/i.test(s.categoria || ''))), prov = Math.max(0, round2(est - pagos));
   // resumo mês a mês para o balanço
   const meses = {}; const mk = d => d.slice(0, 7), add = (k, f, v) => { (meses[k] ||= {ent: 0, sai: 0, imp: 0})[f] += v; };
   ent.forEach(x => add(mk(x.data), 'ent', x.valor)); sai.forEach(x => add(mk(x.data), 'sai', x.valor)); sai.filter(s => /impost|tribut|taxa|das\b|iss|darf/i.test(s.categoria || '')).forEach(x => add(mk(x.data), 'imp', x.valor));
   const mensalRes = Object.keys(meses).sort().map(k => { const m = meses[k], e = round2(m.ent), sa = round2(m.sai), es = round2(e * aliq / 100); return {mes: k, ent: e, sai: sa, impPagos: round2(m.imp), impEst: es, res: round2(e - sa), liq: round2(e - sa - Math.max(0, es - m.imp))}; });
-  return {de, ate, ref, cliId, cliNome: cliId ? (cliOf(cliId)?.nome || '') : '', clientes, ent, sai, atr, tEnt, tSai, tAtr: sum(atr), res: round2(tEnt - tSai), aliq, regime: S.perfil.impRegime || '', est, pagos, prov, liq: round2(tEnt - tSai - prov), mensalRes};
+  return {de, ate, ref, cliId, cliNome: cliId ? (cliOf(cliId)?.nome || '') : '', clientes, ent, sai, atr, tEnt, tSai, tAtr: sum(atr), res: round2(tEnt - tSai), aliq, regime: tribRegimeNome(), comp: tribComp(), est, pagos, prov, liq: round2(tEnt - tSai - prov), mensalRes};
 }
 const relRange = () => { const de = $('#rDe').value, ate = $('#rAte').value; return de && ate && de <= ate ? [de, ate] : null; };
 function fillRelCli() { const sel = $('#rCli'), v = sel.value; sel.innerHTML = '<option value="">Todos os clientes</option>' + [...S.clientes].sort((a, b) => (a.nome || '').localeCompare(b.nome || '')).map(c => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join(''); sel.value = S.clientes.some(c => c.id === v) ? v : ''; }
@@ -1973,7 +2070,7 @@ function renderRel() {
     <div class="stat"><span>Saídas (despesas)</span><b>${money(d.tSai)}</b><small>${d.sai.length} lançamento${d.sai.length === 1 ? '' : 's'}</small></div>
     <div class="stat"><span>Resultado do período</span><b class="${d.res < 0 ? 'duec' : ''}">${money(d.res)}</b><small>entradas − saídas</small></div>
     <div class="stat due"><span>Em atraso em ${br(d.ref)}</span><b>${money(d.tAtr)}</b><small>${d.atr.length} parcela${d.atr.length === 1 ? '' : 's'}</small></div>
-    <div class="stat"><span>Impostos estimados (${String(d.aliq).replace('.', ',')}%)</span><b>${money(d.est)}</b><small>já pagos ${money(d.pagos)} · a provisionar ${money(d.prov)}</small></div>
+    <div class="stat"><span>Tributos estimados (${String(d.aliq).replace('.', ',')}%)</span><b>${money(d.est)}</b><small>${d.comp.length ? esc(d.comp.join(' + ')) + ' · ' : ''}já pagos ${money(d.pagos)} · a provisionar ${money(d.prov)}</small></div>
     <div class="stat"><span>Resultado após impostos</span><b class="${d.liq < 0 ? 'duec' : 'okc'}">${money(d.liq)}</b><small>resultado − provisão de impostos</small></div>`;
   const tb = (cols, rows, empty, attr) => rows.length ? `<div style="overflow-x:auto"><table class="rtab${attr ? ' clk' : ''}"><thead><tr>${cols.map(c => `<th${c[2] ? ' class="num"' : ''}>${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${attr ? ' ' + attr(r) + ' tabindex="0"' : ''}>${cols.map(c => `<td${c[2] ? ' class="num"' : ''}>${c[1](r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : `<div class="empty">${empty}</div>`;
   const sc = a => a.reduce((s, x) => s + x, 0);
@@ -1985,6 +2082,54 @@ function renderRel() {
     <h3>Saídas · ${money(d.tSai)}</h3>${d.cliId ? '<p class="hint" style="margin-top:0">As saídas (despesas) não são ligadas a clientes: escolha “Todos os clientes” para vê-las.</p>' : ''}${tb([['Data', x => br(x.data)], ['Descrição', x => esc(x.descricao)], ['Categoria', x => esc(x.categoria || '—')], ['Valor', x => money(x.valor), 1], ['', x => `<button class="btn sm" type="button" data-sai="${esc(x.id)}">Editar</button>`, 1]], d.sai, 'Nenhuma saída lançada no período. Use “+ Lançar saída” para registrar despesas.')}
     <h3>Em atraso · ${money(d.tAtr)}</h3>${tb([['Vencimento', x => br(x.venc)], ['Dias', x => x.dias, 1], ['Cliente', x => esc(x.cliente)], ['Serviço', x => esc(x.servico)], ['Parcela', x => esc(x.parcela)], ['Valor', x => money(x.valor), 1]], d.atr, 'Nenhuma parcela em atraso.', x => `data-cob="${esc(x.cobId)}"`)}`;
 }
+// ===== aba Tributação =====
+function tribDados(de, ate, base) {
+  const L = tribLinhas(), por = {};
+  for (const c of S.cobrancas) { const cli = cliOf(c.clienteId) || {};
+    const x = por[c.clienteId] ||= {cliId: c.clienteId, cliente: cli.nome || '—', doc: cli.doc ? docLabel(cli.doc) : '', base: 0, repass: 0};
+    c.parcelas.forEach(p => {
+      const v = base === 'lan' ? (p.venc >= de && p.venc <= ate ? Number(p.valor) : 0) : (p.pago && p.pagoEm >= de && p.pagoEm <= ate ? Number(p.valorPago || p.valor) : 0);
+      if (!v) return; x.base += v; const tr = tribRate(c, p); if (tr) x.repass += v - v / (1 + tr / 100);
+    }); }
+  const cli = Object.values(por).filter(x => x.base > 0).map(x => { const imp = Object.fromEntries(L.map(l => [l.k, round2(x.base * l.aliq / 100)])); const tot = round2(L.filter(l => l.soma).reduce((t, l) => t + imp[l.k], 0)); return {...x, base: round2(x.base), repass: round2(x.repass), imp, tot, liq: round2(x.base - tot)}; }).sort((a, b) => a.cliente.localeCompare(b.cliente));
+  const soma = f => round2(cli.reduce((t, x) => t + f(x), 0));
+  return {L, cli, base: soma(x => x.base), repass: soma(x => x.repass), imp: Object.fromEntries(L.map(l => [l.k, soma(x => x.imp[l.k])])), tot: soma(x => x.tot), liq: soma(x => x.liq)};
+}
+function renderTrib() {
+  const de = $('#tDe').value, ate = $('#tAte').value; if (!de || !ate) { const p = periodo($('#tPer').value); if (p) { $('#tDe').value = p[0]; $('#tAte').value = p[1]; } }
+  const L = tribLinhas(), cfg = {...TRIB_CFG, ...(S.perfil.tribCfg || {})}, cpf = ehCPFt();
+  const val = l => l.edit === 'impAliq' ? S.perfil.impAliq || '' : l.edit === 'cbs' ? '' : cfg[l.edit] ?? '';
+  $('#tCfg').innerHTML = `<div class="card" style="margin-bottom:16px"><h3 style="margin-top:0">Alíquotas · ${esc(tribRegimeNome())}</h3>
+    <p class="hint" style="margin-top:0">${cpf ? 'Pelo seu Perfil (CPF técnico): IRPF pela faixa ou renda do Perfil, INSS de contribuinte individual e ISS do município.' : 'Pelo seu Perfil (CNPJ) e pelo regime tributário escolhido abaixo.'} <a href="#perfil">Mudar no Perfil</a></p>
+    ${cpf ? '' : `<div class="filters" style="margin-bottom:8px"><select id="tReg" aria-label="Regime tributário">${$('#rReg').innerHTML}</select></div>`}
+    <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Tributo</th><th class="num">Alíquota</th><th>Como é calculado</th></tr></thead><tbody>
+    ${L.map(l => `<tr><td><b>${esc(l.nome)}</b>${l.soma ? '' : '<span class="adj">não somado no total</span>'}</td><td class="num" style="white-space:nowrap;min-width:150px">${l.edit === 'cbs' ? `<input data-tc="cbs" inputmode="decimal" value="${esc(cfg.cbs)}" style="width:58px;text-align:right;display:inline-block" aria-label="CBS (%)"> + <input data-tc="ibs" inputmode="decimal" value="${esc(cfg.ibs)}" style="width:58px;text-align:right;display:inline-block" aria-label="IBS (%)">` : l.edit ? `<input data-tc="${l.edit}" inputmode="decimal" value="${esc(val(l))}" placeholder="0" style="max-width:80px;text-align:right" aria-label="${esc(l.nome)} (%)">` : `<b>${pctTxt(l.aliq)}</b>`}</td>
+      <td class="hint" style="font-size:12.5px">${esc(l.nota)}${l.extra === 'teto' ? `<br>Teto do INSS: <input data-tc="teto" inputmode="decimal" value="${esc(cfg.teto)}" style="max-width:100px" aria-label="Teto do INSS (R$)"> (atualize quando mudar)` : ''}${l.k === 'cbs' ? `<br><label class="chk" style="margin:4px 0 0"><input type="checkbox" data-tc="somaCbs"${cfg.somaCbs ? ' checked' : ''}> Somar CBS + IBS no total</label>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="rtot">Total de tributos sobre o faturamento: <b>${pctTxt(tribTotal())}</b> · é a alíquota sugerida nas novas cobranças e usada no Balanço. Estimativa: confirme com o seu contador.</div></div>`;
+  if ($('#tReg')) $('#tReg').value = S.perfil.impRegimeK || '';
+  const d = tribDados($('#tDe').value, $('#tAte').value, $('#tBase').value), lan = $('#tBase').value === 'lan';
+  $('#tStats').innerHTML = `<div class="stat"><span>${lan ? 'Lançado no período' : 'Recebido no período'}</span><b class="okc">${money(d.base)}</b><small>${d.cli.length} cliente${d.cli.length === 1 ? '' : 's'}</small></div>
+    <div class="stat"><span>Tributos estimados (${pctTxt(tribTotal())})</span><b>${money(d.tot)}</b><small>${d.repass ? `${money(d.repass)} repassados aos clientes` : 'nenhum repasse no período'}</small></div>
+    <div class="stat"><span>Líquido após tributos</span><b class="okc">${money(d.liq)}</b><small>base − tributos</small></div>`;
+  const cols = d.L, cel = (l, v) => l.soma ? money(v) : l.aliq ? `<small class="hint">(info)</small> ${money(v)}` : `<small class="hint">${/DAS/.test(l.nota) ? 'no DAS' : '—'}</small>`;
+  $('#tBody').innerHTML = `<h3>Tributação por cliente</h3><p class="hint" style="margin-top:0">${lan ? 'Base: parcelas com vencimento no período (pagas ou não).' : 'Base: pagamentos recebidos no período.'} Clique em um cliente para ver o balanço dele.</p>` + (d.cli.length ? `<div style="overflow-x:auto"><table class="rtab clk"><thead><tr><th>Cliente</th><th class="num">${lan ? 'Lançado' : 'Recebido'}</th>${cols.map(l => `<th class="num">${esc(l.nome.replace(/ \(.*\)$/, ''))}</th>`).join('')}<th class="num">Total</th><th class="num">Líquido</th></tr></thead><tbody>
+    ${d.cli.map(x => `<tr data-trcli="${esc(x.cliId)}" tabindex="0"><td><b>${esc(x.cliente)}</b>${x.doc ? `<span class="adj">${esc(x.doc)}</span>` : ''}${x.repass ? `<span class="adj">repassado: ${money(x.repass)}</span>` : ''}</td><td class="num">${money(x.base)}</td>${cols.map(l => `<td class="num">${cel(l, x.imp[l.k])}</td>`).join('')}<td class="num"><b>${money(x.tot)}</b></td><td class="num">${money(x.liq)}</td></tr>`).join('')}
+    <tr><td><b>Total</b></td><td class="num"><b>${money(d.base)}</b></td>${cols.map(l => `<td class="num"><b>${cel(l, d.imp[l.k])}</b></td>`).join('')}<td class="num"><b>${money(d.tot)}</b></td><td class="num"><b>${money(d.liq)}</b></td></tr></tbody></table></div>` : '<div class="empty">Nenhum valor no período.</div>');
+}
+$('#tPer').addEventListener('change', e => { const p = periodo(e.target.value); if (p) { $('#tDe').value = p[0]; $('#tAte').value = p[1]; } renderTrib(); });
+for (const id of ['#tDe', '#tAte']) $(id).addEventListener('change', () => { $('#tPer').value = 'pers'; renderTrib(); });
+$('#tBase').addEventListener('change', renderTrib);
+$('#tCfg').addEventListener('change', async e => {
+  const t = e.target;
+  if (t.id === 'tReg') { $('#rReg').value = t.value; $('#rReg').dispatchEvent(new Event('change')); setTimeout(renderTrib, 50); return; }
+  const k = t.dataset.tc; if (!k) return;
+  if (k === 'impAliq') await put('perfil', {...S.perfil, impAliq: t.value.trim()}, true);
+  else await put('perfil', {...S.perfil, tribCfg: {...(S.perfil.tribCfg || {}), [k]: t.type === 'checkbox' ? t.checked : t.value.trim()}}, true);
+  fillImp(); renderTrib(); toast('Alíquota salva');
+});
+$('#tBody').addEventListener('click', e => { const r = e.target.closest('[data-trcli]'); if (!r) return; location.hash = 'balanco'; $('#rCli').value = r.dataset.trcli; renderRel(); });
+$('#tBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-trcli]')) e.target.click(); });
 function setPer(k) { const p = periodo(k); if (p) { $('#rDe').value = p[0]; $('#rAte').value = p[1]; } renderRel(); }
 $('#rPer').addEventListener('change', e => setPer(e.target.value));
 for (const id of ['#rDe', '#rAte']) $(id).addEventListener('change', () => { $('#rPer').value = 'pers'; renderRel(); });
@@ -2079,9 +2224,8 @@ $('#rCsv').addEventListener('click', async () => {
 
 // impostos: regime e alíquota estimada (guardados no perfil)
 const REGIMES = {simples3: ['Simples Nacional - Anexo III (faixa inicial)', 6], simples5: ['Simples Nacional - Anexo V (faixa inicial)', 15.5], simples4: ['Simples Nacional - Anexo IV (faixa inicial)', 4.5], presumido: ['Lucro Presumido (serviços, com ISS 5%)', 16.33], pf: ['Pessoa física - carnê-leão (estimativa)', 15], outro: ['Personalizado', 0]};
-function fillImp() { $('#rReg').value = S.perfil.impRegimeK || ''; $('#rAliq').value = S.perfil.impAliq || ''; }
-$('#rReg').addEventListener('change', async e => { const r = REGIMES[e.target.value]; const p = {...S.perfil, impRegimeK: e.target.value, impRegime: r ? r[0] : '', cpfTecnico: e.target.value === 'pf' ? 'sim' : e.target.value ? 'nao' : S.perfil.cpfTecnico}; if (e.target.value === 'pf' && S.perfil.tribAliq) p.impAliq = S.perfil.tribAliq; if (r && r[1] && !(e.target.value === 'pf' && S.perfil.tribAliq)) { p.impAliq = String(r[1]).replace('.', ','); } $('#rAliq').value = p.impAliq || ''; await put('perfil', p, true); renderRel(); });
-$('#rAliq').addEventListener('change', async e => { const a = e.target.value.trim(); await put('perfil', {...S.perfil, impAliq: a, ...(ehCPFt() ? {tribAliq: a} : {})}, true); renderRel(); });
+function fillImp() { $('#rReg').value = S.perfil.impRegimeK || ''; $('#rReg').disabled = ehCPFt(); $('#rReg').title = ehCPFt() ? 'CPF técnico (marcado no Perfil)' : ''; $('#rAliq').value = `Tributos: ${pctTxt(tribTotal())}`; }
+$('#rReg').addEventListener('change', async e => { const r = REGIMES[e.target.value]; const p = {...S.perfil, impRegimeK: e.target.value, impRegime: r ? r[0] : '', cpfTecnico: e.target.value === 'pf' ? 'sim' : e.target.value ? 'nao' : S.perfil.cpfTecnico}; if (e.target.value === 'pf' && S.perfil.tribAliq) p.impAliq = S.perfil.tribAliq; if (r && r[1] && !(e.target.value === 'pf' && S.perfil.tribAliq)) { p.impAliq = String(r[1]).replace('.', ','); } await put('perfil', p, true); fillImp(); renderRel(); });
 
 /* ---------- manual ---------- */
 const mDet = () => [...document.querySelectorAll('#manual details')];
