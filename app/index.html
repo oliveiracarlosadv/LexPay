@@ -73,7 +73,7 @@ main{padding-block:24px 64px}
 .btn.danger.armed{background:var(--due);color:#fff;border-color:var(--due)}
 .btn:disabled{opacity:.5;cursor:wait}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
 .stat{background:var(--surface);border-radius:14px;padding:14px 16px}
 .stat.click{border:1.5px solid transparent;text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;transition:border-color .15s,transform .15s}
 .stat.click:hover,.stat.click:focus-visible{border-color:var(--gold);transform:translateY(-1px);outline:none}
@@ -271,6 +271,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 .bol .disc{font-size:9px;color:var(--p-mute);margin-top:12px;border-top:1px solid #ddd;padding-top:6px}
 .sample{font-size:12.5px;color:var(--mute);margin-top:8px}
 
+@media (max-width:980px){#stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){
   .stats{grid-template-columns:minmax(0,1fr)}
   .f.c3,.f.c2,.f.c4,.f.c1{grid-column:span 6}
@@ -708,6 +709,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 </ol>
 </details>
 
+<details id="m-quitacao"><summary>Termo de quitação</summary><p>Na tela do cliente, toque em <b>Emitir termo de quitação</b> e escolha a cobrança. Se todas as parcelas estiverem pagas, o termo dá <b>quitação plena, geral e irrevogável</b>. Se ainda houver parcelas em aberto, dá quitação <b>só das parcelas pagas</b> e lista o que falta. Sai em papel timbrado, com a tabela dos pagamentos (vencimento, data do pagamento e valor) e a assinatura do credor; na janela de impressão, escolha imprimir ou <b>Salvar como PDF</b>.</p></details>
 <details id="m-contrato"><summary>13. Contrato: termo de confissão de dívida</summary>
 <ol>
 <li>Abra o carnê do cliente e clique em <b>Emitir contrato</b>, ou, na aba <b>Clientes</b>, abra o cliente e clique em <b>Emitir termo de confissão de dívida</b> (se ele tiver mais de uma cobrança em aberto, escolha qual).</li>
@@ -878,7 +880,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.56 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.58 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -997,7 +999,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.56';
+const APP_VER = '1.58';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1648,7 +1650,9 @@ function renderStats() {
   const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
   const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
   const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-  $('#stats').innerHTML = `<button type="button" class="stat click" data-stat="receber"><span>A receber</span><b>${money(sum(ab))}</b><small>${pl(ab.length, 'parcela')} em aberto · ver lista ›</small></button>
+  const am = ab.filter(p => p.venc.startsWith(mes)), MN = MESES[+mes.slice(5) - 1];
+  $('#stats').innerHTML = `<button type="button" class="stat click" data-stat="amês"><span>A receber em ${MN}</span><b>${money(sum(am))}</b><small>${pl(am.length, 'parcela')} vencendo neste mês · ver quais ›</small></button>
+    <button type="button" class="stat click" data-stat="receber"><span>A receber</span><b>${money(sum(ab))}</b><small>${pl(ab.length, 'parcela')} em aberto · ver lista ›</small></button>
     <button type="button" class="stat due click" data-stat="vencidas"><span>Vencidas</span><b>${money(sum(ven))}</b><small>${pl(ven.length, 'parcela')} · ver quais ›</small></button>
     <button type="button" class="stat click" data-stat="mes"><span>Recebido neste mês</span><b>${money(rec.reduce((s, p) => s + Number(p.valorPago || p.valor || 0), 0))}</b><small>${pl(rec.length, 'pagamento')} · ver o que falta ›</small></button>`;
 }
@@ -1667,6 +1671,10 @@ function statSheet(kind) {
     const ab = rows.filter(r => !r.p.pago), v = ab.filter(r => r.p.venc < t);
     title = 'A receber: o que ainda resta pagar';
     body = `<p class="hint">${ab.length} parcela${ab.length === 1 ? '' : 's'} em aberto, somando <b>${tot(ab)}</b>${v.length ? `, das quais ${v.length} vencida${v.length === 1 ? '' : 's'} (${tot(v)})` : ''}.</p>${tab(ab, [C.venc, C.cli, C.parc, C.sit, C.val], 'Nenhuma parcela em aberto. Tudo recebido!')}`;
+  } else if (kind === 'amês') {
+    const am = rows.filter(r => !r.p.pago && r.p.venc.startsWith(mes)), MN = MESES[+mes.slice(5) - 1];
+    title = `A receber em ${MN}`;
+    body = `<p class="hint">${am.length} parcela${am.length === 1 ? '' : 's'} com vencimento em ${MN}/${mes.slice(0, 4)} ainda não paga${am.length === 1 ? '' : 's'}, somando <b>${tot(am)}</b>.</p>${tab(am, [C.venc, C.cli, C.parc, C.sit, C.val], 'Nada a receber com vencimento neste mês.')}`;
   } else if (kind === 'vencidas') {
     const v = rows.filter(r => !r.p.pago && r.p.venc < t);
     title = 'Parcelas vencidas';
@@ -1716,6 +1724,27 @@ function renderCli() {
     return `<div class="row" data-cli="${esc(c.id)}" tabindex="0" role="button"><div><div class="t">${esc(c.nome)}${c.fixo ? '<span class="fixo">FIXO</span>' : ''}</div><div class="s">${esc([c.doc && fmtDoc(c.doc), c.telefone].filter(Boolean).join(' · ') || 'Sem documento')}</div></div><div class="r"><div class="t">${money(ab)}</div><div class="s">em aberto</div></div></div>`; }).join('') + '</div>';
 }
 // impressão em papel timbrado (dados e logo do Perfil), em um quadro oculto
+function termoQuitacao(cobId) {
+  const cob = S.cobrancas.find(c => c.id === cobId); if (!cob) return; const cli = cliOf(cob.clienteId) || {}, pf = S.perfil;
+  const pg = cob.parcelas.filter(p => p.pago), ab = cob.parcelas.filter(p => !p.pago), tudo = !ab.length, nr = String(cob.numero || 1).padStart(4, '0');
+  const tot = round2(pg.reduce((t, p) => t + Number(p.valorPago || p.valor), 0)), falta = round2(ab.reduce((t, p) => t + Number(p.valor), 0));
+  const endPf = [pf.endereco, [pf.cidade, pf.uf].filter(Boolean).join('/'), pf.cep && 'CEP ' + pf.cep].filter(Boolean).join(', ');
+  const contato = (tl, em) => [tl && 'telefone ' + tl, em && 'e-mail ' + em].filter(Boolean).join(', ');
+  const credor = `<b>${esc(pf.razao || '')}</b>, ${ehPJ(pf.doc) ? 'pessoa jurídica de direito privado, ' : ''}${esc(docLabel(pf.doc))}${consOf(pf) ? ', inscrição ' + esc(consOf(pf)) : ''}${endPf ? ', com endereço em ' + esc(endPf) : ''}${contato(pf.telefone, pf.email) ? ', ' + esc(contato(pf.telefone, pf.email)) : ''}`;
+  const devedor = `<b>${esc(cli.nome || '')}</b>${cli.doc ? ', ' + (ehPJ(cli.doc) ? 'pessoa jurídica de direito privado, ' : '') + esc(docLabel(cli.doc)) : ''}${cli.endereco ? ', com endereço em ' + esc(cli.endereco) : ''}${contato(cli.telefone, cli.email) ? ', ' + esc(contato(cli.telefone, cli.email)) : ''}`;
+  const obj = `${esc(cob.descricao || 'prestação de serviços')} (cobrança nº ${nr})`;
+  const corpo = `<p><b>CREDOR:</b> ${credor}.</p><p><b>DEVEDOR:</b> ${devedor}.</p>
+    <p style="text-align:justify">${tudo
+      ? `O CREDOR declara, para todos os fins de direito, que recebeu do DEVEDOR a importância total de <b>${money(tot)}</b> (${extenso(tot)}), referente a ${obj}, paga conforme discriminado abaixo, e dá ao DEVEDOR <b>plena, geral, rasa e irrevogável quitação</b> da referida obrigação, para nada mais reclamar a esse título, a qualquer tempo.`
+      : `O CREDOR declara, para todos os fins de direito, que recebeu do DEVEDOR a importância de <b>${money(tot)}</b> (${extenso(tot)}), referente às parcelas abaixo discriminadas de ${obj}, e dá ao DEVEDOR <b>quitação exclusivamente dessas parcelas</b>. Permanecem em aberto <b>${ab.length} parcela${ab.length > 1 ? 's' : ''}</b>, no valor de <b>${money(falta)}</b> (${extenso(falta)}), que não são alcançadas por este termo.`}</p>
+    <table><thead><tr><th>Parcela</th><th>Nº documento</th><th>Vencimento</th><th>Pago em</th><th style="text-align:right">Valor pago</th></tr></thead><tbody>
+    ${pg.map(p => `<tr><td>${mensal(cob) ? 'Mensal. ' + esc(competCurta(p)) : `${p.n}/${cob.parcelas.length}`}</td><td>${esc(docNum(cob, p))}</td><td>${br(p.venc)}</td><td>${br(p.pagoEm)}</td><td style="text-align:right">${money(Number(p.valorPago || p.valor))}</td></tr>`).join('')}
+    <tr><th colspan="4">Total recebido</th><th style="text-align:right">${money(tot)}</th></tr></tbody></table>
+    ${tudo ? '' : `<p style="font-size:11px">Parcelas em aberto (não quitadas): ${ab.map(p => `${mensal(cob) ? competCurta(p) : p.n + '/' + cob.parcelas.length} (venc. ${br(p.venc)}, ${money(p.valor)})`).join('; ')}.</p>`}
+    <div style="margin-top:56px;text-align:center"><div style="border-top:1px solid #000;width:340px;margin:0 auto;padding-top:4px"><b>${esc(pf.razao || '')}</b><br>${esc([pf.responsavel && pf.responsavel !== pf.razao ? pf.responsavel : '', consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '))}<br>CREDOR</div></div>`;
+  imprimirTimbrado(tudo ? 'TERMO DE QUITAÇÃO' : 'TERMO DE QUITAÇÃO PARCIAL', `Cobrança nº ${nr} · ${esc(cli.nome || '')}`, corpo);
+  logEv('contrato', `Termo de quitação ${tudo ? 'total' : 'parcial'} da cobrança nº ${nr} emitido para ${cli.nome || 'cliente'} (${money(tot)})`, {cobId: cob.id, cliId: cob.clienteId});
+}
 function timbreHTML(P0 = S.perfil) {
   return `<div class="tb">${P0.logo ? `<img src="${esc(P0.logo)}" alt="">` : ''}<div style="flex:1;${P0.logo ? '' : 'text-align:center'}"><div class="nm">${esc(P0.razao || '')}</div><div class="dd">${esc([P0.responsavel && P0.responsavel !== P0.razao ? P0.responsavel : '', consOf(P0), docLabel(P0.doc)].filter(Boolean).join(' · '))}<br>${esc(endOf(P0))}${P0.telefone || P0.email ? '<br>' + esc([P0.telefone, P0.email].filter(Boolean).join(' · ')) : ''}</div></div></div>`;
 }
@@ -1910,7 +1939,7 @@ function cliForm(c = {}, onSaved) {
     <div class="f"><label class="chk"><input type="checkbox" name="fixo" id="c_fixo"${c.fixo ? ' checked' : ''}> <b>Cliente fixo</b> — paga mensalidade todo mês</label></div>
     <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_mens">Valor da mensalidade (R$)</label><input id="c_mens" name="mensalidade" inputmode="decimal" value="${esc(c.mensalidade ? Number(c.mensalidade).toFixed(2).replace('.', ',') : '')}"></div>
     <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_dia">Dia do vencimento</label><input id="c_dia" name="diaVenc" type="number" min="1" max="31" value="${esc(c.diaVenc || 10)}"></div>
-  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? `${c.fixo ? '<button class="btn" type="button" id="cMens">Gerar mensalidades</button>' : ''}<button class="btn" type="button" id="cCob">+ Nova cobrança</button><button class="btn" type="button" id="cHist">Histórico</button><button class="btn" type="button" id="cTermo"${cobs.some(x => x.parcelas.some(p => !p.pago)) ? '' : ' disabled title="Este cliente não tem parcelas em aberto"'}>Emitir termo de confissão de dívida</button>` + '<button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div><div id="cTermoBox"></div><div id="cHistBox"></div></form>
+  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? `${c.fixo ? '<button class="btn" type="button" id="cMens">Gerar mensalidades</button>' : ''}<button class="btn" type="button" id="cCob">+ Nova cobrança</button><button class="btn" type="button" id="cHist">Histórico</button><button class="btn" type="button" id="cTermo"${cobs.some(x => x.parcelas.some(p => !p.pago)) ? '' : ' disabled title="Este cliente não tem parcelas em aberto"'}>Emitir termo de confissão de dívida</button><button class="btn" type="button" id="cQuit"${cobs.some(x => x.parcelas.some(p => p.pago)) ? '' : ' disabled title="Este cliente ainda não tem pagamentos"'}>Emitir termo de quitação</button>` + '<button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div><div id="cTermoBox"></div><div id="cHistBox"></div></form>
   ${c.id ? `<h3 style="margin:26px 0 8px">Histórico de cobranças</h3>${cobs.length ? '<div class="list">' + cobs.sort((a, b) => (b.numero || 0) - (a.numero || 0)).map(cobRow).join('') + '</div>' : '<div class="empty">Nenhuma cobrança para este cliente.</div>'}` : ''}`);
   $('#c_doc').addEventListener('input', e => e.target.value = fmtDoc(e.target.value));
   $('#c_tel').addEventListener('input', e => e.target.value = fmtTel(e.target.value));
@@ -1939,6 +1968,14 @@ function cliForm(c = {}, onSaved) {
       $('#cHistPrint')?.addEventListener('click', () => imprimirTimbrado(`Histórico do cliente: ${c.nome || ''}`, `${L.length} registro${L.length > 1 ? 's' : ''}${c.doc ? ' · ' + esc(docLabel(c.doc)) : ''}`, histTabela(L)));
       $('#cHistCsv')?.addEventListener('click', async () => { const rows = [['HISTÓRICO DO CLIENTE - ' + (c.nome || '')], ['Data', 'Hora', 'Tipo', 'Registro'], ...L.map(h => { const d = new Date(h.ts); return [br(ymd(d)), `${pad2(d.getHours())}:${pad2(d.getMinutes())}`, TIPOS[h.tipo] || h.tipo, h.texto]; })]; if (await saveBlob(`Historico - ${safeName(c.nome, 60)}.csv`, csv(rows), 'text/csv')) toast('Planilha salva (abre no Excel)'); });
     });
+    // termo de quitação: total (cobrança toda paga) ou das parcelas pagas
+    $('#cQuit').addEventListener('click', () => {
+      const pg = cobs.filter(x => x.parcelas.some(p => p.pago)).sort((a, b) => (b.numero || 0) - (a.numero || 0));
+      $('#cTermoBox').innerHTML = `<div class="pagobox" style="margin-top:12px"><h3 style="margin-top:0">Emitir termo de quitação</h3><p class="hint" style="margin-top:0">Escolha a cobrança. Com tudo pago, o termo dá <b>quitação total</b>; com parcelas em aberto, dá quitação só das <b>parcelas pagas</b> e informa o que falta.</p>
+        ${pg.map(x => { const p = x.parcelas.filter(q => q.pago), tudo = p.length === x.parcelas.length; return `<div class="tbtot" style="margin:6px 0;justify-content:space-between"><span><b>Nº ${String(x.numero || 1).padStart(4, '0')}</b> · ${esc(x.descricao || '')} · ${tudo ? '<b class="okc">quitada</b>' : `${p.length} de ${x.parcelas.length} pagas`} · ${money(round2(p.reduce((t, q) => t + Number(q.valorPago || q.valor), 0)))}</span><button class="btn sm pri" type="button" data-quit="${x.id}">${tudo ? 'Quitação total' : 'Quitação das pagas'}</button></div>`; }).join('')}</div>`;
+      $('#cTermoBox').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    });
+    $('#cTermoBox').addEventListener('click', e => { const b = e.target.closest('[data-quit]'); if (b) termoQuitacao(b.dataset.quit); });
     $('#cTermoBox').addEventListener('click', e => { const b = e.target.closest('[data-termo]'); if (b) abrirTermo(b.dataset.termo); });
     armDelete($('#cDel'), async () => { if (S.cobrancas.some(x => x.clienteId === c.id)) { toast('Este cliente tem cobranças. Exclua-as antes.'); return; } closeSheet(); await del('cli', c.id); await logEv('cliente', `Cliente excluído: ${c.nome}`); renderHist(); toast('Cliente excluído'); });
     $('#cCob').addEventListener('click', () => cobForm({clienteId: c.id}));
@@ -3076,6 +3113,8 @@ function novidades(todas) {
     ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Gerar proposta de honorários (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['1.58', 'A receber no mês', 'No painel de Cobranças, novo quadro <b>A receber em (mês)</b>: soma das parcelas que vencem no mês atual e ainda não foram pagas. Clique para ver a lista.'],
+    ['1.57', 'Termo de quitação', 'Na tela do cliente: <b>Emitir termo de quitação</b>, em papel timbrado. Cobrança toda paga: quitação total. Com parcelas em aberto: quitação só das pagas, informando o que falta.'],
     ['1.56', 'Balanço: Excel, CSV e PDF', 'No Balanço, três botões: <b>Exportar em planilha do Excel</b> (.xlsx, com números prontos para somar), <b>Exportar em CSV</b> e <b>Exportar em PDF</b>.'],
     ['1.55', 'Livro Caixa para o contador', 'No Balanço: <b>Livro Caixa (Receita Federal)</b> em papel timbrado e em planilha, com lançamentos, CPF/CNPJ, rendimentos de PF e PJ, resumo mensal e termo de encerramento. O botão <b>Balanço em PDF</b> voltou a funcionar.'],
     ['1.53', 'Imprimir o histórico', 'Na aba <b>Histórico</b> e no histórico de cada cliente, botão <b>Imprimir</b> em papel timbrado, com os dados e o logo do Perfil (respeita a busca e o filtro).'],
