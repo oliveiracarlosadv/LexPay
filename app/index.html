@@ -322,6 +322,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <a href="#balanco" data-tab="balanco">Balanço</a>
       <a href="#tributacao" data-tab="tributacao">Tributação</a>
       <a href="#simulador" data-tab="simulador">Simulador</a>
+      <a href="#socios" data-tab="socios">Sócios</a>
       <a href="#perfil" data-tab="perfil">Perfil</a>
       <a href="#manual" data-tab="manual">Manual</a>
       <a href="#sobre" data-tab="sobre">Sobre</a>
@@ -380,6 +381,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     <div class="stats s6" id="rStats"></div>
     <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="rCsv" type="button">Exportar planilha (Excel / CSV)</button><button class="btn" id="rPdf" type="button">Balanço em PDF</button></div>
     <div id="rBody"></div>
+    <div class="card" id="rDist" style="margin-top:16px"></div>
   </section>
 
   <!-- TRIBUTAÇÃO -->
@@ -398,6 +400,16 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
   </section>
 
   <!-- SIMULADOR -->
+  <section id="v-socios" hidden>
+    <div class="head"><div><h2>Sócios</h2><p>Cadastro dos sócios da empresa e da participação de cada um. É usado na distribuição de lucro do Balanço.</p></div></div>
+    <div id="socAviso"></div>
+    <div class="card">
+      <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Nome do sócio</th><th>CPF</th><th class="num">Participação (%)</th><th class="num">Pró-labore mensal (R$)</th><th></th></tr></thead><tbody id="sSoc"></tbody></table></div>
+      <div class="actions" style="margin:10px 0 0"><button class="btn sm pri" type="button" id="sSocAdd">+ Sócio</button><span class="hint" id="socTot"></span></div>
+      <div class="f" style="margin-top:14px;max-width:360px"><label for="sDesp">Despesas sem lançamento (% do faturamento)</label><input id="sDesp" inputmode="decimal" placeholder="0"><span class="hint">Opcional. No Balanço valem as saídas lançadas; este percentual só é usado na aba Tributação.</span></div>
+    </div>
+    <p class="hint">Os dados ficam salvos neste dispositivo e entram no backup. A distribuição de lucro aparece no <a href="#balanco">Balanço</a>.</p>
+  </section>
   <section id="v-simulador" hidden>
     <div class="head"><div><h2>Simulador de honorários</h2><p>Uso interno: simule parcelas, juros e tributos antes de propor ao cliente. Nada é salvo até você criar a cobrança.</p></div></div>
     <form id="fSim" class="card" novalidate style="margin-bottom:16px"><div class="grid">
@@ -418,10 +430,6 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     <div class="stats s6" id="sStats"></div>
     <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="sCriar" type="button">Criar cobrança com esta simulação</button><button class="btn" id="sProp" type="button">Transformar em proposta (Word)</button><button class="btn" id="sPrint" type="button">Imprimir</button><button class="btn" id="sCsv" type="button">Exportar simulação (Excel / CSV)</button><button class="btn" id="sCopiar" type="button">Copiar resumo</button><button class="btn" id="sLimpar" type="button">Limpar</button></div>
     <div id="sBody"></div>
-    <div class="card" id="sSocBox" style="margin-top:16px"><h3 style="margin-top:0">Distribuição de lucro · sócios</h3><p class="hint" style="margin-top:0">Para CNPJ. Informe os sócios e o percentual de cada um (fica salvo) e, se quiser, as despesas do escritório.</p>
-      <div id="sSoc"></div>
-      <div class="actions" style="margin:8px 0 0"><button class="btn sm" type="button" id="sSocAdd">+ Sócio</button><label class="hint" style="display:flex;align-items:center;gap:6px;margin:0">Despesas do escritório (% do faturamento) <input id="sDesp" inputmode="decimal" style="width:70px;min-height:0;padding:4px 6px" placeholder="0"></label></div></div>
-    <div id="sDist"></div>
   </section>
 
   <!-- PERFIL -->
@@ -449,7 +457,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
           <div class="f c3" data-cnpj data-sn><label for="p_rbt">Receita bruta dos últimos 12 meses (RBT12, R$)</label><input id="p_rbt" name="rbt12" inputmode="decimal" placeholder="Ex.: 360.000,00"><span class="hint">Calcula a alíquota efetiva do Simples pela tabela do anexo.</span></div>
           <div class="f c3" data-cnpj data-aliq><label for="p_aliq">Alíquota efetiva (%) <em>*</em></label><input id="p_aliq" name="impAliq" inputmode="decimal" placeholder="Ex.: 4,5"><span class="hint">Do DAS (Simples) ou a sua alíquota total. Pode ajustar.</span></div>
           <div class="f c3" data-cnpj data-pres><label for="p_iss">ISS do município (%)</label><input id="p_iss" name="issEmp" inputmode="decimal" placeholder="5"><span class="hint">De 2% a 5%. Em Belém, confira na SEFIN.</span></div>
-          <div class="f" data-cnpj><label for="p_socios">Sócios e participação</label><textarea id="p_socios" name="sociosTxt" rows="3" placeholder="Um por linha: nome; percentual&#10;Ex.: Maria Souza; 60&#10;João Lima; 40"></textarea><span class="hint">Usado na distribuição de lucro (Simulador e Tributação).</span></div>
+          <div class="f" data-cnpj><div class="hint">Sócios e participação: cadastre na aba <a href="#socios">Sócios</a>.</div></div>
           <div class="f" data-cnpj><div class="hint" id="p_empCalc" style="font-size:13.5px"></div></div>
           <div class="f c3"><label for="p_tel">Telefone / WhatsApp</label><input id="p_tel" name="telefone" inputmode="tel" autocomplete="tel"></div>
           <div class="f c3"><label for="p_email">E-mail</label><input id="p_email" name="email" type="email" autocomplete="email"></div>
@@ -574,7 +582,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Tributação:</b> marque <b>CPF técnico</b> (profissional pessoa física, imposto de renda pelo carnê-leão) ou <b>CNPJ</b> (empresa). Com CPF técnico, escolha a <b>faixa de tributação padrão</b> do IR:
   <ul><li>Isento (até R$ 2.428,80 por mês), 7,5%, 15%, 22,5% ou 27,5% (acima de R$ 4.664,68), pela tabela mensal do IR; ou</li>
   <li><b>Calcular a alíquota efetiva pela minha renda mensal:</b> informe a <b>renda mensal média</b> e, se quiser, as <b>despesas do livro-caixa</b>. O Lex Pay aplica a tabela progressiva, com a redução da Lei 15.270/2025. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%.</li></ul>
-  A renda mensal também é usada para limitar o INSS ao teto. Sem faixa escolhida, o Perfil não é salvo. Com <b>CNPJ</b>, o Perfil pede os <b>dados da empresa</b>: o <b>regime tributário</b> (Simples Nacional Anexo III, IV ou V, Lucro Presumido ou outro), a <b>receita bruta dos últimos 12 meses</b> (o Lex Pay calcula a alíquota efetiva do DAS pela tabela do Simples), o <b>ISS do município</b> (no Presumido) e os <b>sócios com o percentual</b> de cada um (um por linha, "nome; percentual", somando 100%), usados na distribuição de lucro.</li>
+  A renda mensal também é usada para limitar o INSS ao teto. Sem faixa escolhida, o Perfil não é salvo. Com <b>CNPJ</b>, o Perfil pede os <b>dados da empresa</b>: o <b>regime tributário</b> (Simples Nacional Anexo III, IV ou V, Lucro Presumido ou outro), a <b>receita bruta dos últimos 12 meses</b> (o Lex Pay calcula a alíquota efetiva do DAS pela tabela do Simples), o <b>ISS do município</b> (no Presumido) e os sócios ficam na aba <b>Sócios</b>.</li>
 <li><b>Logo:</b> clique em <b>Enviar logo</b> (PNG ou JPG). Ele aparece no boleto, no recibo e no papel timbrado do contrato.</li>
 <li><b>Pix:</b> escolha o <b>tipo da chave</b> (CPF, CNPJ, telefone, e-mail ou aleatória) e digite a <b>chave Pix</b> exatamente como está cadastrada no banco. Confira o tipo: um CPF marcado como “Telefone” gera uma chave errada.</li>
 <li><b>Endereço do escritório:</b> a <b>cidade</b> é obrigatória, porque entra no QR Code Pix.</li>
@@ -742,10 +750,10 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Transformar em proposta (Word)</b> gera a proposta de honorários editável (.docx) com timbre, condições, tributos, tabela de parcelas e assinaturas. Informe o <b>cliente</b> e o <b>serviço</b>.</li>
 <li><b>Imprimir</b> imprime a simulação com o <b>nome do cliente</b> e os <b>tributos informados</b> no topo (e o PDF salvo já leva o nome do cliente); <b>Exportar simulação (Excel / CSV)</b> salva parâmetros, resumo, tributos, créditos e parcelas.</li>
 <li><b>Criar cobrança com esta simulação</b> abre a Nova cobrança já preenchida (com o cliente, se cadastrado). <b>Copiar resumo</b> copia o texto.</li></ol></details>
-<details id="m-distribuicao"><summary>17-B. Distribuição de lucro (CNPJ)</summary>
-<ul><li>No <b>Simulador</b>, informe os <b>sócios</b> e o percentual de cada um (fica salvo) e, se quiser, as <b>despesas do escritório</b> (% do faturamento).</li>
-<li>O quadro <b>Distribuição de lucro</b> mostra o lucro distribuível (faturamento − tributos − despesas), a parte <b>isenta sem escrituração contábil</b> (base presumida de 32% menos os tributos federais), o valor de cada sócio, por mês, e o <b>IR na fonte de 10%</b> quando passa de R$ 50 mil no mês para o mesmo sócio (Lei 15.270/2025).</li>
-<li>A aba <b>Tributação</b> mostra o mesmo quadro para o período escolhido.</li>
+<details id="m-distribuicao"><summary>17-B. Sócios e distribuição de lucro (CNPJ)</summary>
+<ul><li>Na aba <b>Sócios</b>, cadastre cada sócio: <b>nome, CPF, participação (%)</b> e, se houver, o <b>pró-labore mensal</b>. As participações devem somar 100%. Tudo fica salvo e entra no backup.</li>
+<li>No <b>Balanço</b>, o quadro <b>Distribuição de lucro</b> usa o período escolhido: entradas recebidas − tributos estimados − despesas lançadas (as saídas, sem os impostos) = <b>lucro distribuível</b>. Mostra a parte <b>isenta sem escrituração contábil</b> (base presumida de 32% menos os tributos federais), o valor de cada sócio, por mês, e o <b>IR na fonte de 10%</b> quando passa de R$ 50 mil no mês para o mesmo sócio (Lei 15.270/2025).</li>
+<li>A aba <b>Tributação</b> mostra uma estimativa parecida para o período dela.</li>
 <li>No <b>CPF técnico</b> não há distribuição de lucro: o líquido é rendimento seu, tributado no carnê-leão.</li></ul></details>
 <details id="m-tributacao"><summary>17. Aba Tributação: CBS + IBS, IRPF/IRPJ, INSS e ISS</summary>
 <p>A aba <b>Tributação</b> mostra os tributos <b>por cliente</b>, conforme o Perfil. As alíquotas definidas aqui valem nas novas cobranças e no Balanço.</p>
@@ -860,7 +868,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.38 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.39 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -968,7 +976,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.38';
+const APP_VER = '1.39';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1590,14 +1598,14 @@ function mensagem(cob, p) {
 }
 
 /* ======================= telas ======================= */
-const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'tributacao', 'simulador', 'perfil', 'manual', 'sobre'];
+const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'tributacao', 'simulador', 'socios', 'perfil', 'manual', 'sobre'];
 function route() {
   let h = location.hash.slice(1); if (!TABS.includes(h)) h = S.perfil.razao ? 'cobrancas' : 'perfil';
   TABS.forEach(t => { $('#v-' + t).hidden = t !== h; const a = document.querySelector(`[data-tab="${t}"]`); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
-window.addEventListener('hashchange', () => { route(); if (location.hash === '#tributacao') renderTrib(); if (location.hash === '#simulador') renderSim(); requestAnimationFrame(() => fitBol()); });
+window.addEventListener('hashchange', () => { route(); if (location.hash === '#tributacao') renderTrib(); if (location.hash === '#simulador') renderSim(); if (location.hash === '#socios') renderSocios(); requestAnimationFrame(() => fitBol()); });
 window.addEventListener('resize', () => { clearTimeout(fitBol.t); fitBol.t = setTimeout(() => fitBol(), 150); });
-function render() { renderStats(); renderProx(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); if (typeof renderTrib === 'function' && location.hash === '#tributacao') renderTrib(); if (typeof renderSim === 'function' && location.hash === '#simulador') renderSim(); route(); if (openId) openCob(openId, true); }
+function render() { renderStats(); renderProx(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); if (typeof renderTrib === 'function' && location.hash === '#tributacao') renderTrib(); if (typeof renderSim === 'function' && location.hash === '#simulador') renderSim(); if (location.hash === '#socios') renderSocios(); route(); if (openId) openCob(openId, true); }
 function renderStats() {
   const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
   const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
@@ -1692,11 +1700,10 @@ const SN_TAB = {simples3: [[180e3, 6, 0], [360e3, 11.2, 9360], [720e3, 13.5, 176
 const snEfetiva = (k, rbt) => { const T = SN_TAB[k]; if (!T || !(rbt > 0)) return null; const [, nom, ded] = T.find(t => rbt <= t[0]) || T.at(-1); return {nom, ef: r2p(Math.max(0, (rbt * nom / 100 - ded) / rbt * 100))}; };
 const REG_NOME = {simples3: 'Simples Nacional - Anexo III', simples4: 'Simples Nacional - Anexo IV (advocacia)', simples5: 'Simples Nacional - Anexo V', presumido: 'Lucro Presumido', outro: 'Personalizado'};
 const PF = ['razao', 'responsavel', 'doc', 'cpfTecnico', 'faixaIR', 'rendaMensal', 'livroCaixa', 'impRegimeK', 'rbt12', 'impAliq', 'conselho', 'conselhoNum', 'telefone', 'email', 'tipoChave', 'chave', 'qrModo', 'endereco', 'cidade', 'uf', 'cep', 'multa', 'juros', 'feriados', 'instrucoes'];
-function fillPerfil() { const f = $('#fPerfil'), p = S.perfil; PF.forEach(k => { if (f.elements[k]) f.elements[k].value = p[k] ?? (k === 'tipoChave' ? 'cpf' : k === 'qrModo' ? 'auto' : k === 'cpfTecnico' ? (ehCPFt() ? 'sim' : 'nao') : ''); }); if (f.elements.impRegimeK.value === 'pf') f.elements.impRegimeK.value = ''; f.elements.issEmp.value = (p.tribCfg || {}).issPres || ''; f.elements.sociosTxt.value = (p.socios || []).map(x => `${x.nome}; ${x.pct}`).join('\n'); tmpLogo = p.logo || ''; tmpQr = p.qrImg || ''; showImgs(); perfilDirty = false; renderPreview(); renderIR(); }
+function fillPerfil() { const f = $('#fPerfil'), p = S.perfil; PF.forEach(k => { if (f.elements[k]) f.elements[k].value = p[k] ?? (k === 'tipoChave' ? 'cpf' : k === 'qrModo' ? 'auto' : k === 'cpfTecnico' ? (ehCPFt() ? 'sim' : 'nao') : ''); }); if (f.elements.impRegimeK.value === 'pf') f.elements.impRegimeK.value = ''; f.elements.issEmp.value = (p.tribCfg || {}).issPres || ''; tmpLogo = p.logo || ''; tmpQr = p.qrImg || ''; showImgs(); perfilDirty = false; renderPreview(); renderIR(); }
 function readPerfilForm() { const f = $('#fPerfil'), o = {...S.perfil}; PF.forEach(k => { if (f.elements[k]) o[k] = f.elements[k].value.trim(); }); o.uf = (o.uf || '').toUpperCase(); o.logo = tmpLogo || ''; o.qrImg = tmpQr || '';
   if (o.cpfTecnico === 'nao') {
     o.impRegime = REG_NOME[o.impRegimeK] || ''; const iss = f.elements.issEmp.value.trim(); if (iss) o.tribCfg = {...(o.tribCfg || {}), issPres: iss};
-    const soc = f.elements.sociosTxt.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.split(/[;\t]|\s-\s/); return {nome: m[0].trim(), pct: (m[1] || '').replace('%', '').trim()}; }); o.socios = soc;
   } else if (o.impRegimeK !== 'pf') { o.impRegimeK = ''; }
   return o; }
 function showImgs() {
@@ -1759,7 +1766,6 @@ $('#fPerfil').addEventListener('submit', async e => {
   if (ok && p.cpfTecnico === 'sim' && !p.faixaIR) { ok = false; toast('Escolha a faixa de tributação padrão do CPF técnico.'); $('#p_faixa').focus(); }
   if (ok && p.cpfTecnico === 'nao' && !p.impRegimeK) { ok = false; toast('Escolha o regime tributário da empresa.'); $('#p_reg').focus(); }
   if (ok && p.cpfTecnico === 'nao' && (/^simples/.test(p.impRegimeK) || p.impRegimeK === 'outro') && !(pct(p.impAliq) > 0)) { ok = false; toast('Informe a receita dos últimos 12 meses ou a alíquota efetiva.'); $('#p_rbt').focus(); }
-  if (ok && p.cpfTecnico === 'nao' && p.socios && p.socios.length) { const t = p.socios.reduce((a, x) => a + pct(x.pct), 0); if (Math.abs(t - 100) > .01) { ok = false; toast(`A participação dos sócios soma ${pctTxt(r2p(t))}: ajuste para 100%.`); $('#p_socios').focus(); } }
   if (!ok) return;
   const first = !S.perfil.razao;
   regrasCPF(p); try { localStorage.setItem(NK, '1'); } catch {} // já respondeu sobre o CPF técnico
@@ -2371,6 +2377,9 @@ function renderRel() {
   fillRelCli();
   const r = relRange(); if (!r) { $('#rStats').innerHTML = ''; $('#rBody').innerHTML = '<div class="empty">Escolha um período válido.</div>'; return; }
   const d = relDados(...r, $('#rCli').value);
+  { const [a, b] = r.map(x => x.split('-').map(Number)), m = (b[0] - a[0]) * 12 + b[1] - a[1] + 1, imp = /impost|tribut|taxa|das\b|iss|darf/i, desp = round2(d.sai.filter(x => !imp.test(x.categoria || '')).reduce((t, x) => t + x.valor, 0));
+    const el = $('#rDist'); el.hidden = !!$('#rCli').value;
+    el.innerHTML = $('#rCli').value ? '' : d.tEnt > 0 ? distHTML(d.tEnt, m, `recebido no período (${m} ${m > 1 ? 'meses' : 'mês'})`, undefined, desp).replace('<h3>', '<h3 style="margin-top:0">') + (ehCPFt() ? '' : `<p class="hint">Despesas = saídas lançadas no período, sem os impostos (que entram como tributos estimados). <a href="#socios">Editar sócios</a></p>`) : '<h3 style="margin-top:0">Distribuição de lucro</h3><p class="hint">Sem entradas no período. Cadastre os sócios na aba <a href="#socios">Sócios</a>.</p>'; }
   $('#rStats').innerHTML = `<div class="stat"><span>Entradas (recebido)</span><b class="okc">${money(d.tEnt)}</b><small>${d.ent.length} pagamento${d.ent.length === 1 ? '' : 's'}</small></div>
     <div class="stat"><span>Saídas (despesas)</span><b>${money(d.tSai)}</b><small>${d.sai.length} lançamento${d.sai.length === 1 ? '' : 's'}</small></div>
     <div class="stat"><span>Resultado do período</span><b class="${d.res < 0 ? 'duec' : ''}">${money(d.res)}</b><small>entradas − saídas</small></div>
@@ -2417,7 +2426,7 @@ function renderTrib() {
   if ($('#tReg')) $('#tReg').value = S.perfil.impRegimeK || '';
   const d = tribDados($('#tDe').value, $('#tAte').value, $('#tBase').value), lan = $('#tBase').value === 'lan';
   { const [a, b] = [$('#tDe').value, $('#tAte').value].map(x => x.split('-').map(Number)), m = a.length > 1 && b.length > 1 ? (b[0] - a[0]) * 12 + b[1] - a[1] + 1 : 1;
-    $('#tDist').innerHTML = distHTML(d.base, m, `${lan ? 'lançado' : 'recebido'} no período (${m} ${m > 1 ? 'meses' : 'mês'})`) + (d.base > 0 && !ehCPFt() ? '<p class="hint"><a href="#simulador">Editar sócios e despesas no Simulador</a></p>' : ''); }
+    $('#tDist').innerHTML = distHTML(d.base, m, `${lan ? 'lançado' : 'recebido'} no período (${m} ${m > 1 ? 'meses' : 'mês'})`) + (d.base > 0 && !ehCPFt() ? '<p class="hint"><a href="#socios">Editar sócios na aba Sócios</a> · a distribuição pelas entradas e saídas reais fica no <a href="#balanco">Balanço</a></p>' : ''); }
   $('#tStats').innerHTML = `<div class="stat"><span>${lan ? 'Lançado no período' : 'Recebido no período'}</span><b class="okc">${money(d.base)}</b><small>${d.cli.length} cliente${d.cli.length === 1 ? '' : 's'}</small></div>
     <div class="stat"><span>Tributos estimados (${pctTxt(tribTotal())})</span><b>${money(d.tot)}</b><small>${d.repass ? `${money(d.repass)} repassados aos clientes` : 'nenhum repasse no período'}</small></div>
     <div class="stat"><span>Líquido após tributos</span><b class="okc">${money(d.liq)}</b><small>base − tributos</small></div>`;
@@ -2451,17 +2460,17 @@ function simCalc(pv, n, i, modo, a, rep, venc) {
 // isento sem escrituração: base presumida (32% para serviços) menos os tributos federais; acima disso, só com escrituração contábil.
 // Lei 15.270/2025: a partir de 2026, lucros acima de R$ 50 mil no mês, da mesma empresa ao mesmo sócio, têm IR na fonte de 10%.
 const socios = () => (S.perfil.socios && S.perfil.socios.length ? S.perfil.socios : [{nome: S.perfil.responsavel || 'Sócio', pct: '100'}]);
-function distLucro(receita, meses, aliq = tribTotal()) {
-  const p = S.perfil, L = tribLinhas(), k = p.impRegimeK || '', desp = Math.min(pct(p.despPct), 100);
+function distLucro(receita, meses, aliq = tribTotal(), despReal) {
+  const p = S.perfil, L = tribLinhas(), k = p.impRegimeK || '', desp = despReal !== undefined ? (receita > 0 ? r2p(despReal / receita * 100) : 0) : Math.min(pct(p.despPct), 100);
   const trib = round2(receita * aliq / 100), fedA = /^simples/.test(k) ? pct(p.impAliq) : L.filter(l => l.soma && ['ir', 'pc'].includes(l.k)).reduce((t, l) => t + l.aliq, 0);
-  const fed = round2(receita * fedA / 100), despV = round2(receita * desp / 100), lucro = Math.max(0, round2(receita - trib - despV)), isento = Math.max(0, Math.min(lucro, round2(receita * .32 - fed)));
+  const fed = round2(receita * fedA / 100), despV = despReal !== undefined ? round2(despReal) : round2(receita * desp / 100), lucro = Math.max(0, round2(receita - trib - despV)), isento = Math.max(0, Math.min(lucro, round2(receita * .32 - fed)));
   const SS = socios(), tp = SS.reduce((t, x) => t + pct(x.pct), 0) || 100, m = Math.max(1, meses || 1);
   const por = SS.map(x => { const q = pct(x.pct) / tp, v = round2(lucro * q), mes = round2(v / m), irrf = mes > 50000 ? round2(mes * .1 * m) : 0; return {nome: x.nome || 'Sócio', pct: r2p(q * 100), v, isento: round2(isento * q), mes, irrf}; });
   return {cpf: ehCPFt(p), receita, trib, desp, despV, fed, fedA, lucro, isento, por, m};
 }
-function distHTML(receita, meses, onde, aliq) {
+function distHTML(receita, meses, onde, aliq, despReal) {
   if (!(receita > 0)) return '';
-  const D = distLucro(receita, meses, aliq);
+  const D = distLucro(receita, meses, aliq, despReal);
   if (D.cpf) return `<h3>Distribuição de lucro</h3><p class="hint" style="margin-top:0">Como <b>CPF técnico</b> não há distribuição de lucro: o líquido de ${money(D.lucro)} é rendimento seu, já tributado no carnê-leão. A distribuição isenta de lucros existe para sociedades (CNPJ). Marque CNPJ no Perfil para simular.</p>`;
   return `<h3>Distribuição de lucro${onde ? ' · ' + onde : ''}</h3><p class="hint" style="margin-top:0">Faturamento ${money(receita)} − tributos ${money(D.trib)}${D.despV ? ` − despesas ${money(D.despV)} (${pctTxt(D.desp)})` : ''} = <b>lucro distribuível ${money(D.lucro)}</b>. Sem escrituração contábil, a parte isenta é a base presumida (32%) menos os tributos federais (${pctTxt(r2p(D.fedA))}): <b>${money(D.isento)}</b>; acima disso, só com lucro apurado em escrituração contábil.</p>
     <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Sócio</th><th class="num">%</th><th class="num">Lucro</th><th class="num">Isento sem escrituração</th><th class="num">Por mês (${D.m} ${D.m > 1 ? 'meses' : 'mês'})</th><th class="num">IR na fonte 10%</th></tr></thead><tbody>
@@ -2470,56 +2479,26 @@ function distHTML(receita, meses, onde, aliq) {
     <p class="hint">Lei 15.270/2025: desde 2026, lucros acima de R$ 50 mil no mês, pagos pela mesma empresa ao mesmo sócio, têm IR na fonte de 10% (entra no ajuste anual da tributação mínima). Pró-labore é outra coisa: tem INSS e IR. Estimativa: confirme com o seu contador.</p>`;
 }
 function renderSocios() {
-  $('#sSoc').innerHTML = socios().map((x, i) => `<div class="tbtot" style="margin:4px 0"><input data-sn="${i}" value="${esc(x.nome || '')}" placeholder="Nome do sócio" style="flex:1;min-width:160px;width:auto"><input data-sp="${i}" value="${esc(String(x.pct ?? '').replace('.', ','))}" inputmode="decimal" style="width:70px" aria-label="Percentual do sócio"><span class="hint">%</span>${socios().length > 1 ? `<button class="btn sm danger" type="button" data-sdel="${i}">Remover</button>` : ''}</div>`).join('');
-  $('#sDesp').value = S.perfil.despPct || '';
+  const L = socios(), cpf = ehCPFt();
+  $('#socAviso').innerHTML = cpf ? '<div class="pagobox" style="margin-bottom:14px">Seu Perfil está como <b>CPF técnico</b>: não há distribuição de lucro. Os sócios só são usados quando a tributação do Perfil é <b>CNPJ</b>. <a href="#perfil">Abrir Perfil</a></div>' : '';
+  $('#sSoc').innerHTML = L.map((x, i) => `<tr><td><input data-sf="nome" data-i="${i}" value="${esc(x.nome || '')}" placeholder="Nome completo" style="min-width:180px"></td><td><input data-sf="cpf" data-i="${i}" value="${esc(x.cpf ? fmtDoc(x.cpf) : '')}" inputmode="numeric" placeholder="000.000.000-00" style="min-width:140px"></td><td class="num"><input data-sf="pct" data-i="${i}" value="${esc(String(x.pct ?? '').replace('.', ','))}" inputmode="decimal" style="width:80px;text-align:right"></td><td class="num"><input data-sf="pro" data-i="${i}" value="${esc(x.pro || '')}" inputmode="decimal" placeholder="0,00" style="width:110px;text-align:right"></td><td>${L.length > 1 ? `<button class="btn sm danger" type="button" data-sdel="${i}">Remover</button>` : ''}</td></tr>`).join('');
+  $('#sDesp').value = S.perfil.despPct || ''; socTot();
 }
+function socTot() { const t = r2p(socios().reduce((a, x) => a + pct(x.pct), 0)); $('#socTot').innerHTML = Math.abs(t - 100) < .01 ? `Total: <b>100%</b>` : `<b class="bad">Total: ${pctTxt(t)}: ajuste para 100%</b>`; }
 async function salvaSocios(lista, desp) { await put('perfil', {...S.perfil, socios: lista, ...(desp !== undefined ? {despPct: desp} : {})}, true); }
-$('#sSoc').addEventListener('input', async e => { const i = e.target.dataset.sn ?? e.target.dataset.sp; if (i === undefined) return; const L = socios().map(x => ({...x})); if (e.target.dataset.sn !== undefined) L[i].nome = e.target.value; else L[i].pct = e.target.value; await salvaSocios(L); renderSim(); });
-$('#sSoc').addEventListener('click', async e => { const b = e.target.closest('[data-sdel]'); if (!b) return; const L = socios().filter((_, k) => k !== +b.dataset.sdel); await salvaSocios(L); renderSocios(); renderSim(); });
-$('#sSocAdd').addEventListener('click', async () => { const L = socios().map(x => ({...x})); L.push({nome: '', pct: ''}); await salvaSocios(L); renderSocios(); $('#sSoc').querySelector(`[data-sn="${L.length - 1}"]`).focus(); });
-$('#sDesp').addEventListener('input', async e => { await salvaSocios(socios(), e.target.value); renderSim(); });
-function simCreditos(r) {
-  const L = simLinhas(), cbs = (L.find(l => l.k === 'cbs') || {}).aliq || 0, rep = round2(r.cobrado - r.total), ir = IR_TAB.at(-1)[1];
-  return {rep, cbs, credCbs: round2(r.total * cbs / 100), dedPJ: round2(r.cobrado * .34), dedRep: round2(rep * .34), dedPF: round2(r.cobrado * ir / 100), ir};
-}
-function simBox(vals) {
-  $('#sTbGrid').innerHTML = tribLinhas().map(l => { const v = vals && vals[l.k] != null ? vals[l.k] : {aliq: l.aliq, on: l.soma && l.aliq > 0}; return `<label class="tbi" title="${esc(l.nota || '')}"><input type="checkbox" data-sk="${l.k}"${v.on ? ' checked' : ''}> <span>${esc(l.nome)}</span><input class="tba" data-sa="${l.k}" inputmode="decimal" value="${esc(String(r2p(v.aliq) || 0).replace('.', ','))}" aria-label="Alíquota de ${esc(l.nome)} (%)"><i>%</i></label>`; }).join('');
-  $('#s_trib').value = String(simSoma()).replace('.', ',');
-}
-let simNotas = {}; // observação de cada tributo quando a alíquota veio das tabelas da Receita ou foi informada por você
-const simLinhas = () => tribLinhas().map(l => { const c = document.querySelector(`#sTbGrid [data-sk="${l.k}"]`), a = document.querySelector(`#sTbGrid [data-sa="${l.k}"]`); return c ? {...l, aliq: pct(a.value), soma: c.checked, nota: simNotas[l.k] || l.nota} : l; });
-const simSoma = () => r2p(simLinhas().filter(l => l.soma).reduce((t, l) => t + l.aliq, 0));
-// alíquotas pelas tabelas da Receita Federal, sobre o valor mensal (a parcela)
-const SN_ANEXO = {simples4: [[180e3, 4.5, 0], [360e3, 9, 8100], [720e3, 10.2, 12420], [1.8e6, 14, 39780], [3.6e6, 22, 183780], [4.8e6, 33, 828000]], outro: [[180e3, 6, 0], [360e3, 11.2, 9360], [720e3, 13.5, 17640], [1.8e6, 16, 35640], [3.6e6, 21, 125640], [4.8e6, 33, 648000]]};
-function rfbAliq(mensal) {
-  const p = S.perfil, cfg = {...TRIB_CFG, ...(p.tribCfg || {})}, k = p.impRegimeK || '', out = {}, nt = [], nk = {}, pc = x => r2p(x / mensal * 100);
-  const add = (key, t) => { nt.push(t); if (key) nk[key] = 'Tabela da Receita Federal: ' + t.replace(/^[^:]*:\s*/, ''); };
-  if (!(mensal > 0)) return null;
-  if (ehCPFt(p)) {
-    const renda = parseMoney(p.rendaMensal || '') || 0, livro = parseMoney(p.livroCaixa || '') || 0, ir = x => x > 0 ? (irCPF(x, livro) || {ir: 0}).ir : 0;
-    const inc = round2(ir(renda + mensal) - ir(renda)); out.ir = pc(inc);
-    add('ir', `IRPF: progressiva mensal (com a redução da Lei 15.270/2025) sobre a parcela de ${money(mensal)}${renda ? ` somada à sua renda de ${money(renda)}` : ''}: ${money(inc)} de IR por parcela (${pctTxt(out.ir)} efetivo)`);
-    const teto = parseMoney(cfg.teto), ci = round2(.2 * Math.max(0, Math.min(renda + mensal, teto) - Math.min(renda, teto))); out.inss = pc(ci);
-    add('inss', `INSS: 20% até o teto de ${money(teto)}${renda >= teto ? ' (sua renda já atinge o teto, então a parcela não paga INSS a mais)' : ''}: ${money(ci)} por parcela (${pctTxt(out.inss)})`);
-    out.cbs = 1; add('cbs', 'CBS + IBS 2026: 0,9% + 0,1% (fase de teste)');
-  } else if (k === 'presumido') {
-    const adic = Math.max(0, .32 * mensal - 20000) * .1; out.ir = r2p(4.8 + 2.88 + adic / mensal * 100); out.pc = 3.65; out.cbs = 1;
-    add('ir', `IRPJ + CSLL: 15% e 9% sobre a presunção de 32% (4,8% + 2,88%)${adic ? ` + adicional de 10% sobre o lucro presumido acima de R$ 20 mil (${money(round2(adic))} por parcela)` : ''}`); add('pc', 'PIS + Cofins: 0,65% + 3% (cumulativo)'); add('cbs', 'CBS + IBS 2026: 0,9% + 0,1%');
-  } else if (/^simples/.test(k)) {
-    const rbtP = parseMoney(p.rbt12 || ''), rbt = rbtP > 0 ? rbtP : mensal * 12, e = snEfetiva(SN_TAB[k] ? k : 'simples3', rbt), nom = e.nom; out.das = e.ef;
-    add('das', `Simples Nacional: ${REG_NOME[k] || 'Anexo III'}, receita de 12 meses ${rbtP > 0 ? 'do Perfil' : 'estimada em 12 × a parcela'}: ${money(rbt)}, alíquota nominal ${pctTxt(nom)}, efetiva ${pctTxt(out.das)}`);
-  } else return null;
-  nt.push('ISS: alíquota do seu município (mantida)');
-  return {out, nt, nk};
-}
+let socLogT;
+$('#sSoc').addEventListener('input', async e => { const k = e.target.dataset.sf; if (!k) return; const L = socios().map(x => ({...x})), i = +e.target.dataset.i; L[i][k] = k === 'cpf' ? digits(e.target.value) : e.target.value; await salvaSocios(L); socTot(); clearTimeout(socLogT); socLogT = setTimeout(() => logEv('perfil', `Sócios atualizados: ${L.map(x => `${x.nome || 'sócio'} ${pctTxt(pct(x.pct))}`).join(', ')}`), 2500); });
+$('#sSoc').addEventListener('change', e => { if (e.target.dataset.sf === 'cpf' && e.target.value && !docOk(digits(e.target.value))) toast('CPF do sócio inválido: confira.'); });
+$('#sSoc').addEventListener('click', async e => { const b = e.target.closest('[data-sdel]'); if (!b) return; const L = socios().map(x => ({...x})), [x] = L.splice(+b.dataset.sdel, 1); await salvaSocios(L); await logEv('perfil', `Sócio removido: ${x.nome || 'sem nome'}`); renderSocios(); });
+$('#sSocAdd').addEventListener('click', async () => { const L = socios().map(x => ({...x})); L.push({nome: '', cpf: '', pct: '', pro: ''}); await salvaSocios(L); renderSocios(); $('#sSoc').querySelector(`[data-sf="nome"][data-i="${L.length - 1}"]`).focus(); });
+$('#sDesp').addEventListener('input', async e => { await salvaSocios(socios(), e.target.value); });
 function simLer() { const f = $('#fSim').elements; return {cli: f.cli.value.trim(), obj: f.obj.value.trim(), pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value}; }
 function renderSim() {
-  if (!$('#sSoc').children.length) renderSocios();
   const f = $('#fSim').elements; if (!f.trib.dataset.ok) { simNotas = {}; simBox(); f.trib.dataset.ok = 1; f.repassa.checked = !!S.perfil.tribRepassa; $('#sRfbNota').innerHTML = ''; }
   $('#s_clis').innerHTML = S.clientes.map(c => `<option value="${esc(c.nome)}">`).join('');
   $('#s_tribHint').textContent = Math.abs(pct(f.trib.value) - simSoma()) >= .01 ? `Total digitado (soma dos marcados: ${pctTxt(simSoma())})` : 'Soma dos marcados';
   const v = simLer();
-  if (!(v.pv > 0) || !(v.n >= 1) || v.n > 120) { $('#sDist').innerHTML = ''; $('#sStats').innerHTML = ''; $('#sBody').innerHTML = '<div class="empty">Informe o valor dos honorários e o nº de parcelas (1 a 120).</div>'; $('#sCriar').disabled = $('#sCopiar').disabled = true; return; }
+  if (!(v.pv > 0) || !(v.n >= 1) || v.n > 120) { $('#sStats').innerHTML = ''; $('#sBody').innerHTML = '<div class="empty">Informe o valor dos honorários e o nº de parcelas (1 a 120).</div>'; $('#sCriar').disabled = $('#sCopiar').disabled = true; return; }
   $('#sCriar').disabled = $('#sCopiar').disabled = false;
   const r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc), ult = r.linhas.at(-1).parc;
   $('#sStats').innerHTML = `<div class="stat"><span>Parcela${r.fat > 1 ? ' (com tributos)' : ''}</span><b class="okc">${v.n}× ${money(r.parcCli)}</b><small>${Math.abs(ult - r.pmt) >= .01 ? `última de ${money(round2(ult * r.fat))}` : v.i ? `juros de ${pctTxt(v.i)} por parcela` : 'sem juros'}</small></div>
@@ -2549,7 +2528,6 @@ function renderSim() {
     <div style="overflow-x:auto"><table class="rtab clk"><thead><tr><th>Parcelas</th><th class="num">Valor da parcela</th><th class="num">Total a cobrar</th><th class="num">Juros</th><th class="num">Tributos</th><th class="num">Líquido</th></tr></thead><tbody>
     ${rapida.map(x => `<tr data-simn="${x.n}" tabindex="0"${x.n === v.n ? ' style="font-weight:700"' : ''}><td>${x.n}×</td><td class="num">${money(x.parcCli)}</td><td class="num">${money(x.cobrado)}</td><td class="num">${money(x.juros)}</td><td class="num">${money(x.trib)}</td><td class="num">${money(x.liq)}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint">Simulação interna, sem valor de proposta. Os tributos são estimativas da aba Tributação.</p>`;
-  $('#sDist').innerHTML = distHTML(r.cobrado, v.n, `sobre ${money(r.cobrado)} em ${v.n} ${v.n > 1 ? 'meses' : 'mês'}`, v.a);
 }
 $('#sTribBox').addEventListener('input', e => { if (e.target.matches('[data-sa]')) { simNotas[e.target.dataset.sa] = 'Alíquota informada por você nesta simulação.'; const c = document.querySelector(`#sTbGrid [data-sk="${e.target.dataset.sa}"]`); if (pct(e.target.value) > 0) c.checked = true; } if (e.target.matches('[data-sa],[data-sk]')) $('#s_trib').value = String(simSoma()).replace('.', ','); });
 $('#sTribBox').addEventListener('change', e => { if (e.target.matches('[data-sk]')) { $('#s_trib').value = String(simSoma()).replace('.', ','); renderSim(); } });
@@ -2579,7 +2557,6 @@ $('#sCsv').addEventListener('click', async () => {
     ...L.map(l => [l.nome, n2(l.aliq), l.soma ? 'Sim' : 'Não', n2(r.total * l.aliq / 100), n2(r.pmt * l.aliq / 100), l.nota]),
     ['Total', n2(simSoma()), '', n2(r.total * simSoma() / 100), n2(r.pmt * simSoma() / 100), ''],
     ...(r.fat > 1 ? [[], ['O QUE O CLIENTE PODE REAPROVEITAR (estimativa)'], ['Tributos repassados pagos pelo cliente (R$)', n2(C.rep)], ['Empresa no regime regular: crédito de CBS + IBS, liberado só após o pagamento (extinção) do tributo da operação (R$)', n2(C.credCbs)], ['Empresa no Lucro Real: redução de IRPJ/CSLL até 34% (R$)', n2(C.dedPJ)], ['Pessoa física (honorários de ação judicial com rendimento tributável): até (R$)', n2(C.dedPF)]] : []),
-    ...(() => { const D = distLucro(r.cobrado, v.n, v.a); return D.cpf ? [] : [[], ['DISTRIBUIÇÃO DE LUCRO (estimativa)'], ['Lucro distribuível (R$)', n2(D.lucro)], ['Isento sem escrituração (R$)', n2(D.isento)], ['Sócio', '%', 'Lucro (R$)', 'Isento (R$)', 'Por mês (R$)', 'IR na fonte 10% (R$)'], ...D.por.map(x => [x.nome, n2(x.pct), n2(x.v), n2(x.isento), n2(x.mes), n2(x.irrf)])]; })(),
     [], ['PARCELAS'], ['Nº', 'Vencimento', 'Parcela (R$)', 'Juros (R$)', 'Amortização (R$)', 'Saldo dos honorários (R$)'],
     ...r.linhas.map(l => [`${l.k}/${v.n}`, l.venc ? br(l.venc) : '', n2(l.parc * r.fat), n2(l.jur), n2(l.amort), n2(l.saldo)]),
     [], ['Simulação interna, sem valor de proposta. Tributos estimados: confirme com seu contador.']];
@@ -2788,15 +2765,16 @@ function novidadeCPF() {
   $('#overlay').querySelector('[data-close]').addEventListener('click', () => { try { localStorage.setItem(NK, '1'); } catch {} });
 }
 // splash com todas as novidades recentes (uma vez por pacote de novidades)
-const NOVK = 'lexpay.novidades.136';
+const NOVK = 'lexpay.novidades.139';
 function novidades() {
   const itens = [
     ['Simulador de honorários', 'Nova aba para precificar: valor, nº de parcelas, juros por parcela (Price ou simples) e os mesmos tributos da aba Tributação, com o líquido para você e comparação de parcelas.'],
     ['Proposta, impressão e planilha', 'No Simulador: <b>Transformar em proposta (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['Aba Sócios e lucro no Balanço', 'Nova aba <b>Sócios</b> (nome, CPF, participação e pró-labore). A <b>distribuição de lucro</b> saiu do Simulador e agora fica no <b>Balanço</b>, com as entradas e despesas reais do período.'],
     ['Backup automático a cada 5 dias', 'Com a pasta de cópias escolhida no Perfil, um backup datado vai para a pasta <b>Backups</b> a cada 5 dias. Sem pasta, o Lex Pay avisa e permite baixar.'],
-    ['Perfil da empresa (CNPJ)', 'Regime tributário, receita de 12 meses com a alíquota efetiva do Simples, ISS e sócios com o percentual, direto no Perfil.'],
+    ['Perfil da empresa (CNPJ)', 'Regime tributário, receita de 12 meses com a alíquota efetiva do Simples, e ISS, direto no Perfil.'],
     ['Cliente: histórico e termo', 'Ao abrir o cliente: botão <b>Histórico</b> com tudo o que foi lançado e alterado, e <b>Emitir termo de confissão de dívida</b>.'],
     ['Janelas mais seguras', 'Janelas abertas só fecham pelo botão <b>Fechar</b>: clicar fora, a tecla Esc ou o voltar do navegador/celular não fecham nem trocam de aba.'],
     ['Destaque dos tributos no boleto', 'Todo boleto mostra o <b>valor aproximado dos tributos</b> (Lei 12.741/2012): com repasse, o valor sem tributos, cada tributo e o valor com tributos.'],
