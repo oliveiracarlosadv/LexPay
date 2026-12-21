@@ -361,6 +361,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     <div class="filters">
       <input id="hBusca" type="search" placeholder="Buscar no histórico" aria-label="Buscar no histórico">
       <select id="hTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option><option value="emissao">Boletos emitidos</option><option value="pagamento">Pagamentos</option><option value="recibo">Recibos</option><option value="contrato">Contratos</option><option value="saida">Saídas</option><option value="relatorio">Balanços</option><option value="cobranca">Carnês</option><option value="cliente">Clientes</option><option value="perfil">Perfil e backup</option></select>
+      <button class="btn" type="button" id="hPrint">Imprimir</button>
     </div>
     <div id="histList" class="hist"></div>
   </section>
@@ -876,7 +877,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.52 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.53 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -995,7 +996,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.52';
+const APP_VER = '1.53';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1713,6 +1714,28 @@ function renderCli() {
   el.innerHTML = '<div class="list">' + list.map(c => { const ab = S.cobrancas.filter(x => x.clienteId === c.id).flatMap(x => x.parcelas).filter(p => !p.pago).reduce((s, p) => s + Number(p.valor), 0);
     return `<div class="row" data-cli="${esc(c.id)}" tabindex="0" role="button"><div><div class="t">${esc(c.nome)}${c.fixo ? '<span class="fixo">FIXO</span>' : ''}</div><div class="s">${esc([c.doc && fmtDoc(c.doc), c.telefone].filter(Boolean).join(' · ') || 'Sem documento')}</div></div><div class="r"><div class="t">${money(ab)}</div><div class="s">em aberto</div></div></div>`; }).join('') + '</div>';
 }
+// impressão em papel timbrado (dados e logo do Perfil), em um quadro oculto
+function timbreHTML(P0 = S.perfil) {
+  return `<div class="tb">${P0.logo ? `<img src="${esc(P0.logo)}" alt="">` : ''}<div style="flex:1;${P0.logo ? '' : 'text-align:center'}"><div class="nm">${esc(P0.razao || '')}</div><div class="dd">${esc([P0.responsavel && P0.responsavel !== P0.razao ? P0.responsavel : '', consOf(P0), docLabel(P0.doc)].filter(Boolean).join(' · '))}<br>${esc(endOf(P0))}${P0.telefone || P0.email ? '<br>' + esc([P0.telefone, P0.email].filter(Boolean).join(' · ')) : ''}</div></div></div>`;
+}
+function imprimirTimbrado(titulo, sub, corpo) {
+  const P0 = S.perfil, fr = document.createElement('iframe'); fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+  const d = fr.contentDocument; d.open(); d.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(titulo)}</title><style>
+    @page{size:A4;margin:14mm}body{font:12px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1b16;margin:0}
+    .tb{display:flex;align-items:center;gap:14px;padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid #A8832F}.tb img{max-height:60px;max-width:150px;object-fit:contain}.tb .nm{font-size:17px;font-weight:700}.tb .dd{font-size:11px}
+    h1{font-size:17px;margin:6px 0 2px}.sub{color:#555;margin:0 0 10px}.dt{text-align:right;font-size:11px;margin:0}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #ddd5c0;vertical-align:top}th{background:#f6f1e3;font-size:11px}tr{page-break-inside:avoid}td.h{white-space:nowrap;width:92px}td.t{white-space:nowrap;width:90px}
+  </style></head><body>${timbreHTML(P0)}<p class="dt">${esc([P0.cidade, P0.uf].filter(Boolean).join('/'))}${P0.cidade ? ', ' : ''}${dataExt(today())}</p><h1>${esc(titulo)}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}${corpo}</body></html>`); d.close();
+  const go = () => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 1500); };
+  const im = d.images[0]; if (im && !im.complete) im.onload = im.onerror = go; else setTimeout(go, 150);
+}
+const histTabela = L => `<table><thead><tr><th>Data e hora</th><th>Tipo</th><th>Registro</th></tr></thead><tbody>${L.map(h => { const d = new Date(h.ts); return `<tr><td class="h">${br(ymd(d))} ${pad2(d.getHours())}:${pad2(d.getMinutes())}</td><td class="t">${esc(TIPOS[h.tipo] || h.tipo)}</td><td>${esc(h.texto)}</td></tr>`; }).join('')}</tbody></table>`;
+$('#hPrint').addEventListener('click', () => {
+  const q = ($('#hBusca').value || '').toLowerCase().trim(), t = $('#hTipo').value;
+  const L = [...S.historico].filter(h => (!t || h.tipo === t) && (!q || (h.texto || '').toLowerCase().includes(q))).sort((a, b) => b.ts.localeCompare(a.ts));
+  if (!L.length) { toast('Nada para imprimir com esse filtro.'); return; }
+  imprimirTimbrado('Histórico', `${L.length} registro${L.length > 1 ? 's' : ''}${t ? ' · ' + esc($('#hTipo').selectedOptions[0].text) : ''}${q ? ` · busca: “${esc(q)}”` : ''}`, histTabela(L));
+});
 function renderHist() {
   const q = ($('#hBusca').value || '').toLowerCase().trim(), t = $('#hTipo').value, el = $('#histList');
   const list = [...S.historico].filter(h => (!t || h.tipo === t) && (!q || (h.texto || '').toLowerCase().includes(q))).sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 400);
@@ -1910,8 +1933,9 @@ function cliForm(c = {}, onSaved) {
       let day = '', out = '';
       for (const h of L) { const d = new Date(h.ts), dk = ymd(d); if (dk !== day) { day = dk; out += `<div class="day">${dk === today() ? 'Hoje' : br(dk)}</div>`; }
         out += `<div class="ev"><time>${pad2(d.getHours())}:${pad2(d.getMinutes())}</time><div>${esc(h.texto)}</div><div class="r"><span class="pill ${h.tipo === 'pagamento' ? 'ok' : 'open'}">${esc(TIPOS[h.tipo] || h.tipo)}</span></div></div>`; }
-      box.innerHTML = `<div class="pagobox" style="margin-top:12px"><h3 style="margin-top:0">Histórico de ${esc(c.nome || 'cliente')}</h3><p class="hint" style="margin-top:0">${L.length ? `${L.length} registro${L.length > 1 ? 's' : ''}: cadastro e alterações, cobranças, boletos, pagamentos, recibos, contratos e exclusões.` : 'Nenhum registro ainda.'}</p>${L.length ? `<div class="hist">${out}</div><div class="actions" style="margin-top:10px"><button class="btn sm" type="button" id="cHistCsv">Exportar histórico (Excel / CSV)</button></div>` : ''}</div>`;
+      box.innerHTML = `<div class="pagobox" style="margin-top:12px"><h3 style="margin-top:0">Histórico de ${esc(c.nome || 'cliente')}</h3><p class="hint" style="margin-top:0">${L.length ? `${L.length} registro${L.length > 1 ? 's' : ''}: cadastro e alterações, cobranças, boletos, pagamentos, recibos, contratos e exclusões.` : 'Nenhum registro ainda.'}</p>${L.length ? `<div class="hist">${out}</div><div class="actions" style="margin-top:10px"><button class="btn sm" type="button" id="cHistPrint">Imprimir histórico</button><button class="btn sm" type="button" id="cHistCsv">Exportar histórico (Excel / CSV)</button></div>` : ''}</div>`;
       $('#cHist').textContent = 'Ocultar histórico'; box.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      $('#cHistPrint')?.addEventListener('click', () => imprimirTimbrado(`Histórico do cliente: ${c.nome || ''}`, `${L.length} registro${L.length > 1 ? 's' : ''}${c.doc ? ' · ' + esc(docLabel(c.doc)) : ''}`, histTabela(L)));
       $('#cHistCsv')?.addEventListener('click', async () => { const rows = [['HISTÓRICO DO CLIENTE - ' + (c.nome || '')], ['Data', 'Hora', 'Tipo', 'Registro'], ...L.map(h => { const d = new Date(h.ts); return [br(ymd(d)), `${pad2(d.getHours())}:${pad2(d.getMinutes())}`, TIPOS[h.tipo] || h.tipo, h.texto]; })]; if (await saveBlob(`Historico - ${safeName(c.nome, 60)}.csv`, csv(rows), 'text/csv')) toast('Planilha salva (abre no Excel)'); });
     });
     $('#cTermoBox').addEventListener('click', e => { const b = e.target.closest('[data-termo]'); if (b) abrirTermo(b.dataset.termo); });
@@ -2968,6 +2992,7 @@ function novidades(todas) {
     ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Gerar proposta de honorários (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['1.53', 'Imprimir o histórico', 'Na aba <b>Histórico</b> e no histórico de cada cliente, botão <b>Imprimir</b> em papel timbrado, com os dados e o logo do Perfil (respeita a busca e o filtro).'],
     ['1.50', 'Proposta de honorários completa', 'Botão <b>Gerar proposta de honorários</b> no Simulador: cabeçalho com logo, <b>valor final</b> em destaque, parcelas com os <b>juros de parcelamento</b>, <b>prazo de validade</b> (você escolhe os dias) e campos de <b>assinatura</b> e aceite (o cliente pode responder <b>ACEITO</b> pelo WhatsApp ou pelo canal em que recebeu).'],
     ['1.49', 'Simulação em papel timbrado', 'A impressão do Simulador sai em <b>papel timbrado</b>, com logo, nome, conselho, documento, endereço, telefone e e-mail do Perfil.'],
     ['1.48', 'XML para nota fiscal (NFS-e)', 'Na aba Tributação, botão <b>XML para NFS-e</b>: gera os arquivos de cada pagamento no <b>padrão nacional</b> e em <b>lote RPS</b>, para importar no emissor da prefeitura.'],
