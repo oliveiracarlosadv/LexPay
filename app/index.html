@@ -381,7 +381,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     </div>
     <p class="hint" style="margin:-6px 0 14px">Tributos estimados = entradas × alíquota total da aba <a href="#tributacao">Tributação</a> (a mesma das cobranças). Lance os impostos pagos (DAS, DARF, GPS, ISS) como saída na categoria “Impostos e taxas”. É uma estimativa para controle: confirme com seu contador.</p>
     <div class="stats s6" id="rStats"></div>
-    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="rCsv" type="button">Exportar planilha (Excel / CSV)</button><button class="btn" id="rPdf" type="button">Balanço em PDF</button></div>
+    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="rXlsx" type="button">Exportar em planilha do Excel</button><button class="btn" id="rCsv" type="button">Exportar em CSV</button><button class="btn" id="rPdf" type="button">Exportar em PDF</button><button class="btn" id="rLivro" type="button" title="Livro Caixa no modelo exigido pela Receita Federal, para o contador">Livro Caixa (Receita Federal)</button><button class="btn" id="rLivroCsv" type="button">Livro Caixa em planilha do Excel</button></div>
     <div id="rBody"></div>
     <div class="card" id="rDist" style="margin-top:16px"></div>
   </section>
@@ -741,6 +741,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Balanço por cliente:</b> lançado, recebido no período, recebido no total, em aberto e em atraso. Clique no cliente para filtrar.</li>
 <li><b>Mês a mês:</b> entradas, saídas, impostos pagos, impostos estimados e resultado.</li>
 <li><b>Entradas</b> são os pagamentos do período. Clique para abrir o carnê; <b>Excluir</b> (dois cliques) desfaz o pagamento.</li>
+<li><b>Livro Caixa (Receita Federal):</b> imprime ou salva em PDF o Livro Caixa do período, em papel timbrado: identificação do contribuinte, lançamentos em ordem cronológica (data, documento, histórico, pagador ou beneficiário com CPF/CNPJ, natureza, entrada, saída e saldo), resumo mensal com rendimentos de pessoa física e de pessoa jurídica (base do carnê-leão), despesas e impostos, e termo de encerramento com assinatura. <b>Livro Caixa em planilha</b> gera o mesmo conteúdo para o contador. Nas saídas, informe quem recebeu e o CPF/CNPJ.</li>
 <li><b>Saídas</b> são as despesas lançadas em <b>+ Lançar saída (despesa)</b>. Lance os impostos pagos (DAS, DARF, GPS, ISS) em <b>Impostos e taxas</b>: eles abatem a provisão.</li>
 <li>A alíquota dos tributos é a mesma da aba <b>Tributação</b> (botão <b>Ver tributos</b>). Com CNPJ, o regime tributário é escolhido aqui ou na aba Tributação.</li>
 <li>Clique em <b>Exportar planilha (Excel / CSV)</b> para o contador ou em <b>Balanço em PDF</b> para guardar ou imprimir.</li>
@@ -877,7 +878,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.53 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.56 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -996,7 +997,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.53';
+const APP_VER = '1.56';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1724,7 +1725,7 @@ function imprimirTimbrado(titulo, sub, corpo) {
     @page{size:A4;margin:14mm}body{font:12px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1d1b16;margin:0}
     .tb{display:flex;align-items:center;gap:14px;padding-bottom:8px;margin-bottom:10px;border-bottom:2px solid #A8832F}.tb img{max-height:60px;max-width:150px;object-fit:contain}.tb .nm{font-size:17px;font-weight:700}.tb .dd{font-size:11px}
     h1{font-size:17px;margin:6px 0 2px}.sub{color:#555;margin:0 0 10px}.dt{text-align:right;font-size:11px;margin:0}
-    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #ddd5c0;vertical-align:top}th{background:#f6f1e3;font-size:11px}tr{page-break-inside:avoid}td.h{white-space:nowrap;width:92px}td.t{white-space:nowrap;width:90px}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:5px 6px;border-bottom:1px solid #ddd5c0;vertical-align:top}th{background:#f6f1e3;font-size:10.5px}td{font-size:10.5px}tr{page-break-inside:avoid}td.h{white-space:nowrap;width:92px}td.t{white-space:nowrap;width:90px}
   </style></head><body>${timbreHTML(P0)}<p class="dt">${esc([P0.cidade, P0.uf].filter(Boolean).join('/'))}${P0.cidade ? ', ' : ''}${dataExt(today())}</p><h1>${esc(titulo)}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}${corpo}</body></html>`); d.close();
   const go = () => { fr.contentWindow.focus(); fr.contentWindow.print(); setTimeout(() => fr.remove(), 1500); };
   const im = d.images[0]; if (im && !im.complete) im.onload = im.onerror = go; else setTimeout(go, 150);
@@ -2858,10 +2859,12 @@ function saidaForm(s = {}) {
     <div class="f c2"><label for="s_valor">Valor (R$) <em>*</em></label><input id="s_valor" name="valor" inputmode="decimal" value="${esc(s.valor ? Number(s.valor).toFixed(2).replace('.', ',') : '')}"></div>
     <div class="f c2"><label for="s_cat">Categoria</label><input id="s_cat" name="categoria" list="cats" value="${esc(s.categoria || '')}" placeholder="Ex.: Aluguel"><datalist id="cats">${['Aluguel', 'Água, luz e internet', 'Impostos e taxas', 'Anuidade do conselho', 'Custas e despesas processuais', 'Salários e encargos', 'Contador', 'Software e assinaturas', 'Material de escritório', 'Transporte', 'Marketing', 'Outros'].map(c => `<option value="${c}">`).join('')}</datalist></div>
     <div class="f"><label for="s_desc">Descrição <em>*</em></label><input id="s_desc" name="descricao" value="${esc(s.descricao || '')}" placeholder="Ex.: Aluguel da sala - dezembro"></div>
+    <div class="f c3"><label for="s_benef">Pago a (nome)</label><input id="s_benef" name="benef" value="${esc(s.benef || '')}" placeholder="Opcional: fornecedor ou beneficiário"></div>
+    <div class="f c3"><label for="s_bdoc">CPF/CNPJ de quem recebeu</label><input id="s_bdoc" name="bdoc" inputmode="numeric" value="${esc(s.bdoc ? fmtDoc(s.bdoc) : '')}" placeholder="Opcional, ajuda o contador"></div>
   </div><div class="actions"><button class="btn pri" type="submit">Salvar saída</button>${s.id ? '<button class="btn danger" type="button" id="sDel">Excluir</button>' : ''}</div></form>`);
   if (s.id) armDelete($('#sDel'), async () => { closeSheet(); await del('sai', s.id); await logEv('saida', `Saída excluída: ${s.descricao} (${money(s.valor)})`); renderRel(); toast('Saída excluída'); });
   $('#fSai').addEventListener('submit', async e => {
-    e.preventDefault(); const f = e.target.elements, o = {...s, id: s.id || uid(), data: f.data.value, valor: parseMoney(f.valor.value), categoria: f.categoria.value.trim(), descricao: f.descricao.value.trim()};
+    e.preventDefault(); const f = e.target.elements, o = {...s, id: s.id || uid(), data: f.data.value, valor: parseMoney(f.valor.value), categoria: f.categoria.value.trim(), descricao: f.descricao.value.trim(), benef: f.benef.value.trim(), bdoc: digits(f.bdoc.value)};
     if (!o.data || !(o.valor > 0) || !o.descricao) { toast('Preencha data, valor e descrição.'); return; }
     await put('sai', o); await logEv('saida', `${s.id ? 'Saída alterada' : 'Saída lançada'}: ${o.descricao} (${money(o.valor)}, ${br(o.data)})`); closeSheet(); renderRel(); toast('Saída salva');
   });
@@ -2897,17 +2900,69 @@ async function relBlob(d) {
   return doc.output('blob');
 }
 const relNome = (d, ext) => `Balanco financeiro ${br(d.de).replace(/\//g, '-')} a ${br(d.ate).replace(/\//g, '-')}${d.cliId ? ' - ' + safeName(d.cliNome, 50) : ''}.${ext}`;
+// Livro Caixa no modelo da Receita Federal: lançamentos em ordem cronológica, com CPF/CNPJ, natureza, saldo, resumo mensal e termo de encerramento
+const IMP_RE = /impost|tribut|taxa|das\b|iss|darf|gps|inss/i;
+function livroDados() {
+  const r = relRange(); if (!r) { toast('Escolha um período válido.'); return null; }
+  const d = relDados(...r, ''), pf = S.perfil, cpf = ehCPFt(pf);
+  const L = [...d.ent.map(x => { const dd = digits((cliOf(x.cliId) || {}).doc || ''); return {data: x.data, doc: x.num, hist: `Recebimento de honorários - ${x.servico} - ${/^Mensal/.test(x.parcela) ? 'mensalidade ' + x.parcela.replace(/^Mensal\.\s*/, '') : 'parcela ' + x.parcela}`, nome: x.cliente, id: dd ? fmtDoc(dd) : '', nat: dd.length === 14 ? 'Rendimento recebido de PJ' : 'Rendimento recebido de PF', ent: x.valor, sai: 0}; }),
+    ...d.sai.map(x => ({data: x.data, doc: '', hist: x.descricao + (x.categoria ? ` (${x.categoria})` : ''), nome: x.benef || '', id: x.bdoc ? fmtDoc(x.bdoc) : '', nat: IMP_RE.test((x.categoria || '') + ' ' + x.descricao) ? 'Imposto / contribuição pago' : cpf ? 'Despesa (livro-caixa)' : 'Despesa operacional', ent: 0, sai: x.valor}))]
+    .sort((a, b) => a.data.localeCompare(b.data) || b.ent - a.ent);
+  let saldo = 0; L.forEach(x => { saldo = round2(saldo + x.ent - x.sai); x.saldo = saldo; });
+  const M = {}; L.forEach(x => { const m = M[x.data.slice(0, 7)] ||= {pf: 0, pj: 0, desp: 0, imp: 0}; if (x.ent) m[/PJ/.test(x.nat) ? 'pj' : 'pf'] += x.ent; else m[/Imposto/.test(x.nat) ? 'imp' : 'desp'] += x.sai; });
+  const mes = Object.keys(M).sort().map(k => ({k, ...Object.fromEntries(Object.entries(M[k]).map(([a, v]) => [a, round2(v)]))}));
+  const T = mes.reduce((t, m) => ({pf: t.pf + m.pf, pj: t.pj + m.pj, desp: t.desp + m.desp, imp: t.imp + m.imp}), {pf: 0, pj: 0, desp: 0, imp: 0});
+  return {r, d, pf, cpf, L, mes, T: Object.fromEntries(Object.entries(T).map(([a, v]) => [a, round2(v)]))};
+}
+const mesNome = k => { const [y, m] = k.split('-'); return `${MESES[+m - 1]}/${y}`; };
+$('#rLivro').addEventListener('click', () => {
+  const X = livroDados(); if (!X) return; const {r, pf, cpf, L, mes, T} = X;
+  if (!L.length) { toast('Nenhum lançamento no período.'); return; }
+  const pr = profOf(pf), base = cpf ? 'Pessoa física: escrituração do livro-caixa para o carnê-leão (art. 68 do RIR/2018, Decreto 9.580/2018). Rendimentos recebidos de pessoa física entram no carnê-leão mensal; os recebidos de pessoa jurídica têm IR retido na fonte e vão para a declaração anual.'
+    : /^simples/.test(pf.impRegimeK || '') ? 'Simples Nacional: livro-caixa com toda a movimentação financeira e bancária (LC 123/2006, art. 26, § 2º).' : 'Lucro Presumido: livro-caixa com toda a movimentação financeira, inclusive bancária (art. 600 do RIR/2018, Decreto 9.580/2018).';
+  const n2 = v => v ? money(v) : '';
+  const corpo = `<table style="margin-bottom:10px"><tbody>
+      <tr><th style="width:170px">Contribuinte</th><td>${esc(pf.razao || '')}${pf.responsavel && pf.responsavel !== pf.razao ? ' · ' + esc(pf.responsavel) : ''}</td></tr>
+      <tr><th>CPF / CNPJ</th><td>${esc(docLabel(pf.doc))}</td></tr>
+      <tr><th>Atividade / ocupação</th><td>${esc([pr ? pr[0] : '', consOf(pf)].filter(Boolean).join(' · ') || '—')}</td></tr>
+      <tr><th>Regime</th><td>${esc(tribRegimeNome(pf))}</td></tr>
+      <tr><th>Endereço</th><td>${esc(endOf(pf))}</td></tr>
+      <tr><th>Período</th><td>${br(r[0])} a ${br(r[1])}</td></tr></tbody></table>
+    <h2 style="font-size:14px;margin:12px 0 4px">1. Lançamentos (ordem cronológica)</h2>
+    <table><thead><tr><th>Data</th><th>Nº doc.</th><th>Histórico</th><th>Pagador / beneficiário</th><th>CPF/CNPJ</th><th>Natureza</th><th style="text-align:right">Entrada</th><th style="text-align:right">Saída</th><th style="text-align:right">Saldo</th></tr></thead><tbody>
+    ${L.map(x => `<tr><td class="h">${br(x.data)}</td><td>${esc(x.doc)}</td><td>${esc(x.hist)}</td><td>${esc(x.nome)}</td><td style="white-space:nowrap">${esc(x.id)}</td><td>${esc(x.nat)}</td><td style="text-align:right;white-space:nowrap">${n2(x.ent)}</td><td style="text-align:right;white-space:nowrap">${n2(x.sai)}</td><td style="text-align:right;white-space:nowrap">${money(x.saldo)}</td></tr>`).join('')}
+    <tr><th colspan="6">Totais do período</th><th style="text-align:right">${money(T.pf + T.pj)}</th><th style="text-align:right">${money(T.desp + T.imp)}</th><th style="text-align:right">${money(round2(T.pf + T.pj - T.desp - T.imp))}</th></tr></tbody></table>
+    <h2 style="font-size:14px;margin:14px 0 4px">2. Resumo mensal${cpf ? ' (base para o carnê-leão)' : ''}</h2>
+    <table><thead><tr><th>Mês</th><th style="text-align:right">Rendimentos de PF</th><th style="text-align:right">Rendimentos de PJ</th><th style="text-align:right">Despesas</th><th style="text-align:right">Impostos pagos</th><th style="text-align:right">Resultado</th></tr></thead><tbody>
+    ${mes.map(m => `<tr><td>${mesNome(m.k)}</td><td style="text-align:right">${money(m.pf)}</td><td style="text-align:right">${money(m.pj)}</td><td style="text-align:right">${money(m.desp)}</td><td style="text-align:right">${money(m.imp)}</td><td style="text-align:right">${money(round2(m.pf + m.pj - m.desp - m.imp))}</td></tr>`).join('')}
+    <tr><th>Total</th><th style="text-align:right">${money(T.pf)}</th><th style="text-align:right">${money(T.pj)}</th><th style="text-align:right">${money(T.desp)}</th><th style="text-align:right">${money(T.imp)}</th><th style="text-align:right">${money(round2(T.pf + T.pj - T.desp - T.imp))}</th></tr></tbody></table>
+    <p style="font-size:11px;margin-top:10px">${esc(base)} Só são dedutíveis as despesas necessárias à atividade, com comprovante (nota fiscal ou recibo com CPF/CNPJ). Confira com o seu contador.</p>
+    <h2 style="font-size:14px;margin:16px 0 4px">3. Termo de encerramento</h2>
+    <p>Este Livro Caixa contém ${L.length} lançamento${L.length > 1 ? 's' : ''}, de ${br(r[0])} a ${br(r[1])}, com entradas de ${money(T.pf + T.pj)} e saídas de ${money(T.desp + T.imp)}. Declaro que os lançamentos correspondem à movimentação do período e que os comprovantes ficam à disposição da Receita Federal pelo prazo legal.</p>
+    <div style="margin-top:46px;text-align:center"><div style="border-top:1px solid #000;width:320px;margin:0 auto;padding-top:4px"><b>${esc(pf.responsavel || pf.razao || '')}</b><br>${esc([consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '))}</div></div>`;
+  imprimirTimbrado(`Livro Caixa · ${br(r[0])} a ${br(r[1])}`, '', corpo);
+  logEv('relatorio', `Livro Caixa de ${br(r[0])} a ${br(r[1])} impresso (${L.length} lançamentos)`);
+});
+$('#rLivroCsv').addEventListener('click', async () => {
+  const X = livroDados(); if (!X) return; const {r, pf, L, mes, T} = X, n2 = v => Number(v || 0).toFixed(2).replace('.', ',');
+  if (!L.length) { toast('Nenhum lançamento no período.'); return; }
+  const rows = [['LIVRO CAIXA - ' + (pf.razao || '')], ['CPF/CNPJ', docLabel(pf.doc)], ['Regime', tribRegimeNome(pf)], ['Período', `${br(r[0])} a ${br(r[1])}`], [],
+    ['Data', 'Nº documento', 'Histórico', 'Pagador / beneficiário', 'CPF/CNPJ', 'Natureza', 'Entrada (R$)', 'Saída (R$)', 'Saldo (R$)'],
+    ...L.map(x => [br(x.data), x.doc, x.hist, x.nome, x.id, x.nat, x.ent ? n2(x.ent) : '', x.sai ? n2(x.sai) : '', n2(x.saldo)]),
+    [], ['RESUMO MENSAL'], ['Mês', 'Rendimentos de PF (R$)', 'Rendimentos de PJ (R$)', 'Despesas (R$)', 'Impostos pagos (R$)', 'Resultado (R$)'],
+    ...mes.map(m => [mesNome(m.k), n2(m.pf), n2(m.pj), n2(m.desp), n2(m.imp), n2(m.pf + m.pj - m.desp - m.imp)]), ['Total', n2(T.pf), n2(T.pj), n2(T.desp), n2(T.imp), n2(T.pf + T.pj - T.desp - T.imp)]];
+  if (await saveBlob(`Livro Caixa ${br(r[0]).replace(/\//g, '-')} a ${br(r[1]).replace(/\//g, '-')}.xlsx`, xlsxBlob(rows, 'Livro Caixa'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) { await logEv('relatorio', `Livro Caixa de ${br(r[0])} a ${br(r[1])} exportado em planilha`); toast('Planilha do Livro Caixa salva (abre no Excel)'); }
+});
 $('#rPdf').addEventListener('click', async e => {
-  const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
+  const b = e.currentTarget, r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
   const d = relDados(...r, $('#rCli').value), name = relNome(d, 'pdf'), dest = await prepOne(name, 'Relatório em PDF'); if (!dest) return;
-  const b = e.currentTarget; b.disabled = true;
+  b.disabled = true;
   try { const where = await saveOne(dest, name, await relBlob(d), ['Relatórios']); if (where) { await logEv('relatorio', `Relatório financeiro de ${br(d.de)} a ${br(d.ate)} salvo em ${where}`); toast('Relatório salvo em PDF'); } }
   catch (er) { toast(er && er.message === 'jspdf' ? 'O gerador de PDF não carregou. Verifique a internet.' : 'Não foi possível salvar o relatório.'); }
   finally { b.disabled = false; }
 });
-$('#rCsv').addEventListener('click', async () => {
-  const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
-  const d = relDados(...r, $('#rCli').value), n2 = v => Number(v).toFixed(2).replace('.', ',');
+function relRows(d) {
+  const n2 = v => Number(v).toFixed(2).replace('.', ',');
   const rows = [['Tipo', 'Data', 'Vencimento', 'Dias de atraso', 'Cliente / descrição', 'CPF/CNPJ', 'Serviço / categoria', 'Parcela', 'Nº documento', 'Valor'],
     ...d.ent.map(x => ['Entrada', br(x.data), br(x.venc), '', x.cliente, x.doc, x.servico, x.parcela, x.num, n2(x.valor)]),
     ...d.sai.map(x => ['Saída', br(x.data), '', '', x.descricao, '', x.categoria || '', '', '', n2(-x.valor)]),
@@ -2918,7 +2973,36 @@ $('#rCsv').addEventListener('click', async () => {
     ...d.mensalRes.map(m => [m.mes.split('-').reverse().join('/'), n2(m.ent), n2(m.sai), n2(m.impPagos), n2(m.impEst), n2(m.res), n2(m.liq)]),
     [], ['Total de entradas', '', '', '', '', '', '', '', '', n2(d.tEnt)], ['Total de saídas', '', '', '', '', '', '', '', '', n2(d.tSai)], ['Resultado', '', '', '', '', '', '', '', '', n2(d.res)], ['Total em atraso', '', '', '', '', '', '', '', '', n2(d.tAtr)],
     ['Impostos estimados (' + String(d.aliq).replace('.', ',') + '% ' + (d.regime || '') + ')', '', '', '', '', '', '', '', '', n2(d.est)], ['Impostos já pagos', '', '', '', '', '', '', '', '', n2(d.pagos)], ['Impostos a provisionar', '', '', '', '', '', '', '', '', n2(d.prov)], ['Resultado após impostos', '', '', '', '', '', '', '', '', n2(d.liq)]];
-  if (await saveBlob(relNome(d, 'csv'), csv(rows), 'text/csv')) { await logEv('relatorio', `Planilha do relatório de ${br(d.de)} a ${br(d.ate)} exportada`); toast('Planilha salva (abre no Excel)'); }
+  return rows;
+}
+// planilha do Excel (.xlsx) a partir das mesmas linhas: números viram células numéricas
+function xlsxBlob(rows, aba = 'Planilha') {
+  const xe = v => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const col = n => { let s = ''; n++; while (n) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const W = rows.reduce((m, r) => Math.max(m, r.length), 1), larg = Array.from({length: W}, (_, c) => Math.min(60, Math.max(10, ...rows.map(r => String(r[c] ?? '').length + 2))));
+  const cel = (v, r, c, neg) => { const ref = col(c) + (r + 1), t = String(v ?? '');
+    if (/^-?\d+(,\d+)?$/.test(t) && !/^0\d/.test(t)) return `<c r="${ref}" s="1"><v>${t.replace(',', '.')}</v></c>`;
+    if (!t) return ''; return `<c r="${ref}" t="inlineStr"${neg ? ' s="2"' : ''}><is><t xml:space="preserve">${xe(t)}</t></is></c>`; };
+  const sheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${larg.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => cel(v, ri, ci, r.length === 1 || (ri === 0))).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const X0 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return zipBlob([
+    ['[Content_Types].xml', `${X0}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels', `${X0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml', `${X0}<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${REL}"><sheets><sheet name="${xe(aba).slice(0, 31)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels', `${X0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml', `${X0}<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf numFmtId="164" applyNumberFormat="1"/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml', sheet]
+  ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+$('#rCsv').addEventListener('click', async () => {
+  const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
+  const d = relDados(...r, $('#rCli').value), rows = relRows(d);
+  if (await saveBlob(relNome(d, 'csv'), csv(rows), 'text/csv')) { await logEv('relatorio', `Balanço de ${br(d.de)} a ${br(d.ate)} exportado em CSV`); toast('Arquivo CSV salvo'); }
+});
+$('#rXlsx').addEventListener('click', async () => {
+  const r = relRange(); if (!r) { toast('Escolha um período válido.'); return; }
+  const d = relDados(...r, $('#rCli').value), rows = [['BALANÇO FINANCEIRO - ' + (S.perfil.razao || '')], ['Período', `${br(d.de)} a ${br(d.ate)}`], ...(d.cliNome ? [['Cliente', d.cliNome]] : []), [], ...relRows(d)];
+  if (await saveBlob(relNome(d, 'csv').replace(/\.csv$/, '.xlsx'), xlsxBlob(rows, 'Balanço'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) { await logEv('relatorio', `Balanço de ${br(d.de)} a ${br(d.ate)} exportado em planilha do Excel`); toast('Planilha do Excel salva'); }
 });
 
 // impostos: regime e alíquota estimada (guardados no perfil)
@@ -2992,6 +3076,8 @@ function novidades(todas) {
     ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Gerar proposta de honorários (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['1.56', 'Balanço: Excel, CSV e PDF', 'No Balanço, três botões: <b>Exportar em planilha do Excel</b> (.xlsx, com números prontos para somar), <b>Exportar em CSV</b> e <b>Exportar em PDF</b>.'],
+    ['1.55', 'Livro Caixa para o contador', 'No Balanço: <b>Livro Caixa (Receita Federal)</b> em papel timbrado e em planilha, com lançamentos, CPF/CNPJ, rendimentos de PF e PJ, resumo mensal e termo de encerramento. O botão <b>Balanço em PDF</b> voltou a funcionar.'],
     ['1.53', 'Imprimir o histórico', 'Na aba <b>Histórico</b> e no histórico de cada cliente, botão <b>Imprimir</b> em papel timbrado, com os dados e o logo do Perfil (respeita a busca e o filtro).'],
     ['1.50', 'Proposta de honorários completa', 'Botão <b>Gerar proposta de honorários</b> no Simulador: cabeçalho com logo, <b>valor final</b> em destaque, parcelas com os <b>juros de parcelamento</b>, <b>prazo de validade</b> (você escolhe os dias) e campos de <b>assinatura</b> e aceite (o cliente pode responder <b>ACEITO</b> pelo WhatsApp ou pelo canal em que recebeu).'],
     ['1.49', 'Simulação em papel timbrado', 'A impressão do Simulador sai em <b>papel timbrado</b>, com logo, nome, conselho, documento, endereço, telefone e e-mail do Perfil.'],
