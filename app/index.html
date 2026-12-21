@@ -437,12 +437,18 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
           <div class="f c3"><label for="p_consnum">Número de inscrição</label><input id="p_consnum" name="conselhoNum" placeholder="Ex.: 12.345"></div>
           <div class="f"><span class="lbl" style="font-weight:600">Tributação <em>*</em></span><div class="seg" role="radiogroup" aria-label="Tributação" style="margin:6px 0 0">
             <label><input type="radio" name="cpfTecnico" value="sim"><span><b>CPF técnico</b><small>Pessoa física: imposto pelo carnê-leão</small></span></label>
-            <label><input type="radio" name="cpfTecnico" value="nao"><span><b>CNPJ</b><small>Empresa: regime escolhido no Balanço</small></span></label></div>
+            <label><input type="radio" name="cpfTecnico" value="nao"><span><b>CNPJ</b><small>Empresa: informe o regime abaixo</small></span></label></div>
             <span class="hint">Com CPF técnico, cobranças, termo e Balanço já usam as regras do carnê-leão (IR da pessoa física).</span></div>
           <div class="f" data-cpf><label for="p_faixa">Faixa de tributação padrão <em>*</em></label><select id="p_faixa" name="faixaIR"><option value="">Escolha a sua faixa…</option><option value="0">Isento: até R$ 2.428,80 por mês</option><option value="7.5">7,5%: de R$ 2.428,81 a R$ 2.826,65</option><option value="15">15%: de R$ 2.826,66 a R$ 3.751,05</option><option value="22.5">22,5%: de R$ 3.751,06 a R$ 4.664,68</option><option value="27.5">27,5%: acima de R$ 4.664,68</option><option value="renda">Calcular a alíquota efetiva pela minha renda mensal</option></select><span class="hint">Tabela mensal do IR (carnê-leão). Entra nos tributos das cobranças junto com INSS e ISS (veja a aba Tributação).</span></div>
           <div class="f c3" data-cpf><label for="p_renda">Renda mensal média (R$)</label><input id="p_renda" name="rendaMensal" inputmode="decimal" placeholder="Ex.: 10.000,00"><span class="hint">Tudo o que recebe como pessoa física por mês. Usada no IRPF (cálculo pela renda) e no teto do INSS.</span></div>
           <div class="f c3" data-cpf data-renda><label for="p_livro">Despesas do livro-caixa por mês (R$)</label><input id="p_livro" name="livroCaixa" inputmode="decimal" placeholder="0,00"><span class="hint">Opcional: despesas dedutíveis (aluguel, internet...).</span></div>
           <div class="f" data-cpf><div class="hint" id="p_irCalc" style="font-size:13.5px"></div></div>
+          <div class="f c3" data-cnpj><label for="p_reg">Regime tributário da empresa <em>*</em></label><select id="p_reg" name="impRegimeK"><option value="">Escolha o regime…</option><option value="simples4">Simples Nacional - Anexo IV (advocacia)</option><option value="simples3">Simples Nacional - Anexo III</option><option value="simples5">Simples Nacional - Anexo V</option><option value="presumido">Lucro Presumido</option><option value="outro">Outro (informar a alíquota)</option></select><span class="hint">Advocacia no Simples: Anexo IV.</span></div>
+          <div class="f c3" data-cnpj data-sn><label for="p_rbt">Receita bruta dos últimos 12 meses (RBT12, R$)</label><input id="p_rbt" name="rbt12" inputmode="decimal" placeholder="Ex.: 360.000,00"><span class="hint">Calcula a alíquota efetiva do Simples pela tabela do anexo.</span></div>
+          <div class="f c3" data-cnpj data-aliq><label for="p_aliq">Alíquota efetiva (%) <em>*</em></label><input id="p_aliq" name="impAliq" inputmode="decimal" placeholder="Ex.: 4,5"><span class="hint">Do DAS (Simples) ou a sua alíquota total. Pode ajustar.</span></div>
+          <div class="f c3" data-cnpj data-pres><label for="p_iss">ISS do município (%)</label><input id="p_iss" name="issEmp" inputmode="decimal" placeholder="5"><span class="hint">De 2% a 5%. Em Belém, confira na SEFIN.</span></div>
+          <div class="f" data-cnpj><label for="p_socios">Sócios e participação</label><textarea id="p_socios" name="sociosTxt" rows="3" placeholder="Um por linha: nome; percentual&#10;Ex.: Maria Souza; 60&#10;João Lima; 40"></textarea><span class="hint">Usado na distribuição de lucro (Simulador e Tributação).</span></div>
+          <div class="f" data-cnpj><div class="hint" id="p_empCalc" style="font-size:13.5px"></div></div>
           <div class="f c3"><label for="p_tel">Telefone / WhatsApp</label><input id="p_tel" name="telefone" inputmode="tel" autocomplete="tel"></div>
           <div class="f c3"><label for="p_email">E-mail</label><input id="p_email" name="email" type="email" autocomplete="email"></div>
         </div>
@@ -566,7 +572,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Tributação:</b> marque <b>CPF técnico</b> (profissional pessoa física, imposto de renda pelo carnê-leão) ou <b>CNPJ</b> (empresa). Com CPF técnico, escolha a <b>faixa de tributação padrão</b> do IR:
   <ul><li>Isento (até R$ 2.428,80 por mês), 7,5%, 15%, 22,5% ou 27,5% (acima de R$ 4.664,68), pela tabela mensal do IR; ou</li>
   <li><b>Calcular a alíquota efetiva pela minha renda mensal:</b> informe a <b>renda mensal média</b> e, se quiser, as <b>despesas do livro-caixa</b>. O Lex Pay aplica a tabela progressiva, com a redução da Lei 15.270/2025. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%.</li></ul>
-  A renda mensal também é usada para limitar o INSS ao teto. Sem faixa escolhida, o Perfil não é salvo. Com CNPJ, o regime (Simples Nacional ou Lucro Presumido) é escolhido no Balanço ou na aba Tributação.</li>
+  A renda mensal também é usada para limitar o INSS ao teto. Sem faixa escolhida, o Perfil não é salvo. Com <b>CNPJ</b>, o Perfil pede os <b>dados da empresa</b>: o <b>regime tributário</b> (Simples Nacional Anexo III, IV ou V, Lucro Presumido ou outro), a <b>receita bruta dos últimos 12 meses</b> (o Lex Pay calcula a alíquota efetiva do DAS pela tabela do Simples), o <b>ISS do município</b> (no Presumido) e os <b>sócios com o percentual</b> de cada um (um por linha, "nome; percentual", somando 100%), usados na distribuição de lucro.</li>
 <li><b>Logo:</b> clique em <b>Enviar logo</b> (PNG ou JPG). Ele aparece no boleto, no recibo e no papel timbrado do contrato.</li>
 <li><b>Pix:</b> escolha o <b>tipo da chave</b> (CPF, CNPJ, telefone, e-mail ou aleatória) e digite a <b>chave Pix</b> exatamente como está cadastrada no banco. Confira o tipo: um CPF marcado como “Telefone” gera uma chave errada.</li>
 <li><b>Endereço do escritório:</b> a <b>cidade</b> é obrigatória, porque entra no QR Code Pix.</li>
@@ -769,6 +775,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 
 <details id="m-backup"><summary>19. Backup e restauração</summary>
 <p>O backup é um arquivo <code>Lex Pay backup AAAA-MM-DD.json</code> com <b>tudo</b>: perfil (com logo, QR e tributação), clientes, carnês, pagamentos, histórico e saídas.</p>
+<p><b>Backup automático a cada 5 dias:</b> com a pasta de cópias escolhida no Perfil, o Lex Pay salva sozinho, a cada 5 dias, um backup datado na pasta <b>Backups</b> (os anteriores ficam guardados). Se o navegador pedir autorização ou não houver pasta (como no celular), uma janela avisa e permite salvar na pasta ou baixar o arquivo.</p>
 <ol>
 <li><b>Fazer backup:</b> <b>Perfil › Backup manual › Baixar backup (.json)</b>. Guarde o arquivo em local seguro (Google Drive, e-mail para você mesmo, pen drive).</li>
 <li><b>Restaurar:</b> <b>Perfil › Restaurar backup</b>, escolha o arquivo e confirme em <b>Substituir pelos dados do backup</b>.</li>
@@ -851,7 +858,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.33 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.36 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -959,7 +966,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.33';
+const APP_VER = '1.36';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -989,7 +996,7 @@ function renderDir() {
     acts.innerHTML = '<button type="button" class="btn sm pri" data-dir="pick">Escolher pasta</button>'; st.textContent = 'Cópias automáticas: desligadas'; return;
   }
   const ok = dirPerm === 'granted';
-  info.innerHTML = `<b>Pasta de cópias: ${esc(autoDir.name)}</b><div class="hint">${ok ? 'Ativa. Boletos vão para “Boletos/nome do cliente” e os dados para “Dados” (lexpay-backup.json e planilhas .csv).' : 'O navegador pede sua autorização de novo a cada vez que o Lex Pay é aberto. Toque em “Reconectar pasta”.'}</div>`;
+  info.innerHTML = `<b>Pasta de cópias: ${esc(autoDir.name)}</b><div class="hint">${ok ? `Ativa. Boletos vão para “Boletos/nome do cliente”, os dados para “Dados” (lexpay-backup.json e planilhas .csv) e, a cada 5 dias, um backup datado vai para “Backups”${localStorage.getItem(BK5) ? ` (último: ${br(localStorage.getItem(BK5))})` : ''}.` : 'O navegador pede sua autorização de novo a cada vez que o Lex Pay é aberto. Toque em “Reconectar pasta”.'}</div>`;
   acts.innerHTML = `${ok ? '<button type="button" class="btn sm" data-dir="now">Salvar cópia agora</button>' : '<button type="button" class="btn sm pri" data-dir="perm">Reconectar pasta</button>'}<button type="button" class="btn sm" data-dir="pick">Trocar pasta</button><button type="button" class="btn sm danger" data-dir="off">Desligar</button>`;
   st.textContent = ok ? `Cópias automáticas em: ${autoDir.name}` : 'Cópias automáticas: reconecte a pasta no Perfil';
 }
@@ -1017,7 +1024,34 @@ async function writeBackup(manual) {
     await writeFile(dir, 'parcelas.csv', csv([['Nº documento', 'Cliente', 'Serviço', 'Parcela', 'Vencimento', 'Valor', 'Situação', 'Pago em', 'Boleto emitido em'], ...S.cobrancas.flatMap(c => c.parcelas.map(p => [docNum(c, p), cliOf(c.clienteId)?.nome || '', c.descricao, `${p.n}/${c.parcelas.length}`, br(p.venc), String(Number(p.valor).toFixed(2)).replace('.', ','), ST[status(p)], p.pagoEm ? br(p.pagoEm) : '', p.emitidoEm ? br(p.emitidoEm) : '']))]));
     await writeFile(dir, 'historico.csv', csv([['Data e hora', 'Tipo', 'Descrição'], ...[...S.historico].sort((a, b) => a.ts.localeCompare(b.ts)).map(h => [new Date(h.ts).toLocaleString('pt-BR'), TIPOS[h.tipo] || h.tipo, h.texto])]));
     if (manual) toast(`Cópia salva em ${autoDir.name}/Dados`);
+    await backup5(true);
   } catch { if (manual) toast('Não foi possível gravar na pasta. Reconecte ou escolha outra.'); }
+}
+// backup automático a cada 5 dias: arquivo datado na pasta "Backups" (fica guardado, um a cada 5 dias)
+const BK5 = 'lexpay.bak5', BK5_DIAS = 5;
+const bk5Devido = () => { const u = localStorage.getItem(BK5); return !u || (parseYmd(today()) - parseYmd(u)) / 864e5 >= BK5_DIAS; };
+async function backup5(silencioso) {
+  if (!autoDir || !bk5Devido() || !S.perfil.razao) return false;
+  try {
+    if ((await autoDir.queryPermission({mode: 'readwrite'})) !== 'granted') return false;
+    const dir = await autoDir.getDirectoryHandle('Backups', {create: true});
+    await writeFile(dir, `Lex Pay backup ${today()}.json`, backupJSON());
+    localStorage.setItem(BK5, today()); await logEv('perfil', `Backup automático (a cada ${BK5_DIAS} dias) salvo em ${autoDir.name}/Backups`);
+    if (!silencioso) toast(`Backup automático salvo em ${autoDir.name}/Backups`); else toast('Backup automático de 5 dias salvo');
+    return true;
+  } catch { return false; }
+}
+function avisoBackup5() {
+  if (!S.perfil.razao || !bk5Devido()) return;
+  if (!$('#overlay').hidden) { setTimeout(avisoBackup5, 5000); return; }
+  const u = localStorage.getItem(BK5);
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>Backup automático</h2>
+    <p>${u ? `O último backup automático foi em <b>${br(u)}</b>.` : 'Ainda não há backup automático.'} O Lex Pay faz um backup a cada <b>${BK5_DIAS} dias</b> ${autoDir ? `na pasta <b>${esc(autoDir.name)}/Backups</b>` : 'na pasta de cópias'}.</p>
+    ${autoDir ? '<p class="hint">O navegador pede autorização para gravar na pasta. Clique abaixo para salvar.</p>' : fsOK ? '<p class="hint">Escolha uma pasta de cópias (por exemplo, no Google Drive do computador) para o backup ser salvo sozinho, ou baixe o arquivo agora.</p>' : '<p class="hint">Neste aparelho o backup é baixado como arquivo. Guarde-o em local seguro (Drive, e-mail).</p>'}
+    <div class="actions" style="margin-top:14px">${autoDir ? '<button type="button" class="btn pri" id="bk5Dir">Salvar backup na pasta</button>' : fsOK ? '<button type="button" class="btn pri" id="bk5Pick">Escolher pasta de cópias</button>' : ''}<button type="button" class="btn${autoDir || fsOK ? '' : ' pri'}" id="bk5Down">Baixar backup agora</button><button type="button" class="btn" data-close>Lembrar depois</button></div>`);
+  $('#bk5Dir')?.addEventListener('click', async () => { if (await ensurePerm() && await backup5()) closeSheet(); else toast('Não foi possível gravar na pasta. Reconecte ou escolha outra no Perfil.'); });
+  $('#bk5Pick')?.addEventListener('click', async () => { try { const h = await window.showDirectoryPicker({id: 'lexpay', mode: 'readwrite', startIn: 'documents'}); autoDir = h; await kv('dir', h); dirPerm = 'granted'; renderDir(); await writeBackup(); await backup5(); closeSheet(); } catch {} });
+  $('#bk5Down').addEventListener('click', async () => { if (await saveBlob(`Lex Pay backup ${today()}.json`, backupJSON(), 'application/json')) { localStorage.setItem(BK5, today()); await logEv('perfil', 'Backup de 5 dias baixado'); toast('Backup baixado'); closeSheet(); } });
 }
 async function saveBlob(filename, data, type) {
   const blob = data instanceof Blob ? data : new Blob([data], {type});
@@ -1649,9 +1683,20 @@ $('#busca').addEventListener('input', renderCli);
 
 /* ---------- perfil ---------- */
 let perfilDirty = false, tmpLogo = '', tmpQr = '';
-const PF = ['razao', 'responsavel', 'doc', 'cpfTecnico', 'faixaIR', 'rendaMensal', 'livroCaixa', 'conselho', 'conselhoNum', 'telefone', 'email', 'tipoChave', 'chave', 'qrModo', 'endereco', 'cidade', 'uf', 'cep', 'multa', 'juros', 'feriados', 'instrucoes'];
-function fillPerfil() { const f = $('#fPerfil'), p = S.perfil; PF.forEach(k => { if (f.elements[k]) f.elements[k].value = p[k] ?? (k === 'tipoChave' ? 'cpf' : k === 'qrModo' ? 'auto' : k === 'cpfTecnico' ? (ehCPFt() ? 'sim' : 'nao') : ''); }); tmpLogo = p.logo || ''; tmpQr = p.qrImg || ''; showImgs(); perfilDirty = false; renderPreview(); renderIR(); }
-function readPerfilForm() { const f = $('#fPerfil'), o = {...S.perfil}; PF.forEach(k => { if (f.elements[k]) o[k] = f.elements[k].value.trim(); }); o.uf = (o.uf || '').toUpperCase(); o.logo = tmpLogo || ''; o.qrImg = tmpQr || ''; return o; }
+// Simples Nacional: [receita de 12 meses até, alíquota nominal %, parcela a deduzir]
+const SN_TAB = {simples3: [[180e3, 6, 0], [360e3, 11.2, 9360], [720e3, 13.5, 17640], [1.8e6, 16, 35640], [3.6e6, 21, 125640], [4.8e6, 33, 648000]],
+  simples4: [[180e3, 4.5, 0], [360e3, 9, 8100], [720e3, 10.2, 12420], [1.8e6, 14, 39780], [3.6e6, 22, 183780], [4.8e6, 33, 828000]],
+  simples5: [[180e3, 15.5, 0], [360e3, 18, 4500], [720e3, 19.5, 9900], [1.8e6, 20.5, 17100], [3.6e6, 23, 62100], [4.8e6, 30.5, 540000]]};
+const snEfetiva = (k, rbt) => { const T = SN_TAB[k]; if (!T || !(rbt > 0)) return null; const [, nom, ded] = T.find(t => rbt <= t[0]) || T.at(-1); return {nom, ef: r2p(Math.max(0, (rbt * nom / 100 - ded) / rbt * 100))}; };
+const REG_NOME = {simples3: 'Simples Nacional - Anexo III', simples4: 'Simples Nacional - Anexo IV (advocacia)', simples5: 'Simples Nacional - Anexo V', presumido: 'Lucro Presumido', outro: 'Personalizado'};
+const PF = ['razao', 'responsavel', 'doc', 'cpfTecnico', 'faixaIR', 'rendaMensal', 'livroCaixa', 'impRegimeK', 'rbt12', 'impAliq', 'conselho', 'conselhoNum', 'telefone', 'email', 'tipoChave', 'chave', 'qrModo', 'endereco', 'cidade', 'uf', 'cep', 'multa', 'juros', 'feriados', 'instrucoes'];
+function fillPerfil() { const f = $('#fPerfil'), p = S.perfil; PF.forEach(k => { if (f.elements[k]) f.elements[k].value = p[k] ?? (k === 'tipoChave' ? 'cpf' : k === 'qrModo' ? 'auto' : k === 'cpfTecnico' ? (ehCPFt() ? 'sim' : 'nao') : ''); }); if (f.elements.impRegimeK.value === 'pf') f.elements.impRegimeK.value = ''; f.elements.issEmp.value = (p.tribCfg || {}).issPres || ''; f.elements.sociosTxt.value = (p.socios || []).map(x => `${x.nome}; ${x.pct}`).join('\n'); tmpLogo = p.logo || ''; tmpQr = p.qrImg || ''; showImgs(); perfilDirty = false; renderPreview(); renderIR(); }
+function readPerfilForm() { const f = $('#fPerfil'), o = {...S.perfil}; PF.forEach(k => { if (f.elements[k]) o[k] = f.elements[k].value.trim(); }); o.uf = (o.uf || '').toUpperCase(); o.logo = tmpLogo || ''; o.qrImg = tmpQr || '';
+  if (o.cpfTecnico === 'nao') {
+    o.impRegime = REG_NOME[o.impRegimeK] || ''; const iss = f.elements.issEmp.value.trim(); if (iss) o.tribCfg = {...(o.tribCfg || {}), issPres: iss};
+    const soc = f.elements.sociosTxt.value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const m = l.split(/[;\t]|\s-\s/); return {nome: m[0].trim(), pct: (m[1] || '').replace('%', '').trim()}; }); o.socios = soc;
+  } else if (o.impRegimeK !== 'pf') { o.impRegimeK = ''; }
+  return o; }
 function showImgs() {
   $('#logoImg').hidden = !tmpLogo; $('#logoPh').hidden = !!tmpLogo; $('#logoDel').hidden = !tmpLogo; if (tmpLogo) $('#logoImg').src = tmpLogo;
   $('#qrImg').hidden = !tmpQr; $('#qrPh').hidden = !!tmpQr; $('#qrDel').hidden = !tmpQr; if (tmpQr) $('#qrImg').src = tmpQr;
@@ -1677,7 +1722,20 @@ $('#p_tel').addEventListener('input', e => { e.target.value = fmtTel(e.target.va
 $('#p_cep').addEventListener('input', e => { e.target.value = digits(e.target.value).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2'); });
 $('#fPerfil').addEventListener('input', e => { if (e.target.closest('#dirBox, #restoreBox') || e.target.id === 'importFile') return; perfilDirty = true; renderPreview(); }); 
 // mostra os campos do CPF técnico e a alíquota calculada pela tabela progressiva
+function renderEmp(recalc) {
+  const f = $('#fPerfil'), cnpj = f.elements.cpfTecnico.value === 'nao', k = f.elements.impRegimeK.value, sn = /^simples/.test(k), rbt = parseMoney(f.elements.rbt12.value);
+  f.querySelectorAll('[data-cnpj]').forEach(e => e.hidden = !cnpj || e.hasAttribute('data-sn') && !sn || e.hasAttribute('data-aliq') && !(sn || k === 'outro') || e.hasAttribute('data-pres') && k !== 'presumido');
+  const e = sn ? snEfetiva(k, rbt) : null; if (recalc && e) f.elements.impAliq.value = String(e.ef).replace('.', ',');
+  const cfg = {...TRIB_CFG, ...(S.perfil.tribCfg || {})}, iss = pct(f.elements.issEmp.value || cfg.issPres);
+  $('#p_empCalc').innerHTML = !cnpj ? '' : !k ? 'Escolha o regime tributário da empresa: ele define os tributos das cobranças, do Balanço e da aba Tributação.'
+    : sn ? (e ? `${REG_NOME[k]}: receita de 12 meses de ${money(rbt)}, alíquota nominal ${pctTxt(e.nom)}, <b>alíquota efetiva do DAS: ${pctTxt(e.ef)}</b> (tabela do Simples, LC 123/2006).` : 'Informe a receita dos últimos 12 meses para calcular a alíquota efetiva do DAS, ou digite a alíquota.')
+    : k === 'presumido' ? `Lucro Presumido (serviços): IRPJ 4,8% + CSLL 2,88% + PIS/Cofins 3,65% + ISS ${pctTxt(iss)} = <b>${pctTxt(r2p(4.8 + 2.88 + 3.65 + iss))}</b> sobre o faturamento (adicional de IRPJ acima de R$ 20 mil de lucro presumido por mês). O INSS patronal incide sobre a folha e o pró-labore.`
+    : 'Informe a alíquota total de tributos sobre o faturamento.';
+}
+$('#fPerfil').addEventListener('input', e => { if (['cpfTecnico', 'impRegimeK', 'rbt12', 'issEmp'].includes(e.target.name)) renderEmp(['impRegimeK', 'rbt12'].includes(e.target.name)); });
+$('#fPerfil').addEventListener('change', e => { if (['cpfTecnico', 'impRegimeK'].includes(e.target.name)) renderEmp(e.target.name === 'impRegimeK'); });
 function renderIR() {
+  renderEmp();
   const f = $('#fPerfil'), cpf = f.elements.cpfTecnico.value === 'sim', fx = f.elements.faixaIR.value;
   f.querySelectorAll('[data-cpf]').forEach(e => e.hidden = !cpf || e.hasAttribute('data-renda') && fx !== 'renda');
   const r = irCPF(parseMoney(f.elements.rendaMensal.value), parseMoney(f.elements.livroCaixa.value));
@@ -1697,6 +1755,9 @@ $('#fPerfil').addEventListener('submit', async e => {
   else if (p.qrModo === 'auto' && !p.cidade) { ok = false; toast('Informe a cidade: ela entra no QR Code Pix.'); }
   else if (p.qrModo === 'imagem' && !p.qrImg) { ok = false; toast('Envie a imagem do QR Code ou escolha o QR automático.'); }
   if (ok && p.cpfTecnico === 'sim' && !p.faixaIR) { ok = false; toast('Escolha a faixa de tributação padrão do CPF técnico.'); $('#p_faixa').focus(); }
+  if (ok && p.cpfTecnico === 'nao' && !p.impRegimeK) { ok = false; toast('Escolha o regime tributário da empresa.'); $('#p_reg').focus(); }
+  if (ok && p.cpfTecnico === 'nao' && (/^simples/.test(p.impRegimeK) || p.impRegimeK === 'outro') && !(pct(p.impAliq) > 0)) { ok = false; toast('Informe a receita dos últimos 12 meses ou a alíquota efetiva.'); $('#p_rbt').focus(); }
+  if (ok && p.cpfTecnico === 'nao' && p.socios && p.socios.length) { const t = p.socios.reduce((a, x) => a + pct(x.pct), 0); if (Math.abs(t - 100) > .01) { ok = false; toast(`A participação dos sócios soma ${pctTxt(r2p(t))}: ajuste para 100%.`); $('#p_socios').focus(); } }
   if (!ok) return;
   const first = !S.perfil.razao;
   regrasCPF(p); try { localStorage.setItem(NK, '1'); } catch {} // já respondeu sobre o CPF técnico
@@ -1735,7 +1796,7 @@ function cliForm(c = {}, onSaved) {
     <div class="f"><label class="chk"><input type="checkbox" name="fixo" id="c_fixo"${c.fixo ? ' checked' : ''}> <b>Cliente fixo</b> — paga mensalidade todo mês</label></div>
     <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_mens">Valor da mensalidade (R$)</label><input id="c_mens" name="mensalidade" inputmode="decimal" value="${esc(c.mensalidade ? Number(c.mensalidade).toFixed(2).replace('.', ',') : '')}"></div>
     <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_dia">Dia do vencimento</label><input id="c_dia" name="diaVenc" type="number" min="1" max="31" value="${esc(c.diaVenc || 10)}"></div>
-  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? `${c.fixo ? '<button class="btn" type="button" id="cMens">Gerar mensalidades</button>' : ''}<button class="btn" type="button" id="cCob">+ Nova cobrança</button><button class="btn" type="button" id="cTermo"${cobs.some(x => x.parcelas.some(p => !p.pago)) ? '' : ' disabled title="Este cliente não tem parcelas em aberto"'}>Emitir termo de confissão de dívida</button>` + '<button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div><div id="cTermoBox"></div></form>
+  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? `${c.fixo ? '<button class="btn" type="button" id="cMens">Gerar mensalidades</button>' : ''}<button class="btn" type="button" id="cCob">+ Nova cobrança</button><button class="btn" type="button" id="cHist">Histórico</button><button class="btn" type="button" id="cTermo"${cobs.some(x => x.parcelas.some(p => !p.pago)) ? '' : ' disabled title="Este cliente não tem parcelas em aberto"'}>Emitir termo de confissão de dívida</button>` + '<button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div><div id="cTermoBox"></div><div id="cHistBox"></div></form>
   ${c.id ? `<h3 style="margin:26px 0 8px">Histórico de cobranças</h3>${cobs.length ? '<div class="list">' + cobs.sort((a, b) => (b.numero || 0) - (a.numero || 0)).map(cobRow).join('') + '</div>' : '<div class="empty">Nenhuma cobrança para este cliente.</div>'}` : ''}`);
   $('#c_doc').addEventListener('input', e => e.target.value = fmtDoc(e.target.value));
   $('#c_tel').addEventListener('input', e => e.target.value = fmtTel(e.target.value));
@@ -1751,6 +1812,18 @@ function cliForm(c = {}, onSaved) {
         ${ab.map(x => { const r = x.parcelas.filter(p => !p.pago); return `<div class="tbtot" style="margin:6px 0;justify-content:space-between"><span><b>Nº ${String(x.numero || 1).padStart(4, '0')}</b> · ${esc(x.descricao || '')} · ${r.length} em aberto · ${money(round2(r.reduce((t, p) => t + p.valor, 0)))}</span><button class="btn sm pri" type="button" data-termo="${x.id}">Emitir termo</button></div>`; }).join('')}</div>`;
       $('#cTermoBox').scrollIntoView({behavior: 'smooth', block: 'nearest'});
     });
+    // histórico do cliente: tudo o que foi lançado e alterado (cadastro, cobranças, boletos, pagamentos, contratos)
+    $('#cHist').addEventListener('click', () => {
+      const box = $('#cHistBox'); if (box.innerHTML) { box.innerHTML = ''; $('#cHist').textContent = 'Histórico'; return; }
+      const ids = new Set(cobs.map(x => x.id)), nm = (c.nome || '').toLowerCase();
+      const L = S.historico.filter(h => h.cliId === c.id || ids.has(h.cobId) || (nm && (h.texto || '').toLowerCase().includes(nm))).sort((a, b) => b.ts.localeCompare(a.ts));
+      let day = '', out = '';
+      for (const h of L) { const d = new Date(h.ts), dk = ymd(d); if (dk !== day) { day = dk; out += `<div class="day">${dk === today() ? 'Hoje' : br(dk)}</div>`; }
+        out += `<div class="ev"><time>${pad2(d.getHours())}:${pad2(d.getMinutes())}</time><div>${esc(h.texto)}</div><div class="r"><span class="pill ${h.tipo === 'pagamento' ? 'ok' : 'open'}">${esc(TIPOS[h.tipo] || h.tipo)}</span></div></div>`; }
+      box.innerHTML = `<div class="pagobox" style="margin-top:12px"><h3 style="margin-top:0">Histórico de ${esc(c.nome || 'cliente')}</h3><p class="hint" style="margin-top:0">${L.length ? `${L.length} registro${L.length > 1 ? 's' : ''}: cadastro e alterações, cobranças, boletos, pagamentos, recibos, contratos e exclusões.` : 'Nenhum registro ainda.'}</p>${L.length ? `<div class="hist">${out}</div><div class="actions" style="margin-top:10px"><button class="btn sm" type="button" id="cHistCsv">Exportar histórico (Excel / CSV)</button></div>` : ''}</div>`;
+      $('#cHist').textContent = 'Ocultar histórico'; box.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+      $('#cHistCsv')?.addEventListener('click', async () => { const rows = [['HISTÓRICO DO CLIENTE - ' + (c.nome || '')], ['Data', 'Hora', 'Tipo', 'Registro'], ...L.map(h => { const d = new Date(h.ts); return [br(ymd(d)), `${pad2(d.getHours())}:${pad2(d.getMinutes())}`, TIPOS[h.tipo] || h.tipo, h.texto]; })]; if (await saveBlob(`Historico - ${safeName(c.nome, 60)}.csv`, csv(rows), 'text/csv')) toast('Planilha salva (abre no Excel)'); });
+    });
     $('#cTermoBox').addEventListener('click', e => { const b = e.target.closest('[data-termo]'); if (b) abrirTermo(b.dataset.termo); });
     armDelete($('#cDel'), async () => { if (S.cobrancas.some(x => x.clienteId === c.id)) { toast('Este cliente tem cobranças. Exclua-as antes.'); return; } closeSheet(); await del('cli', c.id); await logEv('cliente', `Cliente excluído: ${c.nome}`); renderHist(); toast('Cliente excluído'); });
     $('#cCob').addEventListener('click', () => cobForm({clienteId: c.id}));
@@ -1761,7 +1834,10 @@ function cliForm(c = {}, onSaved) {
     const o = {...c, id: c.id || uid(), nome: f.nome.value.trim(), doc: digits(f.doc.value), telefone: f.telefone.value.trim(), email: f.email.value.trim(), endereco: f.endereco.value.trim(), fixo: f.fixo.checked, mensalidade: f.fixo.checked ? parseMoney(f.mensalidade.value) : 0, diaVenc: f.fixo.checked ? Math.max(1, Math.min(31, parseInt(f.diaVenc.value) || 10)) : 0};
     if (!o.nome) { $('#c_nome').classList.add('bad'); toast('Informe o nome do cliente.'); return; }
     if (o.doc && !docOk(o.doc)) { $('#c_doc_err').textContent = 'CPF ou CNPJ inválido.'; $('#c_doc').classList.add('bad'); return; }
-    await put('cli', o); await logEv('cliente', `${c.id ? 'Cliente atualizado' : 'Cliente cadastrado'}: ${o.nome}`, {cliId: o.id}); renderHist();
+    const CAMPOS = [['nome', 'nome'], ['doc', 'CPF/CNPJ', fmtDoc], ['telefone', 'telefone'], ['email', 'e-mail'], ['endereco', 'endereço'], ['fixo', 'cliente fixo', v => v ? 'sim' : 'não'], ['mensalidade', 'mensalidade', v => v ? money(v) : '—'], ['diaVenc', 'dia de vencimento', v => v || '—']];
+    const mud = c.id ? CAMPOS.filter(([k]) => String(c[k] ?? '') !== String(o[k] ?? '') && !(!c[k] && !o[k])).map(([k, n, fm = v => v || '—']) => `${n}: ${fm(c[k]) || '—'} → ${fm(o[k]) || '—'}`) : [];
+    if (c.id && !mud.length) { toast('Nada mudou no cadastro.'); closeSheet(); return; }
+    await put('cli', o); await logEv('cliente', c.id ? `Cliente atualizado: ${o.nome}. ${mud.join('; ')}.` : `Cliente cadastrado: ${o.nome}${o.doc ? ' (' + docLabel(o.doc) + ')' : ''}`, {cliId: o.id}); renderHist();
     toast('Cliente salvo'); if (onSaved) onSaved(o); else if (o.fixo && !c.id) cobForm({clienteId: o.id, tipo: 'mensal', total: o.mensalidade ? Number(o.mensalidade).toFixed(2).replace('.', ',') : '', venc: proxDia(o.diaVenc), n: 12, descricao: 'Honorários mensais'}); else closeSheet();
   });
   setTimeout(() => { if (!c.id) $('#c_nome').focus(); }, 30);
@@ -2428,8 +2504,8 @@ function rfbAliq(mensal) {
     const adic = Math.max(0, .32 * mensal - 20000) * .1; out.ir = r2p(4.8 + 2.88 + adic / mensal * 100); out.pc = 3.65; out.cbs = 1;
     add('ir', `IRPJ + CSLL: 15% e 9% sobre a presunção de 32% (4,8% + 2,88%)${adic ? ` + adicional de 10% sobre o lucro presumido acima de R$ 20 mil (${money(round2(adic))} por parcela)` : ''}`); add('pc', 'PIS + Cofins: 0,65% + 3% (cumulativo)'); add('cbs', 'CBS + IBS 2026: 0,9% + 0,1%');
   } else if (/^simples/.test(k)) {
-    const rbt = mensal * 12, T = SN_ANEXO[k === 'simples4' ? 'simples4' : 'outro'], [, nom, ded] = T.find(t => rbt <= t[0]) || T.at(-1); out.das = r2p(Math.max(0, (rbt * nom / 100 - ded) / rbt * 100));
-    add('das', `Simples Nacional: Anexo ${k === 'simples4' ? 'IV (advocacia)' : 'III'}, receita de 12 meses estimada em ${money(rbt)} (12 × a parcela), alíquota nominal ${pctTxt(nom)}, efetiva ${pctTxt(out.das)}`);
+    const rbtP = parseMoney(p.rbt12 || ''), rbt = rbtP > 0 ? rbtP : mensal * 12, e = snEfetiva(SN_TAB[k] ? k : 'simples3', rbt), nom = e.nom; out.das = e.ef;
+    add('das', `Simples Nacional: ${REG_NOME[k] || 'Anexo III'}, receita de 12 meses ${rbtP > 0 ? 'do Perfil' : 'estimada em 12 × a parcela'}: ${money(rbt)}, alíquota nominal ${pctTxt(nom)}, efetiva ${pctTxt(out.das)}`);
   } else return null;
   nt.push('ISS: alíquota do seu município (mantida)');
   return {out, nt, nk};
@@ -2704,18 +2780,22 @@ function novidadeCPF() {
     const p = regrasCPF({...S.perfil, cpfTecnico: b.dataset.cpft}); await put('perfil', p, true);
     if (typeof fillPerfil === 'function') fillPerfil(); fillImp(); closeSheet();
     if (b.dataset.cpft === 'sim' && aliqCPF(p) == null) { location.hash = 'perfil'; setTimeout(() => { $('#p_faixa').scrollIntoView({block: 'center'}); $('#p_faixa').focus(); }, 300); toast('Agora escolha a sua faixa de tributação padrão'); return; }
-    toast(b.dataset.cpft === 'sim' ? 'Regras do CPF técnico aplicadas' : 'Tributação pelo regime do Balanço');
+    if (b.dataset.cpft === 'nao' && !p.impRegimeK) { location.hash = 'perfil'; setTimeout(() => { $('#p_reg').scrollIntoView({block: 'center'}); $('#p_reg').focus(); }, 300); toast('Agora informe o regime tributário da empresa'); return; }
+    toast(b.dataset.cpft === 'sim' ? 'Regras do CPF técnico aplicadas' : 'Tributação pelo regime da empresa');
   });
   $('#overlay').querySelector('[data-close]').addEventListener('click', () => { try { localStorage.setItem(NK, '1'); } catch {} });
 }
 // splash com todas as novidades recentes (uma vez por pacote de novidades)
-const NOVK = 'lexpay.novidades.131';
+const NOVK = 'lexpay.novidades.136';
 function novidades() {
   const itens = [
     ['Simulador de honorários', 'Nova aba para precificar: valor, nº de parcelas, juros por parcela (Price ou simples) e os mesmos tributos da aba Tributação, com o líquido para você e comparação de parcelas.'],
     ['Proposta, impressão e planilha', 'No Simulador: <b>Transformar em proposta (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['Backup automático a cada 5 dias', 'Com a pasta de cópias escolhida no Perfil, um backup datado vai para a pasta <b>Backups</b> a cada 5 dias. Sem pasta, o Lex Pay avisa e permite baixar.'],
+    ['Perfil da empresa (CNPJ)', 'Regime tributário, receita de 12 meses com a alíquota efetiva do Simples, ISS e sócios com o percentual, direto no Perfil.'],
+    ['Cliente: histórico e termo', 'Ao abrir o cliente: botão <b>Histórico</b> com tudo o que foi lançado e alterado, e <b>Emitir termo de confissão de dívida</b>.'],
     ['Janelas mais seguras', 'Janelas abertas só fecham pelo botão <b>Fechar</b>: clicar fora, a tecla Esc ou o voltar do navegador/celular não fecham nem trocam de aba.'],
     ['Destaque dos tributos no boleto', 'Todo boleto mostra o <b>valor aproximado dos tributos</b> (Lei 12.741/2012): com repasse, o valor sem tributos, cada tributo e o valor com tributos.'],
     ['Aba Tributação', '<b>Exportar planilha</b> para o contador e <b>Dados para nota fiscal (NFS-e)</b>: uma linha por pagamento, com os dados do tomador para o emissor da prefeitura.'],
@@ -2756,6 +2836,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-open
 
 boot();
 let seen = false; try { seen = localStorage.getItem(WK) === '1'; } catch {}
+setTimeout(async () => { if (!(await backup5())) avisoBackup5(); }, 3000);
 if (!seen) { welcome(); try { localStorage.setItem(NOVK, '1'); } catch {} } else if (S.perfil.razao && !localStorage.getItem(NK)) setTimeout(novidadeCPF, 400); else if (!localStorage.getItem(NOVK)) setTimeout(novidades, 400);
 }
 </script>
