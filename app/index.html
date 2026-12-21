@@ -181,6 +181,7 @@ a.lnk{text-decoration:none;display:inline-flex;align-items:center}
 .manual p{margin:8px 0}
 .manual code{background:var(--surface);border-radius:5px;padding:1px 5px;font-size:13px}
 .manual mark{background:#f6e7b4;color:inherit;border-radius:3px}
+.tribbox{border:1px solid var(--line,#e6dfcc);border-radius:10px;padding:10px 12px}.tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin:6px 0 8px}.tbi{display:flex;align-items:center;gap:6px;font-weight:500;margin:0}.tbi input[type=checkbox]{width:18px;height:18px;min-height:0;flex:none;padding:0}.tbi span{flex:1}.tbi .tba{width:64px;min-height:0;padding:4px 6px;text-align:right}.tbi i{font-style:normal;color:var(--mute,#888)}.tbtot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tbtot label{margin:0;font-weight:700}.tbtot input{width:90px}
 @media print{body.ps header,body.ps main>section:not(#v-simulador),body.ps #fSim,body.ps #v-simulador .actions,body.ps #toast,body.ps .noprint{display:none!important}body.ps #v-simulador{display:block!important}body.ps .sp-only{display:block!important}body.ps .rtab tr{break-inside:avoid}}.sp-only{display:none}
 @media print{body.pm header,body.pm main>section:not(#v-manual),body.pm .mtoc,body.pm #mBusca,body.pm #v-manual .head .actions,body.pm #toast{display:none!important}body.pm #v-manual{display:block!important}body.pm .manual details{break-inside:avoid;border:0;padding:0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -611,6 +612,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 
 <details id="m-tributos"><summary>8. Tributos na cobrança e repasse ao cliente</summary>
 <p>Ao lançar o valor, o Lex Pay calcula na hora os tributos sobre o <b>montante inteiro</b>, com a alíquota total da aba <a href="#m-tributacao" data-man="m-tributacao">Tributação</a> (por exemplo, IRPF + INSS + ISS para CPF técnico). Você pode mudar a alíquota naquela cobrança.</p>
+<p>Na <b>Nova cobrança</b>, o box <b>Tributos desta cobrança</b> lista cada tributo (IRPF/IRPJ, INSS, ISS, CBS + IBS ou DAS, conforme o Perfil) já com a alíquota padrão. Marque ou desmarque os tributos e ajuste as alíquotas: o <b>total de tributos</b> é a soma dos marcados. As mudanças valem só para aquela cobrança; o padrão fica na aba Tributação.</p>
 <ul>
 <li><b>Sem repasse:</b> o cliente paga o valor informado e o quadro mostra quanto vai para tributos e quanto sobra.</li>
 <li><b>Com “Repassar os tributos ao cliente”:</b> o valor dos tributos é <b>somado à cobrança</b>. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; o cliente paga R$ 3.728,30.</li>
@@ -834,7 +836,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.25 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.26 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -942,7 +944,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.25';
+const APP_VER = '1.26';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1813,18 +1815,25 @@ function cobForm(pre = {}) {
     <div class="f c2"><label for="k_venc">1º vencimento <em>*</em></label><input id="k_venc" name="venc" type="date" value="${esc(pre.venc || addMonths(today(), 1))}"></div>
     <div class="f c2"><label for="k_multa">Multa (%)</label><input id="k_multa" name="multa" inputmode="decimal" value="${esc(S.perfil.multa || '')}"></div>
     <div class="f c2"><label for="k_juros">Juros ao mês (%)</label><input id="k_juros" name="juros" inputmode="decimal" value="${esc(S.perfil.juros || '')}"></div>
-    <div class="f c2"><label for="k_trib">Tributos (%)</label><input id="k_trib" name="trib" inputmode="decimal" placeholder="0" value="${esc(String(pre.trib ?? tribPadrao()).replace('.', ','))}"><span class="hint">${tribComp().length ? esc(tribComp().join(' + ')) + ' (aba Tributação).' : 'Defina na aba Tributação.'} Pode mudar aqui.</span></span></div>
+    <div class="f c4 tribbox" id="kTribBox"><label>Tributos desta cobrança <small class="hint" style="font-weight:400">· marque os tributos e confira as alíquotas (padrão da aba Tributação; mudanças valem só para esta cobrança)</small></label>
+      <div class="tbgrid">${tribLinhas().map(l => `<label class="tbi" title="${esc(l.nota || '')}"><input type="checkbox" data-tk="${l.k}"${l.soma && l.aliq > 0 ? ' checked' : ''}> <span>${esc(l.nome)}</span><input class="tba" data-ta="${l.k}" inputmode="decimal" value="${esc(String(l.aliq || 0).replace('.', ','))}" aria-label="Alíquota de ${esc(l.nome)} (%)"><i>%</i></label>`).join('')}</div>
+      <div class="tbtot"><label for="k_trib">Total de tributos (%)</label><input id="k_trib" name="trib" inputmode="decimal" placeholder="0" value="${esc(String(pre.trib ?? tribPadrao()).replace('.', ','))}"><span class="hint">Soma dos marcados. Pode digitar outro total.</span></div></div>
     <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" name="repassa" id="k_rep"${(pre.repassa ?? S.perfil.tribRepassa) ? ' checked' : ''}> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">O valor dos tributos, calculado sobre o montante informado, é somado à cobrança.</small></span></label></div>
   </div>
   <div class="calc" id="kCalc"></div>
   <div class="actions"><button class="btn pri" type="submit" id="kGo">Gerar e emitir boletos em PDF</button><span class="hint">${autoDir ? `Os PDFs vão para a pasta ${esc(autoDir.name)}/Boletos.` : fsOK ? 'Você escolhe a pasta onde salvar.' : 'Os PDFs são baixados no aparelho.'}</span></div></form>`);
   const f = $('#fCob').elements, isM = () => f.tipo.value === 'mensal';
+  // box de tributos: soma das alíquotas marcadas vai para o total
+  const tbSel = () => [...document.querySelectorAll('#kTribBox [data-tk]')].filter(c => c.checked).map(c => { const l = tribLinhas().find(x => x.k === c.dataset.tk), a = pct(document.querySelector(`#kTribBox [data-ta="${c.dataset.tk}"]`).value); return {nome: l.nome.replace(/ \(.*\)$/, ''), a}; }).filter(x => x.a > 0);
+  const tbSoma = () => r2p(tbSel().reduce((t, x) => t + x.a, 0));
+  $('#kTribBox').addEventListener('input', e => { if (e.target.matches('[data-tk],[data-ta]')) { if (e.target.matches('[data-ta]')) { const c = document.querySelector(`#kTribBox [data-tk="${e.target.dataset.ta}"]`); if (pct(e.target.value) > 0) c.checked = true; } f.trib.value = String(tbSoma()).replace('.', ','); } });
+  $('#kTribBox').addEventListener('change', e => { if (e.target.matches('[data-tk]')) f.trib.value = String(tbSoma()).replace('.', ','); });
   const plan = () => {
     const v = parseMoney(f.total.value), n = Math.max(1, Math.min(120, parseInt(f.n.value) || 1)), fx = isM() ? v : parseMoney(f.fixo.value);
     if (!v || !f.venc.value) return {err: `Informe ${isM() ? 'o valor da mensalidade' : 'o valor total'} e o 1º vencimento para ver as parcelas.`};
     // tributo sobre o montante inteiro informado; ao repassar, ele é somado à cobrança
     const a = Math.min(pct(f.trib.value), 100), rep = f.repassa.checked && a > 0, gr = x => rep ? round2(x * (1 + a / 100)) : x;
-    const trib = {aliq: a, repassado: rep, base: v, valor: round2(v * a / 100), ...(a === tribTotal() && tribComp().length ? {comp: tribComp()} : {})}; trib.bruto = rep ? round2(v + trib.valor) : v;
+    const trib = {aliq: a, repassado: rep, base: v, valor: round2(v * a / 100), ...(a > 0 && Math.abs(a - tbSoma()) < .005 && tbSel().length ? {comp: tbSel().map(x => `${x.nome} ${pctTxt(x.a)}`)} : a === tribTotal() && tribComp().length ? {comp: tribComp()} : {})}; trib.bruto = rep ? round2(v + trib.valor) : v;
     if (isM()) return {t: round2(gr(v) * n), n, fx: gr(v), trib};
     if (fx > 0 && round2(fx * (n - 1)) >= v) return {err: `Com ${money(fx)} por mês, o saldo de ${money(v)} acaba antes da ${n}ª parcela. Use no máximo ${Math.ceil(v / fx)} parcelas ou diminua o valor fixo.`};
     return {t: gr(v), n, fx: fx > 0 ? gr(fx) : fx, trib};
