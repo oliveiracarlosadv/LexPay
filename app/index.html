@@ -395,7 +395,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     </div>
     <div id="tCfg"></div>
     <div class="stats" id="tStats"></div>
-    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="tCsv" type="button">Exportar planilha (Excel / CSV)</button><button class="btn" id="tNfse" type="button" title="Uma linha por pagamento recebido, com os dados do tomador para emitir a NFS-e">Dados para nota fiscal (NFS-e)</button></div>
+    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="tCsv" type="button">Exportar planilha (Excel / CSV)</button><button class="btn" id="tXml" type="button" title="Arquivos XML (padrão nacional DPS e lote RPS ABRASF) para importar no emissor de NFS-e">XML para NFS-e</button><button class="btn" id="tNfse" type="button" title="Uma linha por pagamento recebido, com os dados do tomador para emitir a NFS-e">Dados para nota fiscal (NFS-e)</button></div>
     <div id="tDist"></div>
     <div id="tBody"></div>
   </section>
@@ -424,12 +424,13 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
         <div class="tbtot"><label for="s_trib">Total de tributos (%)</label><input id="s_trib" name="trib" inputmode="decimal"><button class="btn sm" type="button" id="sRfb" title="IRPF pela tabela progressiva, INSS até o teto, IRPJ/CSLL/PIS/Cofins do lucro presumido ou o Simples pelo anexo, sobre o valor da parcela">Usar tabelas da Receita Federal</button><button class="btn sm" type="button" id="sPadrao">Voltar ao padrão</button><span class="hint" id="s_tribHint"></span></div>
         <div class="hint" id="sRfbNota" style="margin-top:6px"></div></div>
       <div class="f c2"><label for="s_venc">1º vencimento (opcional)</label><input id="s_venc" name="venc" type="date"></div>
+      <div class="f c2"><label for="s_valid">Validade da proposta (dias)</label><input id="s_valid" name="valid" type="number" min="1" max="365" value="15"></div>
       <div class="f c2"><label for="s_obj">Serviço (objeto da proposta)</label><input id="s_obj" name="obj" placeholder="Ex.: ação de cobrança, inventário, assessoria mensal"></div>
       <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" name="repassa" id="s_rep"> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">Somados ao valor das parcelas.</small></span></label></div>
     </div></form>
     <div class="sp-only" id="sPrintHead"></div>
     <div class="stats s6" id="sStats"></div>
-    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="sCriar" type="button">Criar cobrança com esta simulação</button><button class="btn" id="sProp" type="button">Transformar em proposta (Word)</button><button class="btn" id="sPrint" type="button">Imprimir</button><button class="btn" id="sCsv" type="button">Exportar simulação (Excel / CSV)</button><button class="btn" id="sCopiar" type="button">Copiar resumo</button><button class="btn" id="sLimpar" type="button">Limpar</button></div>
+    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="sCriar" type="button">Criar cobrança com esta simulação</button><button class="btn" id="sProp" type="button">Gerar proposta de honorários (Word)</button><button class="btn" id="sPrint" type="button">Imprimir</button><button class="btn" id="sCsv" type="button">Exportar simulação (Excel / CSV)</button><button class="btn" id="sCopiar" type="button">Copiar resumo</button><button class="btn" id="sLimpar" type="button">Limpar</button></div>
     <div id="sBody"></div>
   </section>
 
@@ -753,8 +754,8 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>O quadro <b>Tributos na precificação</b> mostra os mesmos tributos da aba Tributação (IRPF/IRPJ, INSS, ISS, CBS + IBS), no total e por parcela, e quanto cobrar para receber o valor desejado líquido de tributos.</li>
 <li>A <b>Comparação rápida</b> mostra outras quantidades de parcelas; clique numa linha para usar.</li>
 <li>Com <b>Repassar os tributos ao cliente</b> marcado, o quadro <b>O que o cliente pode reaproveitar</b> estima o crédito de CBS + IBS (empresa no regime regular; o crédito só é liberado depois que o tributo da operação é efetivamente pago, e o destaque na nota, por si só, não o garante), a dedução no Lucro Real (até 34%) e a dedução de pessoa física em ação judicial.</li>
-<li><b>Transformar em proposta (Word)</b> gera a proposta de honorários editável (.docx) com timbre, condições, tributos, tabela de parcelas e assinaturas. Informe o <b>cliente</b> e o <b>serviço</b>.</li>
-<li><b>Imprimir</b> imprime a simulação com o <b>nome do cliente</b> e os <b>tributos informados</b> no topo (e o PDF salvo já leva o nome do cliente); <b>Exportar simulação (Excel / CSV)</b> salva parâmetros, resumo, tributos, créditos e parcelas.</li>
+<li><b>Gerar proposta de honorários (Word)</b> gera a proposta de honorários editável (.docx) com timbre, condições, tributos, tabela de parcelas e assinaturas. Informe o <b>cliente</b> e o <b>serviço</b>.</li>
+<li><b>Imprimir</b> imprime a simulação em <b>papel timbrado</b> (dados e logo do Perfil), com o <b>nome do cliente</b> e os <b>tributos informados</b> no topo (e o PDF salvo já leva o nome do cliente); <b>Exportar simulação (Excel / CSV)</b> salva parâmetros, resumo, tributos, créditos e parcelas.</li>
 <li><b>Criar cobrança com esta simulação</b> abre a Nova cobrança já preenchida (com o cliente, se cadastrado). <b>Copiar resumo</b> copia o texto.</li></ol></details>
 <details id="m-distribuicao"><summary>17-B. Sócios e distribuição de lucro (CNPJ)</summary>
 <ul><li>Na aba <b>Sócios</b>, cadastre cada sócio: <b>nome, CPF, participação (%)</b> e, se houver, o <b>pró-labore mensal</b>. As participações devem somar 100%. Tudo fica salvo e entra no backup.</li>
@@ -774,6 +775,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
   </ul></li>
 <li>O <b>total de tributos sobre o faturamento</b> é a alíquota sugerida nas cobranças e usada no Balanço.</li>
 <li>A tabela <b>Tributação por cliente</b> mostra, para cada cliente, a base, cada tributo, o total, o líquido e quanto foi repassado. Clique num cliente para abrir o Balanço dele.</li>
+<li><b>XML para NFS-e:</b> gera um arquivo .zip com o XML de cada pagamento do período no <b>padrão nacional (DPS)</b> e em <b>lote RPS (ABRASF 2.04)</b>, para importar no emissor da prefeitura (Belém: código IBGE 1501402). Informe a inscrição municipal e confira os códigos do serviço (advocacia: item 17.14, código nacional 171401). Os arquivos saem sem assinatura digital: o emissor ou o sistema do contador assina com o certificado. A numeração continua de onde parou.</li>
 <li><b>Dados para nota fiscal (NFS-e):</b> gera uma planilha com uma linha por pagamento recebido no período, com os dados do tomador (nome, CPF/CNPJ, endereço, e-mail, telefone), a discriminação do serviço, o valor, o ISS e o valor aproximado dos tributos, para copiar no emissor de NFS-e da prefeitura (em Belém, o sistema próprio da SEFIN).</li>
 <li>Clique em <b>Exportar planilha (Excel / CSV)</b> para levar ao contador: a planilha traz as alíquotas, a tributação por cliente com totais e o detalhe de cada parcela (valor, valor sem tributos repassados, cada tributo e o total).</li>
 </ol>
@@ -874,7 +876,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.47 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.50 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -993,7 +995,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.47';
+const APP_VER = '1.50';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1476,14 +1478,16 @@ function zipBlob(files, type) {
 function propostaTexto(v, r) {
   const pf = S.perfil, C = simCreditos(r), u = r.linhas.at(-1), dif = Math.abs(u.parc - r.pmt) >= .01, f = x => round2(x * r.fat);
   const pag = v.n === 1 ? `em parcela única de **${money(r.cobrado)}**` : `em **${v.n} parcelas** ${dif ? `de ${money(f(r.pmt))}, sendo a última de ${money(f(u.parc))}` : `iguais e mensais de **${money(f(r.pmt))}**`}`;
+  const ate = addDays(today(), v.valid || 15);
   const P = [
     v.obj ? `Apresentamos a nossa proposta de honorários advocatícios referente a **${v.obj}**.` : 'Apresentamos a nossa proposta de honorários advocatícios.',
+    `**VALOR FINAL DA PROPOSTA: ${money(r.cobrado)}** (${extenso(r.cobrado)}), ${v.n === 1 ? 'em parcela única' : `em ${v.n} parcelas mensais de ${money(f(r.pmt))}${dif ? ` (a última de ${money(f(u.parc))})` : ''}`}${v.i ? `, com os juros do parcelamento (${money(r.juros)}) já embutidos` : ''}${r.fat > 1 ? `${v.i ? ' e' : ', com'} os tributos já incluídos` : ''}. Proposta válida até **${br(ate)}**.`,
     `**1. Honorários.** Pelos serviços, os honorários são de **${money(v.pv)}** (${extenso(v.pv)}).`,
     `**2. Forma de pagamento.** O pagamento será feito ${pag}${v.venc ? `, com o primeiro vencimento em ${br(r.linhas[0].venc)} e os demais no mesmo dia dos meses seguintes` : ', com vencimentos mensais a combinar'}. Cada parcela é paga por boleto de cobrança via Pix.`,
     ...(v.i ? [`**3. Parcelamento.** O parcelamento inclui juros de ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'juros simples' : 'Tabela Price'}), que somam ${money(r.juros)}.`] : []),
     ...(r.fat > 1 ? [`**${v.i ? 4 : 3}. Tributos.** Aos valores acima acrescentam-se os tributos incidentes sobre os honorários, de ${pctTxt(v.a)} (${money(round2(r.cobrado - r.total))}), já incluídos nas parcelas. O total da proposta é de **${money(r.cobrado)}**. Se o CONTRATANTE for empresa no regime regular da CBS e do IBS, poderá aproveitar o crédito desses tributos (estimado em ${money(C.credCbs)}) somente depois que os tributos incidentes nesta operação forem efetivamente pagos (extintos), nos termos da Lei Complementar nº 214/2025; o destaque na nota fiscal, por si só, não garante o crédito. No Lucro Real, os honorários podem ser deduzidos como despesa. Confirme com o seu contador.`] : [`**${v.i ? 4 : 3}. Total.** O total da proposta é de **${money(r.cobrado)}**.`]),
-    `**${(v.i ? 4 : 3) + 1}. Validade.** Esta proposta vale por 15 dias. Aceita, será formalizada em contrato de honorários.`];
-  return {P, f, local: `${pf.cidade || ''}${pf.cidade ? ', ' : ''}${dataExt(today())}.`};
+    `**${(v.i ? 4 : 3) + (r.fat > 1 ? 1 : 0)}. Validade.** Esta proposta vale por **${v.valid || 15} dias**, até **${br(ate)}**. Após essa data, os valores e condições poderão ser revistos. Aceita, será formalizada em contrato de honorários.`];
+  return {P, f, ate, local: `${pf.cidade || ''}${pf.cidade ? ', ' : ''}${dataExt(today())}.`};
 }
 async function propostaDocx(v, r) {
   const pf = S.perfil, X = propostaTexto(v, r), W = 9638;
@@ -1491,20 +1495,26 @@ async function propostaDocx(v, r) {
   const run = (s, b, z) => s ? `<w:r>${b || z ? `<w:rPr>${b ? '<w:b/>' : ''}${z ? `<w:sz w:val="${z}"/><w:szCs w:val="${z}"/>` : ''}</w:rPr>` : ''}<w:t xml:space="preserve">${x(s)}</w:t></w:r>` : '';
   const P = (s, o = {}) => `<w:p><w:pPr>${o.top ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>' : ''}${o.bot ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="A8832F"/></w:pBdr>' : ''}<w:spacing w:before="${o.bf || 0}" w:after="${o.sp ?? 120}"/>${o.al ? `<w:jc w:val="${o.al}"/>` : ''}</w:pPr>${String(s).split('**').map((q, k) => run(q, k % 2 || o.b, o.z)).join('')}</w:p>`;
   const cel = (w, inner, fill) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFB8A3"/></w:tcBorders>${fill ? '<w:shd w:val="clear" w:color="auto" w:fill="F6F1E3"/>' : ''}</w:tcPr>${inner}</w:tc>`;
-  const ws = [2400, 3600, 3638], al = ['left', 'center', 'right'];
+  const ws = [1700, 2600, 2400, 2938], al = ['left', 'center', 'right', 'right'];
   const linha = (vals, h) => `<w:tr><w:trPr><w:cantSplit/>${h ? '<w:tblHeader/>' : ''}</w:trPr>${vals.map((t, k) => cel(ws[k], P(t, {sp: 0, al: al[k], b: h, z: 22}), h)).join('')}</w:tr>`;
-  const tabela = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${linha(['Parcela', 'Vencimento', 'Valor'], 1)}${r.linhas.map(l => linha([`${l.k}/${v.n}`, l.venc ? br(l.venc) : 'a combinar', money(X.f(l.parc))])).join('')}${linha(['Total', '', money(r.cobrado)], 1)}</w:tbl>`;
-  const timbre = P(`**${pf.razao || ''}**`, {sp: 0, al: 'center', z: 26}) + P([pf.responsavel && pf.responsavel !== pf.razao ? pf.responsavel : '', consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '), {sp: 0, al: 'center', z: 18}) + P([endOf(pf), pf.telefone, pf.email].filter(Boolean).join(' · '), {sp: 200, al: 'center', z: 18, bot: 1});
+  const tabela = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${linha(['Parcela', 'Vencimento', 'Juros embutidos', 'Valor da parcela'], 1)}${r.linhas.map(l => linha([`${l.k}/${v.n}`, l.venc ? br(l.venc) : 'a combinar', money(l.jur || 0), money(X.f(l.parc))])).join('')}${linha(['Total', '', money(r.juros), money(r.cobrado)], 1)}</w:tbl>`;
+  let logo = null; const lm = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(pf.logo || '');
+  if (lm) { const dim = await imgDims(pf.logo, 45, 18); if (dim) logo = {ext: /png/i.test(lm[1]) ? 'png' : 'jpeg', bin: Uint8Array.from(atob(lm[2]), c => c.charCodeAt(0)), cx: Math.round(dim[0] * 36000), cy: Math.round(dim[1] * 36000)}; }
+  const pic = logo ? `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="60"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${logo.cx}" cy="${logo.cy}"/><wp:docPr id="1" name="Logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.${logo.ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${logo.cx}" cy="${logo.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>` : '';
+  const timbre = pic + P(`**${pf.razao || ''}**`, {sp: 0, al: 'center', z: 26}) + P([pf.responsavel && pf.responsavel !== pf.razao ? pf.responsavel : '', consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '), {sp: 0, al: 'center', z: 18}) + P([endOf(pf), pf.telefone, pf.email].filter(Boolean).join(' · '), {sp: 200, al: 'center', z: 18, bot: 1});
   const corpo = timbre + P('**PROPOSTA DE HONORÁRIOS ADVOCATÍCIOS**', {al: 'center', sp: 240, z: 28, bf: 120}) + P(`**Cliente:** ${v.cli}`) + X.P.map(t => P(t, {al: 'both'})).join('') + tabela
     + P(X.local, {al: 'right', bf: 360, sp: 720}) + P(`**${pf.razao || ''}**`, {al: 'center', top: 1, sp: 0}) + P([consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '), {al: 'center', sp: 480})
-    + P('De acordo:', {sp: 600}) + P(`**${v.cli}**`, {al: 'center', top: 1, sp: 0});
-  const X0 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', F = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>';
+    + P(`**ACEITE DO CLIENTE** (até ${br(X.ate)})`, {sp: 120, bf: 120}) + P('Declaro que li e aceito esta proposta de honorários, nos valores e condições acima.', {al: 'both', sp: 700})
+    + P(`**${v.cli || 'CLIENTE'}**`, {al: 'center', top: 1, sp: 0}) + P('Nome completo e assinatura', {al: 'center', sp: 240, z: 18})
+    + P('CPF/CNPJ: ______________________________     Data: ____/____/________', {sp: 120, bf: 120});
+  const X0 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', F = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>';
   return zipBlob([
-    ['[Content_Types].xml', `${X0}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+    ['[Content_Types].xml', `${X0}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${logo ? `<Default Extension="${logo.ext}" ContentType="image/${logo.ext}"/>` : ''}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
     ['_rels/.rels', `${X0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`],
-    ['word/_rels/document.xml.rels', `${X0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels', `${X0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/styles" Target="styles.xml"/>${logo ? `<Relationship Id="rId2" Type="${REL}/image" Target="media/logo.${logo.ext}"/>` : ''}</Relationships>`],
     ['word/styles.xml', `${X0}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr>${F}<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`],
-    ['word/document.xml', `${X0}<w:document ${NS}><w:body>${corpo}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="454" w:footer="454" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+    ['word/document.xml', `${X0}<w:document ${NS}><w:body>${corpo}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="454" w:footer="454" w:gutter="0"/></w:sectPr></w:body></w:document>`],
+    ...(logo ? [[`word/media/logo.${logo.ext}`, logo.bin]] : [])
   ], DOCX);
 }
 // termo editável (Word, Google Docs, LibreOffice): Times New Roman 12, justificado, A4
@@ -2603,7 +2613,7 @@ function rfbAliq(mensal) {
   nt.push('ISS: alíquota do seu município (mantida)');
   return {out, nt, nk};
 }
-function simLer() { const f = $('#fSim').elements; return {cli: f.cli.value.trim(), obj: f.obj.value.trim(), pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value}; }
+function simLer() { const f = $('#fSim').elements; return {cli: f.cli.value.trim(), obj: f.obj.value.trim(), pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value, valid: Math.max(1, Math.min(365, parseInt(f.valid.value) || 15))}; }
 function renderSim() {
   const f = $('#fSim').elements; if (!f.trib.dataset.ok) { simNotas = {}; simBox(); f.trib.dataset.ok = 1; f.repassa.checked = !!S.perfil.tribRepassa; $('#sRfbNota').innerHTML = ''; }
   $('#s_clis').innerHTML = S.clientes.map(c => `<option value="${esc(c.nome)}">`).join('');
@@ -2632,7 +2642,8 @@ function renderSim() {
     <tr><td><b>Empresa no Simples Nacional</b><br><small class="hint">sem opção pelo regime regular</small></td><td>Não deduz a despesa no IR e não se apropria do crédito de CBS/IBS. No Lucro Presumido também não há dedução no IR (só o crédito de CBS/IBS da linha acima).</td><td class="num">—</td></tr>
     <tr><td><b>Pessoa física</b></td><td>Honorários pagos em ação judicial que gerou rendimento tributável podem ser deduzidos desse rendimento na declaração do IR (sem reembolso). Nos demais casos, não há dedução.</td><td class="num">até ${money(C.dedPF)}<br><small class="hint">a ${pctTxt(C.ir)}</small></td></tr>
     </tbody></table></div>` : '';
-  const prm = `<div class="sp-only"><p style="margin:0 0 4px">${[S.perfil.razao ? `<b>${esc(S.perfil.razao)}</b>` : '', esc(consOf(S.perfil)), br(today())].filter(Boolean).join(' · ')}</p><h2 style="margin:0 0 4px">Simulação de honorários</h2>${v.cli ? `<p style="font-size:17px;margin:0 0 8px">Cliente: <b>${esc(v.cli)}</b></p>` : ''}<p>${esc(v.obj || 'Honorários advocatícios')}: ${money(v.pv)} em ${v.n}× · juros ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'simples' : 'Price'}) · tributação ${pctTxt(v.a)}${r.fat > 1 ? ' repassada ao cliente' : ''}</p><p style="margin:4px 0 10px"><b>Tributos informados:</b> ${(() => { const M = simLinhas().filter(l => l.soma); return M.length ? M.map(l => `${esc(l.nome)} ${pctTxt(l.aliq)}`).join(' + ') + ` = <b>${pctTxt(simSoma())}</b>${Math.abs(v.a - simSoma()) >= .01 ? ` (total usado: ${pctTxt(v.a)})` : ''}${r.fat > 1 ? ' · repassados ao cliente' : ' · não repassados'}` : (v.a ? `total de ${pctTxt(v.a)}` : 'nenhum'); })()}${Object.values(simNotas).some(n => /Receita Federal/.test(n)) ? ' · alíquotas pelas tabelas da Receita Federal' : ''}</p></div>`;
+  const P0 = S.perfil, timbre = `<div style="display:flex;align-items:center;gap:14px;padding-bottom:8px;margin-bottom:12px;border-bottom:2px solid #A8832F">${P0.logo ? `<img src="${esc(P0.logo)}" alt="" style="max-height:62px;max-width:150px;object-fit:contain">` : ''}<div style="flex:1;${P0.logo ? '' : 'text-align:center'}"><div style="font-size:17px;font-weight:700">${esc(P0.razao || '')}</div><div style="font-size:12px;line-height:1.45">${esc([P0.responsavel && P0.responsavel !== P0.razao ? P0.responsavel : '', consOf(P0), docLabel(P0.doc)].filter(Boolean).join(' · '))}<br>${esc(endOf(P0))}${P0.telefone || P0.email ? '<br>' + esc([P0.telefone, P0.email].filter(Boolean).join(' · ')) : ''}</div></div></div>`;
+  const prm = `<div class="sp-only">${timbre}<p style="margin:0 0 4px;text-align:right;font-size:12px">${dataExt ? esc([P0.cidade, P0.uf].filter(Boolean).join('/')) + (P0.cidade ? ', ' : '') + dataExt(today()) : br(today())}</p><h2 style="margin:0 0 4px">Simulação de honorários</h2>${v.cli ? `<p style="font-size:17px;margin:0 0 8px">Cliente: <b>${esc(v.cli)}</b></p>` : ''}<p>${esc(v.obj || 'Honorários advocatícios')}: ${money(v.pv)} em ${v.n}× · juros ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'simples' : 'Price'}) · tributação ${pctTxt(v.a)}${r.fat > 1 ? ' repassada ao cliente' : ''}</p><p style="margin:4px 0 10px"><b>Tributos informados:</b> ${(() => { const M = simLinhas().filter(l => l.soma); return M.length ? M.map(l => `${esc(l.nome)} ${pctTxt(l.aliq)}`).join(' + ') + ` = <b>${pctTxt(simSoma())}</b>${Math.abs(v.a - simSoma()) >= .01 ? ` (total usado: ${pctTxt(v.a)})` : ''}${r.fat > 1 ? ' · repassados ao cliente' : ' · não repassados'}` : (v.a ? `total de ${pctTxt(v.a)}` : 'nenhum'); })()}${Object.values(simNotas).some(n => /Receita Federal/.test(n)) ? ' · alíquotas pelas tabelas da Receita Federal' : ''}</p></div>`;
   $('#sPrintHead').innerHTML = prm.replace(/^<div class="sp-only">|<\/div>$/g, ''); $('#sBody').innerHTML = tribTab + cred + `<h3>Parcelas</h3><div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Nº</th>${v.venc ? '<th>Vencimento</th>' : ''}<th class="num">Parcela${r.fat > 1 ? ' (com tributos)' : ''}</th><th class="num">Juros</th><th class="num">Amortização</th><th class="num">Saldo dos honorários</th></tr></thead><tbody>
     ${r.linhas.map(l => `<tr><td>${l.k}/${v.n}</td>${v.venc ? `<td>${br(l.venc)}</td>` : ''}<td class="num"><b>${money(round2(l.parc * r.fat))}</b></td><td class="num">${money(l.jur)}</td><td class="num">${money(l.amort)}</td><td class="num">${money(l.saldo)}</td></tr>`).join('')}</tbody></table></div>
     <h3>Comparação rápida</h3><p class="hint" style="margin-top:0">Mesmo valor, juros e tributação, com outros números de parcelas. Clique numa linha para usar.</p>
@@ -2697,6 +2708,76 @@ $('#tNfse').addEventListener('click', async () => {
     [], ['Planilha de apoio: copie os dados no emissor de NFS-e da prefeitura. Não é a nota fiscal.']];
   const nome = `Dados para NFS-e ${br(de).replace(/\//g, '-')} a ${br(ate).replace(/\//g, '-')}.csv`;
   if (await saveBlob(nome, csv(rows), 'text/csv')) { await logEv('relatorio', `Dados para NFS-e de ${br(de)} a ${br(ate)} exportados (${d.itens.length} pagamento${d.itens.length > 1 ? 's' : ''})`); toast('Planilha salva (abre no Excel)'); }
+});
+// XML para NFS-e: DPS do padrão nacional (um arquivo por pagamento) e lote RPS no padrão ABRASF 2.04, sem assinatura digital
+const xe = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const x2 = v => Number(v || 0).toFixed(2);
+$('#tXml').addEventListener('click', () => {
+  const de = $('#tDe').value, ate = $('#tAte').value; if (!de || !ate || de > ate) { toast('Escolha um período válido.'); return; }
+  const d = tribDados(de, ate, 'rec'); if (!d.itens.length) { toast('Nenhum pagamento recebido no período.'); return; }
+  const pf = S.perfil, N = pf.nfse || {}, belem = /bel[ée]m/i.test(pf.cidade || '');
+  const iss = d.L.find(l => l.k === 'iss') || {aliq: 0};
+  const cat = PROF[pf.categoria] ? pf.categoria : '', CODS = {advogado: ['17.14', '171401'], contador: ['17.19', '171901'], medico: ['4.01', '040101'], dentista: ['4.12', '041201'], psicologo: ['4.16', '041601'], engenheiro: ['7.01', '070101'], arquiteto: ['7.01', '070101'], economista: ['17.20', '172001'], administrador: ['17.01', '170101']}, cd = CODS[cat] || ['17.14', '171401'];
+  const fi = (id, lb, v, h = '', ex = '') => `<div class="f c3"><label for="${id}">${lb}</label><input id="${id}" value="${esc(v ?? '')}" ${ex}>${h ? `<span class="hint">${h}</span>` : ''}</div>`;
+  sheet(`<button class="btn sm x" data-close type="button">Fechar</button><h2>XML para NFS-e</h2>
+    <p class="hint" style="margin-top:0">${d.itens.length} pagamento${d.itens.length > 1 ? 's' : ''} recebido${d.itens.length > 1 ? 's' : ''} de ${br(de)} a ${br(ate)}: um documento para cada.</p>
+    <div class="grid">
+      ${fi('x_im', 'Inscrição municipal', N.im, 'Do cadastro na prefeitura (SEFIN, em Belém).')}
+      ${fi('x_mun', 'Código IBGE do município', N.mun || (belem ? '1501402' : ''), 'Belém/PA: 1501402.', 'inputmode="numeric" maxlength="7"')}
+      ${fi('x_item', 'Item da lista de serviços (LC 116)', N.item || cd[0], 'Advocacia: 17.14.')}
+      ${fi('x_ctn', 'Código de tributação nacional', N.ctn || cd[1], 'Padrão nacional, 6 dígitos. Advocacia: 171401.', 'inputmode="numeric" maxlength="6"')}
+      ${fi('x_ctm', 'Código de tributação do município', N.ctm, 'Opcional: se a prefeitura exigir.')}
+      ${fi('x_aliq', 'Alíquota do ISS (%)', N.aliq || String(iss.aliq || '').replace('.', ','), 'Autônomo com ISS fixo: deixe 0.', 'inputmode="decimal"')}
+      ${fi('x_serie', 'Série', N.serie || '1', '', 'maxlength="5"')}
+      ${fi('x_num', 'Número inicial', N.prox || '1', 'Continua de onde parou na última exportação.', 'inputmode="numeric"')}
+      <div class="f c3"><label for="x_sn">Simples Nacional</label><select id="x_sn"><option value="1">Não optante</option><option value="3">Optante (ME/EPP)</option><option value="2">MEI</option></select></div>
+      <div class="f c3"><label for="x_fmt">Formato</label><select id="x_fmt"><option value="ambos">Os dois (recomendado)</option><option value="nac">Padrão nacional (DPS)</option><option value="abrasf">Lote RPS (ABRASF 2.04)</option></select></div>
+      <div class="f c3"><label for="x_amb">Ambiente</label><select id="x_amb"><option value="1">Produção</option><option value="2">Homologação (teste)</option></select></div>
+    </div>
+    <div class="pagobox" style="font-size:13.5px"><b>Importante:</b> os arquivos saem <b>sem assinatura digital</b>. O emissor da prefeitura ou o sistema do seu contador assina com o certificado digital ao importar. Confira os códigos com o seu contador antes do primeiro envio. Endereço do tomador vai só se estiver no cadastro; CPF/CNPJ é obrigatório.</div>
+    <div class="actions" style="margin-top:14px"><button class="btn pri" type="button" id="x_go">Gerar XML (arquivo .zip)</button><button class="btn" data-close type="button">Cancelar</button></div>`);
+  $('#x_sn').value = N.sn || (/^simples/.test(pf.impRegimeK || '') ? '3' : '1'); $('#x_fmt').value = N.fmt || 'ambos';
+  $('#x_go').addEventListener('click', async () => {
+    const g = id => $('#' + id).value.trim(), cfg = {im: g('x_im'), mun: digits(g('x_mun')), item: g('x_item'), ctn: digits(g('x_ctn')), ctm: g('x_ctm'), aliq: g('x_aliq'), serie: g('x_serie') || '1', sn: g('x_sn'), fmt: g('x_fmt'), amb: g('x_amb')};
+    let n0 = parseInt(g('x_num')) || 1;
+    if (cfg.mun.length !== 7) { toast('Informe o código IBGE do município (7 dígitos).'); $('#x_mun').focus(); return; }
+    if (cfg.fmt !== 'abrasf' && cfg.ctn.length !== 6) { toast('O código de tributação nacional tem 6 dígitos.'); $('#x_ctn').focus(); return; }
+    const semDoc = d.itens.filter(x => !digits(x.doc)); if (semDoc.length) { toast(`Sem CPF/CNPJ no cadastro: ${[...new Set(semDoc.map(x => x.cliente))].join(', ')}. Complete o cliente.`); return; }
+    const pd = digits(pf.doc), pj = pd.length === 14, al = pct(cfg.aliq), tz = '-03:00', agora = new Date(), hh = `${pad2(agora.getHours())}:${pad2(agora.getMinutes())}:${pad2(agora.getSeconds())}`;
+    const docTag = (v, nac) => { const dd = digits(v); return dd.length === 14 ? `<${nac ? 'CNPJ' : 'Cnpj'}>${dd}</${nac ? 'CNPJ' : 'Cnpj'}>` : `<${nac ? 'CPF' : 'Cpf'}>${dd}</${nac ? 'CPF' : 'Cpf'}>`; };
+    const desc = x => `${x.servico} - ${/^Mensal/.test(x.parcela) ? 'mensalidade ' + x.parcela.replace(/^Mensal\.\s*/, '') : 'parcela ' + x.parcela} - documento ${x.num}`;
+    const files = [], rps = [];
+    d.itens.forEach((x, i) => {
+      const n = n0 + i, c = cliOf(x.cliId) || {}, vIss = round2(x.valor * al / 100), fed = round2(d.L.filter(l => l.soma && l.k !== 'iss').reduce((t, l) => t + (x.imp[l.k] || 0), 0));
+      if (cfg.fmt !== 'abrasf') {
+        const id = `DPS${cfg.mun}${pj ? 2 : 1}${pd.padStart(14, '0')}${cfg.serie.padStart(5, '0')}${String(n).padStart(15, '0')}`;
+        files.push([`padrao-nacional/DPS-${cfg.serie}-${String(n).padStart(6, '0')}.xml`, `<?xml version="1.0" encoding="UTF-8"?>
+<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00"><infDPS Id="${id}">
+<tpAmb>${cfg.amb}</tpAmb><dhEmi>${today()}T${hh}${tz}</dhEmi><verAplic>LexPay${APP_VER}</verAplic><serie>${xe(cfg.serie)}</serie><nDPS>${n}</nDPS><dCompet>${x.data}</dCompet><tpEmit>1</tpEmit><cLocEmi>${cfg.mun}</cLocEmi>
+<prest>${docTag(pd, 1)}${cfg.im ? `<IM>${xe(cfg.im)}</IM>` : ''}${pf.telefone ? `<fone>${digits(pf.telefone)}</fone>` : ''}${pf.email ? `<email>${xe(pf.email)}</email>` : ''}<regTrib><opSimpNac>${cfg.sn}</opSimpNac><regEspTrib>0</regEspTrib></regTrib></prest>
+<toma>${docTag(x.doc, 1)}<xNome>${xe(x.cliente)}</xNome>${c.telefone ? `<fone>${digits(c.telefone)}</fone>` : ''}${c.email ? `<email>${xe(c.email)}</email>` : ''}</toma>
+<serv><locPrest><cLocPrestacao>${cfg.mun}</cLocPrestacao></locPrest><cServ><cTribNac>${cfg.ctn}</cTribNac>${cfg.ctm ? `<cTribMun>${xe(cfg.ctm)}</cTribMun>` : ''}<xDescServ>${xe(desc(x))}</xDescServ></cServ></serv>
+<valores><vServPrest><vServ>${x2(x.valor)}</vServ></vServPrest><trib><tribMun><tribISSQN>1</tribISSQN><tpRetISSQN>1</tpRetISSQN>${al ? `<pAliq>${x2(al)}</pAliq>` : ''}</tribMun><totTrib><vTotTrib><vTotTribFed>${x2(fed)}</vTotTribFed><vTotTribEst>0.00</vTotTribEst><vTotTribMun>${x2(vIss)}</vTotTribMun></vTotTrib></totTrib></trib></valores>
+</infDPS></DPS>`]);
+      }
+      rps.push(`<Rps><InfDeclaracaoPrestacaoServico Id="R${n}"><Rps><IdentificacaoRps><Numero>${n}</Numero><Serie>${xe(cfg.serie)}</Serie><Tipo>1</Tipo></IdentificacaoRps><DataEmissao>${x.data}</DataEmissao><Status>1</Status></Rps><Competencia>${x.data}</Competencia>
+<Servico><Valores><ValorServicos>${x2(x.valor)}</ValorServicos>${al ? `<ValorIss>${x2(vIss)}</ValorIss><Aliquota>${x2(al)}</Aliquota>` : ''}</Valores><IssRetido>2</IssRetido><ItemListaServico>${xe(cfg.item)}</ItemListaServico>${cfg.ctm ? `<CodigoTributacaoMunicipio>${xe(cfg.ctm)}</CodigoTributacaoMunicipio>` : ''}<Discriminacao>${xe(desc(x))}</Discriminacao><CodigoMunicipio>${cfg.mun}</CodigoMunicipio><ExigibilidadeISS>1</ExigibilidadeISS><MunicipioIncidencia>${cfg.mun}</MunicipioIncidencia></Servico>
+<Prestador><CpfCnpj>${docTag(pd)}</CpfCnpj>${cfg.im ? `<InscricaoMunicipal>${xe(cfg.im)}</InscricaoMunicipal>` : ''}</Prestador>
+<TomadorServico><IdentificacaoTomador><CpfCnpj>${docTag(x.doc)}</CpfCnpj></IdentificacaoTomador><RazaoSocial>${xe(x.cliente)}</RazaoSocial>${c.telefone || c.email ? `<Contato>${c.telefone ? `<Telefone>${digits(c.telefone)}</Telefone>` : ''}${c.email ? `<Email>${xe(c.email)}</Email>` : ''}</Contato>` : ''}</TomadorServico>
+<OptanteSimplesNacional>${cfg.sn === '1' ? 2 : 1}</OptanteSimplesNacional><IncentivoFiscal>2</IncentivoFiscal></InfDeclaracaoPrestacaoServico></Rps>`);
+    });
+    if (cfg.fmt !== 'nac') files.push([`abrasf/Lote RPS ${br(de).replace(/\//g, '-')} a ${br(ate).replace(/\//g, '-')}.xml`, `<?xml version="1.0" encoding="UTF-8"?>
+<EnviarLoteRpsEnvio xmlns="http://www.abrasf.org.br/nfse.xsd"><LoteRps Id="L${n0}" versao="2.04"><NumeroLote>${n0}</NumeroLote><Prestador><CpfCnpj>${docTag(pd)}</CpfCnpj>${cfg.im ? `<InscricaoMunicipal>${xe(cfg.im)}</InscricaoMunicipal>` : ''}</Prestador><QuantidadeRps>${rps.length}</QuantidadeRps><ListaRps>
+${rps.join('\n')}
+</ListaRps></LoteRps></EnviarLoteRpsEnvio>`]);
+    files.push(['LEIA-ME.txt', `XML para NFS-e gerado pelo Lex Pay ${APP_VER} em ${br(today())}\r\nPeríodo: ${br(de)} a ${br(ate)} - ${d.itens.length} documento(s), números ${n0} a ${n0 + d.itens.length - 1}, série ${cfg.serie}.\r\n\r\npadrao-nacional/: um arquivo DPS por pagamento (layout nacional da NFS-e, versão 1.00).\r\nabrasf/: um lote RPS (ABRASF 2.04), usado pelos emissores municipais que importam lote.\r\n\r\nOs arquivos não têm assinatura digital: o emissor da prefeitura ou o sistema do contador assina com o certificado ao importar.\r\nConfira os códigos de serviço e a alíquota do ISS antes do primeiro envio.\r\n`]);
+    const nome = `XML NFS-e ${br(de).replace(/\//g, '-')} a ${br(ate).replace(/\//g, '-')}.zip`;
+    if (await saveBlob(nome, zipBlob(files, 'application/zip'), 'application/zip')) {
+      await put('perfil', {...S.perfil, nfse: {...cfg, prox: String(n0 + d.itens.length)}}, true);
+      await logEv('relatorio', `XML para NFS-e de ${br(de)} a ${br(ate)} gerado: ${d.itens.length} documento(s), nº ${n0} a ${n0 + d.itens.length - 1}`);
+      closeSheet(); toast('XML gerado (arquivo .zip)');
+    }
+  });
 });
 $('#tCsv').addEventListener('click', async () => {
   const de = $('#tDe').value, ate = $('#tAte').value; if (!de || !ate || de > ate) { toast('Escolha um período válido.'); return; }
@@ -2884,9 +2965,12 @@ function novVista() { let v = localStorage.getItem(NOVK); if (v) return v; // mi
 function novidades(todas) {
   const itens = [
     ['1.21', 'Simulador de honorários', 'Nova aba para precificar: valor, nº de parcelas, juros por parcela (Price ou simples) e os mesmos tributos da aba Tributação, com o líquido para você e comparação de parcelas.'],
-    ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Transformar em proposta (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
+    ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Gerar proposta de honorários (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['1.50', 'Proposta de honorários completa', 'Botão <b>Gerar proposta de honorários</b> no Simulador: cabeçalho com logo, <b>valor final</b> em destaque, parcelas com os <b>juros embutidos</b>, <b>prazo de validade</b> (você escolhe os dias) e campos de <b>assinatura</b> e aceite.'],
+    ['1.49', 'Simulação em papel timbrado', 'A impressão do Simulador sai em <b>papel timbrado</b>, com logo, nome, conselho, documento, endereço, telefone e e-mail do Perfil.'],
+    ['1.48', 'XML para nota fiscal (NFS-e)', 'Na aba Tributação, botão <b>XML para NFS-e</b>: gera os arquivos de cada pagamento no <b>padrão nacional</b> e em <b>lote RPS</b>, para importar no emissor da prefeitura.'],
     ['1.47', 'Faixa do IR opcional', 'A faixa de tributação do Perfil agora é <b>opcional</b>. Sem faixa, informe as alíquotas à mão em <b>Tributos padrão</b>.'],
     ['1.46', 'Tributos padrão no Perfil', 'No Perfil, marque <b>quais tributos entram por padrão</b> e a <b>alíquota</b> de cada um. Valem na Nova cobrança, no Simulador, na Tributação e no Balanço.'],
     ['1.45', 'Valores digitados sem erro', 'Nos campos de valor (Simulador, cobranças, edição, pagamento) digite só os números: o Lex Pay põe o ponto e a vírgula sozinho. Ex.: 200000 vira <b>2.000,00</b>. Colar "2,000.00" também vira 2.000,00.'],
