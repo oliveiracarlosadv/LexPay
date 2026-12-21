@@ -609,7 +609,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Editar cobrança:</b> muda os dados e refaz as parcelas em aberto (veja <a href="#m-editar" data-man="m-editar">Editar cobrança</a>).</li>
 <li><b>Incluir / Alterar tributos:</b> aplica a tributação e o repasse às parcelas em aberto.</li>
 <li><b>+ Gerar mais 12 mensalidades:</b> só no cliente fixo.</li>
-<li><b>Excluir:</b> apaga o carnê inteiro (clique duas vezes para confirmar).</li>
+<li><b>Excluir cobrança:</b> apaga a cobrança inteira, com todas as parcelas (clique em <b>Excluir cobrança</b> e depois em <b>Confirmar exclusão</b>). Para apagar só uma parcela, use o <b>Excluir</b> da parcela.</li>
 </ul>
 <p>Em cada parcela:</p>
 <ul>
@@ -617,7 +617,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Copiar mensagem:</b> copia um texto pronto com valor, vencimento, saldo, a <b>sua chave Pix</b> e o Pix copia e cola. <b>WhatsApp:</b> abre a conversa do cliente com essa mensagem.</li>
 <li><b>Editar data ou valor:</b> altere direto nos campos da parcela. A data é ajustada para dia útil.</li>
 <li><b>Informar atraso</b>, <b>Marcar paga</b>, <b>Emitir recibo</b>, <b>Alterar data</b> e <b>Desfazer pagamento:</b> veja as seções seguintes.</li>
-<li><b>Excluir (parcela):</b> só nas parcelas em aberto. Clique em <b>Excluir</b> e em <b>Confirmar exclusão</b>. As demais são renumeradas (1/3, 2/3, 3/3) e os tributos recalculados. Se os boletos já tinham sido emitidos, emita de novo os das parcelas renumeradas.</li>
+<li><b>Excluir parcela:</b> clique em <b>Excluir parcela</b> e confirme. Numa parcela paga, o pagamento registrado também sai do Balanço. As demais são renumeradas (1/3, 2/3, 3/3) e os tributos recalculados. Se os boletos já tinham sido emitidos, emita de novo os das parcelas renumeradas.</li>
 </ul>
 </details>
 
@@ -772,7 +772,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Valor do boleto errado:</b> edite a parcela ou use <b>Editar cobrança</b> e gere o PDF de novo.</li>
 <li><b>Os tributos não aparecem nas cobranças:</b> no Perfil, marque CPF técnico e escolha a faixa, ou, com CNPJ, escolha o regime na aba Tributação.</li>
 <li><b>O percentual de tributos parece alto:</b> confira na aba Tributação o que está somado (IRPF, INSS, ISS). Informe a renda mensal no Perfil para o INSS respeitar o teto e ajuste as alíquotas com seu contador.</li>
-<li><b>Não consigo excluir uma parcela:</b> parcelas pagas não podem ser excluídas; desfaça o pagamento antes. Se for a única parcela, exclua a cobrança.</li>
+<li><b>Não aparece “Excluir parcela”:</b> quando a cobrança tem uma única parcela, use <b>Excluir cobrança</b>. Se o botão não aparece em nenhuma parcela, feche e abra o app para carregar a versão mais nova.</li>
 </ul>
 </details>
 
@@ -803,7 +803,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.19 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.20 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -911,7 +911,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.19';
+const APP_VER = '1.20';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1611,7 +1611,7 @@ function sheet(html) { const o = $('#overlay'); o.innerHTML = `<div class="sheet
 function closeSheet() { const o = $('#overlay'); o.hidden = true; o.innerHTML = ''; document.body.style.overflow = ''; openId = null; }
 $('#overlay').addEventListener('click', e => { if (e.target.id === 'overlay' || e.target.closest('[data-close]')) closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#overlay').hidden) closeSheet(); });
-function armDelete(btn, fn) { btn.addEventListener('click', () => { if (btn.classList.contains('armed')) return fn(); btn.classList.add('armed'); btn.textContent = 'Confirmar exclusão'; setTimeout(() => { if (btn.isConnected) { btn.classList.remove('armed'); btn.textContent = 'Excluir'; } }, 4000); }); }
+function armDelete(btn, fn) { const txt = btn.textContent; btn.addEventListener('click', () => { if (btn.classList.contains('armed')) return fn(); btn.classList.add('armed'); btn.textContent = 'Confirmar exclusão'; setTimeout(() => { if (btn.isConnected) { btn.classList.remove('armed'); btn.textContent = txt; } }, 4000); }); }
 
 /* ---------- cliente ---------- */
 function cliForm(c = {}, onSaved) {
@@ -1803,13 +1803,13 @@ function tribPlano(c, a, rep) {
 // exclui uma parcela em aberto; as demais são renumeradas na ordem e os tributos da cobrança recalculados
 async function excluirParcela(id, i) {
   const c = S.cobrancas.find(x => x.id === id); if (!c) return; const p = c.parcelas[i];
-  if (!p || p.pago) return toast('Parcela paga não pode ser excluída: desfaça o pagamento antes.');
+  if (!p) return;
   if (c.parcelas.length < 2) return toast('É a única parcela: para apagar, exclua a cobrança.');
   const M = mensal(c), rot = M ? 'mensalidade ' + competExt(p) : `parcela ${p.n}/${c.parcelas.length}`;
   const nc = {...c, parcelas: c.parcelas.filter((_, k) => k !== i).sort((a, b) => a.n - b.n).map((q, k) => ({...q, n: k + 1, tribRep: tribRate(c, q)}))};
   if (c.trib) { const T = tribPlano(nc, c.trib.aliq, c.trib.repassado).trib; nc.trib = {...c.trib, base: T.base, valor: T.valor, bruto: T.bruto}; }
   await put('cob', nc); const cli = cliOf(c.clienteId) || {};
-  await logEv('cobranca', `Excluída a ${rot} (${money(p.valor)}, venc. ${br(p.venc)}) do carnê nº ${String(c.numero || 1).padStart(4, '0')} de ${cli.nome || 'cliente'}. Restam ${nc.parcelas.length}.`, {cobId: c.id, cliId: c.clienteId});
+  await logEv('cobranca', `Excluída a ${rot} (${money(p.valor)}, venc. ${br(p.venc)}) do carnê nº ${String(c.numero || 1).padStart(4, '0')} de ${cli.nome || 'cliente'}.${p.pago ? ` Estava paga em ${br(p.pagoEm)}: o pagamento de ${money(p.valorPago || p.valor)} saiu do Balanço.` : ''} Restam ${nc.parcelas.length}.`, {cobId: c.id, cliId: c.clienteId});
   openCob(id); toast(`${M ? 'Mensalidade' : 'Parcela'} excluída. Se já tinha emitido os boletos, emita de novo as parcelas renumeradas.`);
 }
 function showEdit(c) {
@@ -1920,7 +1920,7 @@ function openCob(id, refresh) {
       <button class="btn" type="button" data-act="editar">Editar cobrança</button>
       <button class="btn" type="button" data-act="trib"${abertas.length ? '' : ' disabled title="Não há parcelas em aberto"'}>${c.trib ? 'Alterar tributos' : 'Incluir tributos'}</button>
       ${M ? '<button class="btn" type="button" data-act="mais">+ Gerar mais 12 mensalidades</button>' : ''}
-      <button class="btn danger" type="button" id="cobDel">Excluir</button>
+      <button class="btn danger" type="button" id="cobDel" title="Apaga a cobrança inteira, com todas as parcelas">Excluir cobrança</button>
     </div>
     <div style="overflow-x:auto"><table class="ptab"><thead><tr><th>${M ? 'Mês' : 'Parcela'}</th><th>Vencimento</th><th style="text-align:right">Valor</th><th>Situação</th><th style="text-align:right">Ações</th></tr></thead><tbody>
     ${c.parcelas.map((p, i) => { const st = status(p), A = atual(p); return `<tr>
@@ -1934,7 +1934,7 @@ function openCob(id, refresh) {
         <button class="btn sm${st === 'due' || A ? ' warn' : ''}" type="button" data-act="upd" data-i="${i}">${A ? 'Atraso informado: alterar' : 'Informar atraso'}</button>
         <button class="btn sm" type="button" data-act="msg" data-i="${i}">Copiar mensagem</button>
         ${wa ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length <= 11 ? '55' + wa : wa}?text=${encodeURIComponent(mensagem(c, p))}">WhatsApp</a>` : ''}`}
-        <button class="btn sm${p.pago ? '' : ' pri'}" type="button" data-act="pago" data-i="${i}">${p.pago ? 'Desfazer pagamento' : 'Marcar paga'}</button>${p.pago || N < 2 ? '' : `<button class="btn sm danger" type="button" data-act="pdel" data-i="${i}" title="Excluir esta parcela">Excluir</button>`}
+        <button class="btn sm${p.pago ? '' : ' pri'}" type="button" data-act="pago" data-i="${i}">${p.pago ? 'Desfazer pagamento' : 'Marcar paga'}</button>${N < 2 ? '' : `<button class="btn sm danger" type="button" data-act="pdel" data-i="${i}" title="${p.pago ? 'Exclui a parcela e o pagamento registrado' : 'Exclui esta parcela'}">Excluir parcela</button>`}
       </div></td></tr>`; }).join('')}
     </tbody></table></div>
     <div id="docView" style="margin-top:20px"></div>`);
@@ -2026,7 +2026,7 @@ function openCob(id, refresh) {
     }
     if (b.dataset.act === 'ctrCancel') { $('#docView').innerHTML = ''; return; }
     if (b.dataset.act === 'pdel') {
-      if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Confirmar exclusão'; setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.textContent = 'Excluir'; } }, 4000); return; }
+      if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = p.pago ? 'Confirmar: excluir parcela paga' : 'Confirmar exclusão'; setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.textContent = 'Excluir parcela'; } }, 4000); return; }
       return excluirParcela(c.id, i);
     }
     if (b.dataset.act === 'editar') { showEdit(c); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
