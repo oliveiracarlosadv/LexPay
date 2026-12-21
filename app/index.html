@@ -686,7 +686,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 
 <details id="m-contrato"><summary>13. Contrato: termo de confissão de dívida</summary>
 <ol>
-<li>Abra o carnê do cliente e clique em <b>Emitir contrato</b>.</li>
+<li>Abra o carnê do cliente e clique em <b>Emitir contrato</b>, ou, na aba <b>Clientes</b>, abra o cliente e clique em <b>Emitir termo de confissão de dívida</b> (se ele tiver mais de uma cobrança em aberto, escolha qual).</li>
 <li>Confira a <b>qualificação</b> do contratante: CPF/CNPJ, endereço, nacionalidade, estado civil e profissão. Para empresa, informe o representante legal. Os seus dados vêm do Perfil.</li>
 <li>Confira a origem da dívida, a data do contrato de origem, a <b>multa</b>, os <b>juros ao mês</b>, o prazo de atraso para a <b>execução</b> (30 dias), os <b>honorários em caso de acordo</b> (10% da dívida total, mais custas, se houver) e o foro.</li>
 <li>Escolha a <b>assinatura</b>: no papel, com duas testemunhas, ou eletrônica, por provedor de assinatura.</li>
@@ -851,7 +851,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.32 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.33 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -959,7 +959,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.32';
+const APP_VER = '1.33';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1735,13 +1735,23 @@ function cliForm(c = {}, onSaved) {
     <div class="f"><label class="chk"><input type="checkbox" name="fixo" id="c_fixo"${c.fixo ? ' checked' : ''}> <b>Cliente fixo</b> — paga mensalidade todo mês</label></div>
     <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_mens">Valor da mensalidade (R$)</label><input id="c_mens" name="mensalidade" inputmode="decimal" value="${esc(c.mensalidade ? Number(c.mensalidade).toFixed(2).replace('.', ',') : '')}"></div>
     <div class="f c3 fx"${c.fixo ? '' : ' hidden'}><label for="c_dia">Dia do vencimento</label><input id="c_dia" name="diaVenc" type="number" min="1" max="31" value="${esc(c.diaVenc || 10)}"></div>
-  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? `${c.fixo ? '<button class="btn" type="button" id="cMens">Gerar mensalidades</button>' : ''}<button class="btn" type="button" id="cCob">+ Nova cobrança</button>` + '<button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div></form>
+  </div><div class="actions"><button class="btn pri" type="submit">Salvar cliente</button>${c.id ? `${c.fixo ? '<button class="btn" type="button" id="cMens">Gerar mensalidades</button>' : ''}<button class="btn" type="button" id="cCob">+ Nova cobrança</button><button class="btn" type="button" id="cTermo"${cobs.some(x => x.parcelas.some(p => !p.pago)) ? '' : ' disabled title="Este cliente não tem parcelas em aberto"'}>Emitir termo de confissão de dívida</button>` + '<button class="btn danger" type="button" id="cDel">Excluir</button>' : ''}</div><div id="cTermoBox"></div></form>
   ${c.id ? `<h3 style="margin:26px 0 8px">Histórico de cobranças</h3>${cobs.length ? '<div class="list">' + cobs.sort((a, b) => (b.numero || 0) - (a.numero || 0)).map(cobRow).join('') + '</div>' : '<div class="empty">Nenhuma cobrança para este cliente.</div>'}` : ''}`);
   $('#c_doc').addEventListener('input', e => e.target.value = fmtDoc(e.target.value));
   $('#c_tel').addEventListener('input', e => e.target.value = fmtTel(e.target.value));
   $('#c_fixo').addEventListener('change', e => document.querySelectorAll('#fCli .fx').forEach(x => x.hidden = !e.target.checked));
   if (c.id && c.fixo) $('#cMens').addEventListener('click', () => cobForm({clienteId: c.id, tipo: 'mensal', total: c.mensalidade ? Number(c.mensalidade).toFixed(2).replace('.', ',') : '', venc: proxDia(c.diaVenc || 10), n: 12, descricao: 'Honorários mensais'}));
   if (c.id) {
+    // termo de confissão de dívida a partir do cliente: abre o carnê escolhido já no formulário do termo
+    const abrirTermo = id => { openCob(id); setTimeout(() => { const b = document.querySelector('#overlay [data-act="contrato"]'); if (b && !b.disabled) b.click(); }, 60); };
+    $('#cTermo').addEventListener('click', () => {
+      const ab = cobs.filter(x => x.parcelas.some(p => !p.pago)).sort((a, b) => (b.numero || 0) - (a.numero || 0));
+      if (ab.length === 1) return abrirTermo(ab[0].id);
+      $('#cTermoBox').innerHTML = `<div class="pagobox" style="margin-top:12px"><h3 style="margin-top:0">Emitir termo de confissão de dívida</h3><p class="hint" style="margin-top:0">Escolha a cobrança. O termo inclui as parcelas em aberto dela.</p>
+        ${ab.map(x => { const r = x.parcelas.filter(p => !p.pago); return `<div class="tbtot" style="margin:6px 0;justify-content:space-between"><span><b>Nº ${String(x.numero || 1).padStart(4, '0')}</b> · ${esc(x.descricao || '')} · ${r.length} em aberto · ${money(round2(r.reduce((t, p) => t + p.valor, 0)))}</span><button class="btn sm pri" type="button" data-termo="${x.id}">Emitir termo</button></div>`; }).join('')}</div>`;
+      $('#cTermoBox').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    });
+    $('#cTermoBox').addEventListener('click', e => { const b = e.target.closest('[data-termo]'); if (b) abrirTermo(b.dataset.termo); });
     armDelete($('#cDel'), async () => { if (S.cobrancas.some(x => x.clienteId === c.id)) { toast('Este cliente tem cobranças. Exclua-as antes.'); return; } closeSheet(); await del('cli', c.id); await logEv('cliente', `Cliente excluído: ${c.nome}`); renderHist(); toast('Cliente excluído'); });
     $('#cCob').addEventListener('click', () => cobForm({clienteId: c.id}));
     $('#overlay .sheet').addEventListener('click', e => { const r = e.target.closest('[data-cob]'); if (r) openCob(r.dataset.cob); });
