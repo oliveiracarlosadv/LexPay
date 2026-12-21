@@ -871,7 +871,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.41 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.42 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -979,7 +979,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.41';
+const APP_VER = '1.42';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1523,9 +1523,9 @@ async function termoDocx(cob, t) {
   const dados = tl(pf.razao, 1, 24) + tl([pf.responsavel && pf.responsavel !== pf.razao ? pf.responsavel : '', consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · ')) + tl(endOf(pf)) + tl([pf.telefone, pf.email].filter(Boolean).join(' · '));
   const lw = logo ? Math.round(logo.cx / 635) + 240 : 0;
   const timbre = (logo ? tbl([lw, W - lw], [`<w:tr>${cel(lw, pic)}${cel(W - lw, dados)}</w:tr>`]) : dados) + '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="A8832F"/></w:pBdr><w:spacing w:before="0" w:after="140" w:line="80" w:lineRule="exact"/></w:pPr></w:p>';
-  const corpo = [P('TERMO DE CONFISSÃO DE DÍVIDA', {st: 'Title'}), P(`Título executivo extrajudicial · nº ${nr}`, {st: 'Subtitle'}),
+  const corpo = [P(/advocat/i.test(t.origem || '') || /advocat/i.test(cob.descricao || '') ? 'CONTRATO DE SERVIÇOS ADVOCATÍCIOS' : 'CONTRATO DE PRESTAÇÃO DE SERVIÇOS', {st: 'Title'}), P('TERMO DE CONFISSÃO DE DÍVIDA', {st: 'Title'}), P(`Título executivo extrajudicial · nº ${nr}`, {st: 'Subtitle'}),
     P(`**CONTRATADO (CREDOR):** ${X.credor}.`), P(`**CONTRATANTE (DEVEDOR):** ${X.devedor}.`),
-    P('As partes acima qualificadas firmam o presente Termo de Confissão de Dívida, que se regerá pelas cláusulas seguintes:'),
+    P(`As partes acima qualificadas firmam o presente ${/advocat/i.test(t.origem || '') || /advocat/i.test(cob.descricao || '') ? 'Contrato de Serviços Advocatícios' : 'Contrato de Prestação de Serviços'} e Termo de Confissão de Dívida, que se regerá pelas cláusulas seguintes:`),
     ...X.cl.map(([tit, tx, tab], k) => P(`**CLÁUSULA ${ORD[k]} - ${tit.toUpperCase()}.** ${tx}`, {keep: !!tab || k >= X.cl.length - 2}) + (tab ? tabela() : '')), // as duas últimas cláusulas acompanham as assinaturas
     P(X.fim, {keep: 1}), P(X.local, {al: 'right', keep: 1, sp: soUma ? 480 : 640}),
     assina(parte(pf.razao, 'CONTRATADO (CREDOR)', pf.doc, ehPJ(pf.doc) && pf.responsavel, X.fisica), parte(cli.nome, 'CONTRATANTE (DEVEDOR)', t.doc, ehPJ(t.doc) && t.rep, X.fisica)),
@@ -2348,7 +2348,7 @@ async function saveOne(dest, name, blob, path, manter) {
 async function emitirContrato(cobId, t, btn) {
   const cob = S.cobrancas.find(c => c.id === cobId); if (!cob || !parcTermo(cob, t.escopo).length) { toast('Não há parcelas em aberto para incluir no contrato.'); return; }
   const cli = cliOf(cob.clienteId); if (!cli) { toast('O cliente desta cobrança não está mais cadastrado.'); return; }
-  const nr = String(cob.numero || 1).padStart(4, '0'), name = `Termo de confissao de divida ${nr} - ${safeName(cli.nome, 60)}.docx`;
+  const nr = String(cob.numero || 1).padStart(4, '0'), name = `${/advocat/i.test(t.origem || '') || /advocat/i.test(cob.descricao || '') ? 'Contrato de servicos advocaticios' : 'Contrato de prestacao de servicos'} e termo de confissao de divida ${nr} - ${safeName(cli.nome, 60)}.docx`;
   const dest = await prepOne(name, 'Documento do Word', {[DOCX]: ['.docx']}); if (!dest) { toast('Emissão do contrato cancelada.'); return; }
   btn.disabled = true; btn.textContent = 'Gerando contrato…';
   let where;
