@@ -712,7 +712,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>Clique em <b>Gerar contrato (Word / .docx)</b>. Ele sai em <b>.docx</b>, formatado (fonte 12, justificado), em <b>papel timbrado</b> com o logo e os dados do escritório, em até duas páginas.</li>
 <li><b>Para editar:</b> abra com o Word ou o LibreOffice. No <b>Google Docs</b>, envie o arquivo ao Google Drive e escolha <b>Abrir com › Documentos Google</b>.</li>
 </ol>
-<p><b>Cláusulas:</b> dívida e origem; pagamento (com a tabela de parcelas); repasse dos tributos (quando houver); repasse do ISS, da CBS e do IBS (opção marcada por padrão); atraso; execução após 30 dias, com vencimento antecipado; acordo somente com honorários e custas; título executivo extrajudicial (art. 784, III, do CPC e, para advogados, art. 24 do Estatuto da Advocacia); disposições gerais; foro.</p>
+<p><b>Cláusulas:</b> dívida e origem; pagamento (com a tabela de parcelas); repasse dos tributos (quando houver); repasse do ISS, da CBS e do IBS (opção marcada por padrão, com as alíquotas de cada um, que você pode informar à mão); atraso; execução após 30 dias, com vencimento antecipado; acordo somente com honorários e custas; título executivo extrajudicial (art. 784, III, do CPC e, para advogados, art. 24 do Estatuto da Advocacia); disposições gerais; foro.</p>
 <p>Só entram as parcelas <b>em aberto</b>. No cliente fixo, você escolhe entre só as mensalidades vencidas ou todas em aberto. A multa e os juros do termo passam a valer também no carnê. O arquivo nunca é sobrescrito na pasta automática: as novas versões saem como “(2)”, “(3)”.</p>
 <p><b>Atenção:</b> o termo só vale como título executivo depois de assinado. É um modelo: leia e ajuste ao caso antes de colher as assinaturas. Mudanças feitas no documento não voltam para o Lex Pay.</p>
 </details>
@@ -871,7 +871,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.43 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.44 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -979,7 +979,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.43';
+const APP_VER = '1.44';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1426,6 +1426,8 @@ function termoTexto(cob, t, pf, cli) {
     const oQ = adv ? 'honorários' : 'serviços', cfg = {...TRIB_CFG, ...(pf.tribCfg || {})}, ja = (T?.repassado && T.comp || []).filter(x => /ISS|CBS|IBS/i.test(x));
     cl.push(['Do repasse do ISS, da CBS e do IBS', `O Imposto Sobre Serviços (**ISS**), a Contribuição sobre Bens e Serviços (**CBS**) e o Imposto sobre Bens e Serviços (**IBS**), instituídos pela Emenda Constitucional nº 132/2023 e pela Lei Complementar nº 214/2025, que incidirem sobre os ${oQ} objeto deste termo, são de responsabilidade do CONTRATANTE e serão **repassados** a ele, acrescidos ao valor de cada parcela e destacados no documento fiscal${ja.length ? `. Os tributos já estimados (${ja.join(', ')}) estão incluídos nos valores acima` : ''}. ` +
       `Durante a transição da reforma tributária (2026 a 2033), com a redução gradual do ISS e o aumento da CBS e do IBS, o repasse acompanhará as alíquotas vigentes na data de cada pagamento, inclusive as de tributos instituídos ou majorados após a assinatura, mantido o valor líquido devido ao CONTRATADO. ` +
+      (() => { const A = [['ISS', t.issA], ['CBS', t.cbsA], ['IBS', t.ibsA]].filter(([, x]) => pct(x) > 0); if (!A.length) return ''; const soma = r2p(A.reduce((s, [, x]) => s + pct(x), 0)), est = round2(total * soma / 100);
+        return `Na data deste termo, as alíquotas consideradas são: ${A.map(([n, x]) => `${n} de **${pc(r2p(pct(x)))}**`).join(', ').replace(/, ([^,]*)$/, ' e $1')}, totalizando **${pc(soma)}** sobre o valor de cada parcela, o que corresponde, nesta data, a cerca de ${val(est)} sobre o valor ora confessado. `; })() +
       `O CONTRATANTE declara ciência de que o eventual crédito de CBS e IBS a que tenha direito depende da efetiva extinção (pagamento) dos tributos incidentes na operação, nos termos da Lei Complementar nº 214/2025, e de que o destaque no documento fiscal, por si só, não garante o crédito. Os valores repassados integram a dívida para todos os efeitos, inclusive para cobrança e execução.`]);
   }
   const vencidas = ps.filter(p => vencDe(p) < t.data).length;
@@ -2238,7 +2240,7 @@ function openCob(id, refresh) {
       <h4>Condições</h4>
       <div class="grid">${inp('k2_origem', 'Origem: contrato de <em>*</em>', k.origem || (ehOAB(pf) ? 'prestação de serviços advocatícios' : 'prestação de serviços'), 'c4')}${inp('k2_dtori', 'Data do contrato de origem <em>*</em>', k.dataOrigem || c.emissao || today(), 'c2', 'type="date"')}
         ${M ? `<div class="f"><label for="k2_esc">Mensalidades incluídas</label><select id="k2_esc">${temVenc ? '<option value="vencidas">Só as vencidas e não pagas</option>' : ''}<option value="todas"${k.escopo === 'todas' ? ' selected' : ''}>Todas em aberto, inclusive as que ainda vão vencer</option></select></div>` : ''}
-        ${inp('k2_multa', 'Multa por atraso (%)', num(c.multa || pf.multa, 2), 'c3', 'inputmode="decimal"')}${inp('k2_juros', 'Juros ao mês (%)', num(c.juros || pf.juros, 1), 'c3', 'inputmode="decimal"')}<div class="f"><label class="chk" style="margin:0"><input type="checkbox" id="k2_reptrib" checked> Incluir cláusula de repasse do ISS, da CBS e do IBS (reforma tributária)</label><span class="hint">O CONTRATANTE assume o ISS e a CBS + IBS que incidirem sobre os ${/advocat/i.test(c.descricao || '') ? 'honorários' : 'serviços'}, inclusive os instituídos ou majorados depois da assinatura.</span></div>
+        ${inp('k2_multa', 'Multa por atraso (%)', num(c.multa || pf.multa, 2), 'c3', 'inputmode="decimal"')}${inp('k2_juros', 'Juros ao mês (%)', num(c.juros || pf.juros, 1), 'c3', 'inputmode="decimal"')}<div class="f"><label class="chk" style="margin:0"><input type="checkbox" id="k2_reptrib" checked> Incluir cláusula de repasse do ISS, da CBS e do IBS (reforma tributária)</label><span class="hint">O CONTRATANTE assume o ISS e a CBS + IBS que incidirem sobre os ${/advocat/i.test(c.descricao || '') ? 'honorários' : 'serviços'}, inclusive os instituídos ou majorados depois da assinatura.</span></div>${(() => { const cf = {...TRIB_CFG, ...(pf.tribCfg || {})}, iss = ehCPFt(pf) ? cf.iss : cf.issPres; return inp('k2_iss', 'ISS (%)', iss || '', 'c2', 'inputmode="decimal" placeholder="Ex.: 5" data-rt') + inp('k2_cbs', 'CBS (%)', cf.cbs || '', 'c2', 'inputmode="decimal" placeholder="Ex.: 0,9" data-rt') + inp('k2_ibs', 'IBS (%)', cf.ibs || '', 'c2', 'inputmode="decimal" placeholder="Ex.: 0,1" data-rt'); })()}<div class="f"><span class="hint">Alíquotas que entram na cláusula: já vêm da aba Tributação; altere à mão se precisar. Deixe em branco o tributo que não quiser citar.</span></div>
         <div class="f c3"><label for="k2_ant">Execução e vencimento antecipado</label><select id="k2_ant">${[[0, 'Não incluir'], [15, 'Após 15 dias de atraso'], [30, 'Após 30 dias de atraso'], [60, 'Após 60 dias de atraso']].map(([n, l]) => `<option value="${n}"${n === (k.antecip ?? 30) ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
         ${inp('k2_hon', 'Honorários em caso de acordo (% da dívida total)', num(k.honor ?? 10, 0), 'c3', 'inputmode="decimal"')}
         ${inp('k2_foro', 'Cidade / foro <em>*</em>', k.foro || [pf.cidade, pf.uf].filter(Boolean).join('/'))}${inp('k2_data', 'Data do termo <em>*</em>', today(), 'c3', 'type="date"')}
@@ -2248,6 +2250,7 @@ function openCob(id, refresh) {
       <div class="calc" id="k2_calc"></div>
       <div class="actions"><button class="btn pri" type="submit" id="k2_go">Gerar contrato (Word / .docx)</button><button class="btn" type="button" data-act="ctrCancel">Cancelar</button></div></form>`;
     const el = id => $('#k2_' + id), g = id => (el(id)?.value || '').trim();
+    el('reptrib')?.addEventListener('change', e => dv.querySelectorAll('[data-rt]').forEach(x => x.closest('.f').hidden = !e.target.checked));
     const sync = () => { const pj = ehPJ(g('doc')), ps = parcTermo(c, g('esc')), tot = round2(ps.reduce((s, p) => s + cobrado(p), 0)); dv.querySelector('.pfis').hidden = pj; dv.querySelector('.pjur').hidden = !pj; dv.querySelector('.test').hidden = g('ass') === 'eletronica'; $('#k2_calc').innerHTML = `Dívida confessada: <b>${money(tot)}</b> em ${ps.length} parcela${ps.length === 1 ? '' : 's'}${c.trib?.repassado ? ` · inclui a cláusula de repasse dos tributos (${String(c.trib.aliq).replace('.', ',')}%) ao cliente` : ''}${pct(g('juros')) > 1 ? ' · Atenção: juros acima de 1% ao mês podem ser contestados' : ''}${ps.some(p => vencDe(p) < (g('data') || today())) ? '<br>Há parcelas já vencidas: elas saem no termo com a data original e como exigíveis de imediato. Se você renegociou o prazo, altere antes as datas na tabela do carnê.' : ''}`; };
     for (const id of ['doc', 'repdoc', 't1d', 't2d']) el(id).addEventListener('input', e => e.target.value = fmtDoc(e.target.value));
     dv.firstElementChild.addEventListener('input', e => { e.target.classList.remove('bad'); sync(); }); sync();
@@ -2257,7 +2260,7 @@ function openCob(id, refresh) {
       for (const [id, m] of [['end', 'Informe o endereço do contratante.'], ...(pj ? [['rep', 'Informe o representante legal da empresa.']] : []), ['origem', 'Informe a origem da dívida.'], ['dtori', 'Informe a data do contrato de origem.'], ['foro', 'Informe a cidade / foro.'], ['data', 'Informe a data do termo.']]) if (!g(id)) return bad(id, m);
       if (pj && !cpfOk(g('repdoc'))) return bad('repdoc', 'Informe um CPF válido do representante.');
       if (fis) for (const id of ['t1d', 't2d']) if (g(id) && !cpfOk(g(id))) return bad(id, 'CPF da testemunha inválido.');
-      emitirContrato(c.id, {doc: digits(g('doc')), end: g('end'), nac: g('nac'), ec: g('ec'), prof: g('prof'), rg: g('rg'), rep: g('rep'), repDoc: digits(g('repdoc')), cNac: g('cnac'), cEc: g('cec'), origem: g('origem'), dataOrigem: g('dtori'), escopo: M ? g('esc') : 'todas', multa: pct(g('multa')), juros: pct(g('juros')), antecip: +g('ant'), honor: pct(g('hon')), foro: g('foro'), data: g('data'), assin: g('ass'), t1: fis ? g('t1') : '', t1d: fis ? digits(g('t1d')) : '', t2: fis ? g('t2') : '', t2d: fis ? digits(g('t2d')) : '', email: g('email'), tel: g('tel'), repTrib: !!el('reptrib')?.checked}, $('#k2_go'));
+      emitirContrato(c.id, {doc: digits(g('doc')), end: g('end'), nac: g('nac'), ec: g('ec'), prof: g('prof'), rg: g('rg'), rep: g('rep'), repDoc: digits(g('repdoc')), cNac: g('cnac'), cEc: g('cec'), origem: g('origem'), dataOrigem: g('dtori'), escopo: M ? g('esc') : 'todas', multa: pct(g('multa')), juros: pct(g('juros')), antecip: +g('ant'), honor: pct(g('hon')), foro: g('foro'), data: g('data'), assin: g('ass'), t1: fis ? g('t1') : '', t1d: fis ? digits(g('t1d')) : '', t2: fis ? g('t2') : '', t2d: fis ? digits(g('t2d')) : '', email: g('email'), tel: g('tel'), repTrib: !!el('reptrib')?.checked, issA: g('iss'), cbsA: g('cbs'), ibsA: g('ibs')}, $('#k2_go'));
     });
   };
   if (viewing !== undefined && c.parcelas[+viewing]) showDoc(+viewing);
