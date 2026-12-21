@@ -69,7 +69,7 @@ Depois é só enviar os PDFs ao cliente (há um botão de **WhatsApp** e um de *
 - **Multa e juros** informados nas instruções do boleto.
 - **Tributos na cobrança**: ao lançar o valor, o Lex Pay mostra os tributos estimados (no Perfil você informa se é CPF técnico; se for, calcula a alíquota do carnê-leão pela tabela progressiva sobre a sua renda mensal) calculados sobre o montante inteiro, e permite **repassá-los ao cliente**, somando-os à cobrança. O termo de confissão de dívida traz a cláusula do repasse.
 - **Aba Tributação**: CBS + IBS, IRPF/IRPJ, INSS e ISS por cliente, conforme o Perfil (CPF técnico ou CNPJ e regime), com as mesmas alíquotas nas cobranças e no Balanço.
-- **Editar cobrança**: muda cliente, descrição, multa e juros e refaz as parcelas em aberto, sem mexer nas pagas.
+- **Editar cobrança**: muda cliente, descrição, multa, juros e tributação (com repasse ao cliente) e refaz as parcelas em aberto, sem mexer nas pagas.
 - **Saldo devedor com parcela fixa**: ex.: deve R$ 3.242, paga R$ 500 por mês e a última parcela quita o restante (R$ 742). Cada boleto mostra a parcela paga, o saldo devedor e o saldo após o pagamento.
 - **Cliente fixo (mensalista)**: cadastre a mensalidade e o dia de vencimento; o app gera os boletos mês a mês e, quando acabar, gera mais 12 com um clique.
 - **Atualizar valor em atraso**: calcula multa e juros proporcionais aos dias de atraso até a nova data e emite um boleto atualizado, com o Pix já no novo valor.

@@ -557,7 +557,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Parcelas iguais:</b> deixe “Valor fixo por parcela” em branco e o total é dividido igualmente.</li>
 <li><b>Valor fixo com quitação na última:</b> preencha “Valor fixo por parcela”. Exemplo: saldo de R$ 3.242,00, 6 parcelas, valor fixo R$ 500,00 → 5 parcelas de R$ 500,00 e a 6ª de R$ 742,00, que quita o saldo.</li>
 <li><b>Tributos:</b> no <b>Perfil</b>, marque a tributação: <b>CPF técnico</b> (pessoa física, carnê-leão) ou <b>CNPJ</b>. Com CPF técnico, o Balanço passa ao regime de pessoa física e o campo <b>Tributos do CPF técnico (%)</b> vem com a <b>faixa de tributação padrão</b> escolhida no Perfil (isento, 7,5%, 15%, 22,5% ou 27,5%, pela tabela mensal do IR). Se preferir, escolha <b>Calcular pela minha renda mensal</b>: o Lex Pay aplica a tabela progressiva sobre a renda média (descontado o livro-caixa e com a redução da Lei 15.270/2025) e usa a alíquota efetiva. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%. Sem faixa escolhida, nenhum percentual é sugerido. Com CNPJ, vale a alíquota do regime escolhido no Balanço. O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. O boleto informa o valor repassado. Para cobranças <b>já lançadas</b>, abra o carnê e use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>): só as parcelas em aberto são recalculadas; as pagas não mudam.</li>
-<li><b>Editar cobrança:</b> no carnê, o botão <b>Editar cobrança</b> muda cliente, descrição, multa e juros e refaz as parcelas em aberto (novo saldo, número de parcelas, 1º vencimento ou valor fixo; no cliente fixo, a mensalidade). As parcelas pagas não mudam.</li>
+<li><b>Editar cobrança:</b> no carnê, o botão <b>Editar cobrança</b> muda cliente, descrição, multa e juros e refaz as parcelas em aberto (novo saldo, número de parcelas, 1º vencimento ou valor fixo; no cliente fixo, a mensalidade) e ajusta a <b>tributação</b>. Cada parcela em aberto também tem o botão <b>Excluir</b> (clique duas vezes para confirmar; as demais são renumeradas): os valores são informados sem tributos, e com <b>Repassar os tributos ao cliente</b> o tributo é somado às parcelas em aberto. As parcelas pagas não mudam.</li>
 <li>Confira o quadro de simulação (parcelas e datas) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
 </ol>
 <p>Cada boleto mostra a parcela paga com ele (ex.: “3 de 6” ou “Parcela final”), o saldo devedor antes do pagamento e o saldo que resta depois.</p>
@@ -739,7 +739,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.16 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.17 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -847,7 +847,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.16';
+const APP_VER = '1.17';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1735,47 +1735,79 @@ function tribPlano(c, a, rep) {
   return {ab, baseAb, brutoAb, novo, nr, fx, M, trib: {aliq: a, repassado: nr > 0, base, valor: round2(base * a / 100), bruto: M ? novo(fx) : round2(pagoBruto + brutoAb)}};
 }
 // editar cobrança: dados gerais e, nas parcelas em aberto, novo saldo / nº de parcelas / vencimentos (as pagas não mudam)
+// exclui uma parcela em aberto; as demais são renumeradas na ordem e os tributos da cobrança recalculados
+async function excluirParcela(id, i) {
+  const c = S.cobrancas.find(x => x.id === id); if (!c) return; const p = c.parcelas[i];
+  if (!p || p.pago) return toast('Parcela paga não pode ser excluída: desfaça o pagamento antes.');
+  if (c.parcelas.length < 2) return toast('É a única parcela: para apagar, exclua a cobrança.');
+  const M = mensal(c), rot = M ? 'mensalidade ' + competExt(p) : `parcela ${p.n}/${c.parcelas.length}`;
+  const nc = {...c, parcelas: c.parcelas.filter((_, k) => k !== i).sort((a, b) => a.n - b.n).map((q, k) => ({...q, n: k + 1, tribRep: tribRate(c, q)}))};
+  if (c.trib) { const T = tribPlano(nc, c.trib.aliq, c.trib.repassado).trib; nc.trib = {...c.trib, base: T.base, valor: T.valor, bruto: T.bruto}; }
+  await put('cob', nc); const cli = cliOf(c.clienteId) || {};
+  await logEv('cobranca', `Excluída a ${rot} (${money(p.valor)}, venc. ${br(p.venc)}) do carnê nº ${String(c.numero || 1).padStart(4, '0')} de ${cli.nome || 'cliente'}. Restam ${nc.parcelas.length}.`, {cobId: c.id, cliId: c.clienteId});
+  openCob(id); toast(`${M ? 'Mensalidade' : 'Parcela'} excluída. Se já tinha emitido os boletos, emita de novo as parcelas renumeradas.`);
+}
 function showEdit(c) {
-  const M = mensal(c), ab = c.parcelas.filter(p => !p.pago), saldo = round2(ab.reduce((t, p) => t + Number(p.valor), 0));
+  const M = mensal(c), ab = c.parcelas.filter(p => !p.pago), sr = p => semTrib(c, p);
+  const saldo = round2(ab.reduce((t, p) => t + sr(p), 0));
   const opts = [...S.clientes].sort((a, b) => (a.nome || '').localeCompare(b.nome || '')).map(x => `<option value="${esc(x.id)}"${x.id === c.clienteId ? ' selected' : ''}>${esc(x.nome)}</option>`).join('');
-  const mn = v => esc(Number(v || 0).toFixed(2).replace('.', ',')), comT = tribRate(c, ab[0]) ? ` <small class="hint">(com tributos de ${pctTxt(tribRate(c, ab[0]))} repassados)</small>` : '';
+  const mn = v => esc(Number(v || 0).toFixed(2).replace('.', ','));
+  const a0 = c.trib ? c.trib.aliq : tribPadrao(), r0 = c.trib ? c.trib.repassado : !!S.perfil.tribRepassa;
   $('#docView').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="margin-top:0">Editar cobrança</h3>
     <div class="grid"><div class="f c3"><label for="e_cli">Cliente</label><select id="e_cli">${opts}</select></div>
     <div class="f c3"><label for="e_desc">Descrição do serviço</label><input id="e_desc" value="${esc(c.descricao)}"></div>
     <div class="f c2"><label for="e_multa">Multa por atraso (%)</label><input id="e_multa" inputmode="decimal" value="${esc(String(c.multa ?? '').replace('.', ','))}"></div>
     <div class="f c2"><label for="e_juros">Juros ao mês (%)</label><input id="e_juros" inputmode="decimal" value="${esc(String(c.juros ?? '').replace('.', ','))}"></div>
-    ${!ab.length ? '' : M ? `<div class="f c2"><label for="e_fixo">Mensalidade dos meses em aberto (R$)${comT}</label><input id="e_fixo" inputmode="decimal" value="${mn(c.fixo || ab[0].valor)}"></div>`
-      : `<div class="f c2"><label for="e_saldo">Saldo em aberto (R$)${comT}</label><input id="e_saldo" inputmode="decimal" value="${mn(saldo)}"></div>
+    ${!ab.length ? '' : M ? `<div class="f c2"><label for="e_fixo">Mensalidade sem tributos (R$)</label><input id="e_fixo" inputmode="decimal" value="${mn(c.fixo ? sr({valor: c.fixo, tribRep: c.trib?.repassado ? c.trib.aliq : 0}) : sr(ab[0]))}"></div>`
+      : `<div class="f c2"><label for="e_saldo">Saldo em aberto sem tributos (R$)</label><input id="e_saldo" inputmode="decimal" value="${mn(saldo)}"></div>
     <div class="f c2"><label for="e_n">Nº de parcelas em aberto</label><input id="e_n" type="number" min="1" max="120" value="${ab.length}"></div>
     <div class="f c2"><label for="e_venc">Vencimento da 1ª em aberto</label><input id="e_venc" type="date" value="${esc(ab[0].vencOriginal || ab[0].venc)}"></div>
-    <div class="f c2"><label for="e_fx">Valor fixo por parcela (opcional)</label><input id="e_fx" inputmode="decimal" placeholder="Dividir igualmente"></div>`}</div>
+    <div class="f c2"><label for="e_fx">Valor fixo por parcela, sem tributos (opcional)</label><input id="e_fx" inputmode="decimal" placeholder="Dividir igualmente"></div>`}
+    <div class="f c2"><label for="e_trib">Tributos (%)</label><input id="e_trib" inputmode="decimal" placeholder="0" value="${esc(String(a0 ?? '').replace('.', ','))}"><span class="hint">${tribComp().length ? esc(tribComp().join(' + ')) : 'Aba Tributação'}</span></div>
+    <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" id="e_rep"${r0 ? ' checked' : ''}> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">Calculados sobre o valor sem tributos e somados às parcelas em aberto.</small></span></label></div></div>
     <div class="hint" id="e_calc" style="font-size:13.5px;margin-top:8px"></div>
     <div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-act="editOk">Salvar alterações</button><button class="btn" type="button" data-act="ctrCancel">Cancelar</button></div></div>`;
   const calc = () => { const P = editPlano(c); $('#e_calc').innerHTML = P.err ? `<span class="duec">${P.err}</span>` : P.txt; };
-  $('#docView').querySelectorAll('input, select').forEach(e => e.addEventListener('input', calc)); calc();
+  $('#docView').querySelectorAll('input, select').forEach(e => { e.addEventListener('input', calc); e.addEventListener('change', calc); }); calc();
 }
+// valor da parcela sem o tributo repassado
+const semTrib = (c, p) => { const r = tribRate(c, p); return r ? round2(Number(p.valor) / (1 + r / 100)) : Number(p.valor); };
+// plano final da edição: parcelas em aberto refeitas sobre o valor sem tributos, com a tributação aplicada por cima
 function editPlano(c) {
-  const M = mensal(c), ab = c.parcelas.filter(p => !p.pago), pagas = c.parcelas.filter(p => p.pago), tr = tribRate(c, ab[0]);
-  if (!ab.length) return {parc: c.parcelas, txt: 'Todas as parcelas estão pagas: só os dados gerais podem ser alterados.'};
-  if (M) { const v = parseMoney($('#e_fixo').value); if (!(v > 0)) return {err: 'Informe a mensalidade.'};
-    const parc = c.parcelas.map(p => p.pago || round2(v) === Number(p.valor) ? p : (q => (delete q.atual, q))({...p, valor: round2(v)}));
-    const mud = parc.filter((p, i) => p !== c.parcelas[i]).length;
-    return {parc, fixo: round2(v), mud, txt: mud ? `${mud === 1 ? '1 mês em aberto passa' : mud + ' meses em aberto passam'} a ${money(v)}. Meses pagos não mudam.` : 'Mensalidade sem alteração.'}; }
-  const saldo = parseMoney($('#e_saldo').value), n = Math.floor(+$('#e_n').value), venc = $('#e_venc').value, fx = parseMoney($('#e_fx').value) || 0;
-  if (!(saldo > 0) || !(n >= 1) || n > 120 || !venc) return {err: 'Informe saldo, nº de parcelas (1 a 120) e vencimento.'};
-  if (fx > 0 && fx * (n - 1) >= saldo) return {err: 'Valor fixo alto demais para esse saldo e nº de parcelas.'};
-  const igual = n === ab.length && !fx && round2(saldo) === round2(ab.reduce((t, p) => t + Number(p.valor), 0)) && venc === (ab[0].vencOriginal || ab[0].venc);
-  if (igual) return {parc: c.parcelas, mud: 0, txt: 'Parcelas em aberto sem alteração.'};
-  const n0 = pagas.reduce((m, p) => Math.max(m, p.n), 0), novas = gerarParcelas(round2(saldo), n, venc, fx, n0).map(p => ({...p, tribRep: tr}));
-  const parc = [...pagas, ...novas].sort((a, b) => a.n - b.n);
-  return {parc, mud: novas.length, txt: `Novo plano: ${n}× ${fx ? `de ${money(fx)}` : `de ${money(novas[0].valor)}`}${novas[n - 1].valor !== novas[0].valor ? ` (última de ${money(novas[n - 1].valor)})` : ''}, de ${br(novas[0].venc)} a ${br(novas[n - 1].venc)}. ${pagas.length ? (pagas.length === 1 ? 'A parcela paga não muda. ' : `As ${pagas.length} parcelas pagas não mudam. `) : ''}Os boletos das novas parcelas precisam ser emitidos.`};
+  const M = mensal(c), ab = c.parcelas.filter(p => !p.pago), pagas = c.parcelas.filter(p => p.pago).map(p => ({...p, tribRep: tribRate(c, p)}));
+  const a = Math.min(pct($('#e_trib').value), 100), rep = $('#e_rep').checked && a > 0, nr = rep ? a : 0, up = v => round2(v * (1 + nr / 100));
+  let abertas = [], fixo = c.fixo, plano = '';
+  if (ab.length && M) {
+    const v = parseMoney($('#e_fixo').value); if (!(v > 0)) return {err: 'Informe a mensalidade.'};
+    abertas = ab.map(p => ({...p, valor: up(v), tribRep: nr})); fixo = up(v);
+    plano = `Mensalidade dos meses em aberto: ${money(up(v))}${nr ? ` (${money(v)} + ${money(round2(up(v) - v))} de tributos repassados)` : ''}.`;
+  } else if (ab.length) {
+    const saldo = parseMoney($('#e_saldo').value), n = Math.floor(+$('#e_n').value), venc = $('#e_venc').value, fx = parseMoney($('#e_fx').value) || 0;
+    if (!(saldo > 0) || !(n >= 1) || n > 120 || !venc) return {err: 'Informe saldo, nº de parcelas (1 a 120) e vencimento.'};
+    if (fx > 0 && fx * (n - 1) >= saldo) return {err: 'Valor fixo alto demais para esse saldo e nº de parcelas.'};
+    const igual = n === ab.length && !fx && round2(saldo) === round2(ab.reduce((t, p) => t + semTrib(c, p), 0)) && venc === (ab[0].vencOriginal || ab[0].venc);
+    const n0 = pagas.reduce((m, p) => Math.max(m, p.n), 0);
+    const bases = igual ? ab.map(p => ({...p, valor: semTrib(c, p)})) : gerarParcelas(round2(saldo), n, venc, fx, n0);
+    const tot = round2(bases.reduce((t, p) => t + p.valor, 0)), brTot = round2(tot * (1 + nr / 100));
+    abertas = bases.map((p, k) => ({...p, valor: k === bases.length - 1 ? round2(brTot - bases.slice(0, -1).reduce((t, q) => t + up(q.valor), 0)) : up(p.valor), tribRep: nr}));
+    const v0 = abertas[0].valor, vl = abertas.at(-1).valor;
+    plano = `${igual ? 'Parcelas em aberto' : 'Novo plano'}: ${abertas.length}× de ${money(v0)}${vl !== v0 ? ` (última de ${money(vl)})` : ''}, de ${br(abertas[0].venc)} a ${br(abertas.at(-1).venc)}, total ${money(brTot)}${nr ? ` (${money(tot)} + ${money(round2(brTot - tot))} de tributos repassados)` : ''}.`;
+  }
+  const parc = [...pagas, ...abertas].sort((x, y) => x.n - y.n).map(p => { const o = c.parcelas.find(q => q.n === p.n); if (!p.pago && (!o || Number(o.valor) !== p.valor)) { const q = {...p}; delete q.atual; return q; } return p; });
+  const mud = abertas.filter(p => { const o = c.parcelas.find(q => q.n === p.n && !q.pago); return !o || Number(o.valor) !== p.valor || o.venc !== p.venc; }).length + c.parcelas.filter(q => !q.pago && !abertas.some(p => p.n === q.n)).length;
+  const base = M ? round2(fixo / (1 + nr / 100)) : round2(pagas.reduce((t, p) => t + semTrib(c, p), 0) + abertas.reduce((t, p) => t + p.valor / (1 + nr / 100), 0));
+  const trib = a ? {aliq: a, repassado: nr > 0, base, valor: round2(base * a / 100), bruto: M ? fixo : round2([...pagas, ...abertas].reduce((t, p) => t + Number(p.valor), 0)), ...(a === tribTotal() && tribComp().length ? {comp: tribComp()} : {})} : null;
+  const pagTxt = pagas.length ? (pagas.length === 1 ? ' A parcela paga não muda.' : ` As ${pagas.length} parcelas pagas não mudam.`) : '';
+  const tTxt = a ? ` Tributos estimados (${pctTxt(a)}): <b>${money(trib.valor)}</b>${M ? ' por mês' : ''}, ${nr ? 'repassados ao cliente' : 'não repassados'}.` : ' Sem tributos.';
+  return {parc, fixo, trib, mud, txt: (ab.length ? plano : 'Todas as parcelas estão pagas.') + tTxt + pagTxt + (mud ? ' Emita de novo os boletos das parcelas alteradas.' : '')};
 }
 async function salvarEdit(id) {
   const c = S.cobrancas.find(x => x.id === id); if (!c) return; const P = editPlano(c); if (P.err) return toast(P.err);
   const desc = $('#e_desc').value.trim(); if (!desc) return toast('Informe a descrição do serviço.');
-  const nc = {...c, clienteId: $('#e_cli').value || c.clienteId, descricao: desc, multa: pct($('#e_multa').value), juros: pct($('#e_juros').value), parcelas: P.parc.map(p => ({...p, tribRep: tribRate(c, p)})), ...(P.fixo ? {fixo: P.fixo} : {})};
-  if (c.trib) nc.trib = {...c.trib, ...tribPlano(nc, c.trib.aliq, c.trib.repassado).trib};
-  const muda = [nc.clienteId !== c.clienteId && 'cliente', desc !== c.descricao && 'descrição', (nc.multa !== c.multa || nc.juros !== c.juros) && 'multa/juros', P.mud && (mensal(c) ? 'mensalidade' : 'parcelas em aberto')].filter(Boolean);
+  const nc = {...c, clienteId: $('#e_cli').value || c.clienteId, descricao: desc, multa: pct($('#e_multa').value), juros: pct($('#e_juros').value), parcelas: P.parc, ...(mensal(c) ? {fixo: P.fixo} : {})};
+  if (P.trib) nc.trib = P.trib; else delete nc.trib;
+  const tMud = (c.trib?.aliq || 0) !== (P.trib?.aliq || 0) || !!c.trib?.repassado !== !!P.trib?.repassado;
+  const muda = [nc.clienteId !== c.clienteId && 'cliente', desc !== c.descricao && 'descrição', (nc.multa !== c.multa || nc.juros !== c.juros) && 'multa/juros', tMud && (P.trib ? `tributos ${pctTxt(P.trib.aliq)} ${P.trib.repassado ? 'repassados' : 'não repassados'}` : 'tributos removidos'), P.mud && (mensal(c) ? 'mensalidade' : 'parcelas em aberto')].filter(Boolean);
   if (!muda.length) return toast('Nada foi alterado.');
   await put('cob', nc); const cli = cliOf(nc.clienteId) || {};
   await logEv('cobranca', `Cobrança nº ${String(c.numero || 1).padStart(4, '0')} de ${cli.nome || 'cliente'} editada: ${muda.join(', ')}.`, {cobId: c.id, cliId: nc.clienteId});
@@ -1837,7 +1869,7 @@ function openCob(id, refresh) {
         <button class="btn sm${st === 'due' || A ? ' warn' : ''}" type="button" data-act="upd" data-i="${i}">${A ? 'Atraso informado: alterar' : 'Informar atraso'}</button>
         <button class="btn sm" type="button" data-act="msg" data-i="${i}">Copiar mensagem</button>
         ${wa ? `<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa.length <= 11 ? '55' + wa : wa}?text=${encodeURIComponent(mensagem(c, p))}">WhatsApp</a>` : ''}`}
-        <button class="btn sm${p.pago ? '' : ' pri'}" type="button" data-act="pago" data-i="${i}">${p.pago ? 'Desfazer pagamento' : 'Marcar paga'}</button>
+        <button class="btn sm${p.pago ? '' : ' pri'}" type="button" data-act="pago" data-i="${i}">${p.pago ? 'Desfazer pagamento' : 'Marcar paga'}</button>${p.pago || N < 2 ? '' : `<button class="btn sm danger" type="button" data-act="pdel" data-i="${i}" title="Excluir esta parcela">Excluir</button>`}
       </div></td></tr>`; }).join('')}
     </tbody></table></div>
     <div id="docView" style="margin-top:20px"></div>`);
@@ -1928,6 +1960,10 @@ function openCob(id, refresh) {
       showContrato(); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return;
     }
     if (b.dataset.act === 'ctrCancel') { $('#docView').innerHTML = ''; return; }
+    if (b.dataset.act === 'pdel') {
+      if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Confirmar exclusão'; setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.textContent = 'Excluir'; } }, 4000); return; }
+      return excluirParcela(c.id, i);
+    }
     if (b.dataset.act === 'editar') { showEdit(c); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
     if (b.dataset.act === 'editOk') return salvarEdit(c.id);
     if (b.dataset.act === 'trib') { showTrib(c); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
