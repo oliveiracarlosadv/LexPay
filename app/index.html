@@ -388,6 +388,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     </div>
     <div id="tCfg"></div>
     <div class="stats" id="tStats"></div>
+    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="tCsv" type="button">Exportar planilha (Excel / CSV)</button></div>
     <div id="tBody"></div>
   </section>
 
@@ -499,95 +500,140 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 
   <!-- MANUAL -->
   <section id="v-manual" hidden>
-    <div class="head"><div><h2>Manual do Lex Pay</h2><p>Passo a passo de todas as rotinas, do primeiro acesso ao balanço.</p></div>
+    <div class="head"><div><h2>Manual do Lex Pay</h2><p>Passo a passo de todas as rotinas: perfil, cobranças, tributos, contratos, balanço e backup.</p></div>
       <div class="actions" style="margin:0"><button class="btn" type="button" id="mAll">Abrir tudo</button><button class="btn" type="button" id="mPrint">Imprimir / salvar em PDF</button></div></div>
     <input id="mBusca" type="search" placeholder="Buscar no manual (ex.: backup, recibo, atraso, celular)" aria-label="Buscar no manual" style="margin-bottom:14px">
     <nav class="mtoc" aria-label="Índice do manual">
-      <a href="#m-inicio">Primeiros passos</a><a href="#m-perfil">Perfil</a><a href="#m-qr">QR Code</a><a href="#m-clientes">Clientes</a><a href="#m-parcelado">Cobrança parcelada</a><a href="#m-mensal">Cliente fixo</a><a href="#m-carne">Carnê</a><a href="#m-atraso">Informar atraso</a><a href="#m-pago">Pagamento e recibo</a><a href="#m-contrato">Contrato</a><a href="#m-painel">Painel</a><a href="#m-hist">Histórico</a><a href="#m-balanco">Balanço</a><a href="#m-arquivos">Onde ficam os arquivos</a><a href="#m-backup">Backup</a><a href="#m-pc-celular" class="hl">PC e celular</a><a href="#m-instalar">Instalar</a><a href="#m-problemas">Problemas comuns</a>
+      <a href="#m-sobre">O que é</a><a href="#m-inicio">Primeiros passos</a><a href="#m-perfil">Perfil</a><a href="#m-qr">QR Code</a><a href="#m-clientes">Clientes</a><a href="#m-parcelado">Cobrança parcelada</a><a href="#m-mensal">Cliente fixo</a><a href="#m-tributos" class="hl">Tributos e repasse</a><a href="#m-carne">Carnê</a><a href="#m-editar">Editar cobrança</a><a href="#m-atraso">Informar atraso</a><a href="#m-pago">Pagamento e recibo</a><a href="#m-contrato">Contrato</a><a href="#m-painel">Painel</a><a href="#m-hist">Histórico</a><a href="#m-balanco">Balanço</a><a href="#m-tributacao" class="hl">Aba Tributação</a><a href="#m-arquivos">Onde ficam os arquivos</a><a href="#m-backup">Backup</a><a href="#m-pc-celular" class="hl">PC e celular</a><a href="#m-instalar">Instalar</a><a href="#m-problemas">Problemas comuns</a>
     </nav>
     <div class="manual" id="manual">
 
-<details id="m-inicio" open><summary>1. Primeiros passos</summary>
-<p>O Lex Pay emite <b>boletos de cobrança pagos somente via Pix</b>. Ele funciona no navegador do computador e do celular, sem cadastro e sem login. Tudo o que você cadastra fica guardado <b>só no aparelho que você está usando</b>.</p>
+<details id="m-sobre" open><summary>1. O que é o Lex Pay</summary>
+<p>O Lex Pay é um aplicativo <b>gratuito e de código aberto</b> para quem presta serviços e parcela: advogados, contadores, engenheiros, médicos, consultores e outros profissionais. Ele emite <b>boletos de cobrança pagos somente via Pix</b>, controla parcelas e mensalidades, emite recibos e termos de confissão de dívida, calcula os tributos e monta o balanço financeiro.</p>
+<ul>
+<li><b>Não é boleto bancário.</b> É uma cobrança emitida por você, sem código de barras. O cliente paga pelo QR Code ou pelo Pix copia e cola, e o dinheiro cai direto na sua chave Pix, sem taxas do app.</li>
+<li><b>Nada fica on-line.</b> Não há servidor, cadastro nem login. Os dados ficam guardados só no aparelho e no navegador que você usa. Ninguém mais tem acesso, nem o criador do sistema.</li>
+<li><b>Você cuida das cópias.</b> Faça backup com frequência (seção <a href="#m-backup" data-man="m-backup">Backup</a>). Sem backup, limpar o navegador apaga tudo.</li>
+<li><b>Cada aparelho é independente.</b> Para usar os mesmos dados no PC e no celular, leve o backup de um para o outro (seção <a href="#m-pc-celular" data-man="m-pc-celular">PC e celular</a>).</li>
+</ul>
+<p><b>Abas do app:</b> Cobranças (carnês e painel) · Clientes · Histórico · Balanço · Tributação · Perfil · Manual · Sobre.</p>
+</details>
+
+<details id="m-inicio"><summary>2. Primeiros passos</summary>
 <ol>
-<li>Abra a aba <b>Perfil</b> e preencha seus dados e sua chave Pix. Clique em <b>Salvar perfil</b>.</li>
+<li>Abra a aba <b>Perfil</b>, preencha seus dados, marque a <b>tributação</b> (CPF técnico ou CNPJ) e informe a sua <b>chave Pix</b>. Clique em <b>Salvar perfil</b>.</li>
 <li>Na aba <b>Clientes</b>, cadastre quem vai receber os boletos.</li>
-<li>Na aba <b>Cobranças</b>, clique em <b>+ Nova cobrança</b>, escolha o cliente, o valor e as parcelas. Os boletos saem em PDF na hora.</li>
+<li>Na aba <b>Cobranças</b>, clique em <b>+ Nova cobrança</b>, escolha o cliente, o valor, as parcelas e, se quiser, o <b>repasse dos tributos</b>. Os boletos saem em PDF na hora.</li>
 <li>Envie o boleto ao cliente (PDF ou WhatsApp). Quando ele pagar, clique em <b>Marcar paga</b> e, se quiser, em <b>Emitir recibo</b>.</li>
-<li>Faça <b>backup</b> com frequência (veja a seção Backup). Sem backup, limpar os dados do navegador apaga tudo.</li>
+<li>Acompanhe o <b>Balanço</b> e a aba <b>Tributação</b> e faça <b>backup</b> com frequência.</li>
 </ol>
 </details>
 
-<details id="m-perfil"><summary>2. Perfil do prestador</summary>
-<p>Os dados do Perfil aparecem em todos os boletos e recibos.</p>
+<details id="m-perfil"><summary>3. Perfil do prestador</summary>
+<p>Os dados do Perfil aparecem em todos os boletos, recibos e contratos.</p>
 <ol>
 <li><b>Identificação:</b> razão social ou nome, responsável (sai em destaque no boleto e assina o recibo), CPF/CNPJ, conselho de classe (OAB, CRC, CREA…) e número de inscrição, telefone e e-mail.</li>
-<li><b>Logo:</b> clique em <b>Enviar logo</b> (PNG ou JPG). Ele aparece no canto do boleto e do recibo.</li>
-<li><b>Pix:</b> escolha o <b>tipo da chave</b> (CPF, CNPJ, telefone, e-mail ou aleatória) e digite a <b>chave Pix</b> exatamente como está cadastrada no seu banco. Confira o tipo: um CPF marcado como “Telefone” gera uma chave errada.</li>
+<li><b>Tributação:</b> marque <b>CPF técnico</b> (profissional pessoa física, imposto de renda pelo carnê-leão) ou <b>CNPJ</b> (empresa). Com CPF técnico, escolha a <b>faixa de tributação padrão</b> do IR:
+  <ul><li>Isento (até R$ 2.428,80 por mês), 7,5%, 15%, 22,5% ou 27,5% (acima de R$ 4.664,68), pela tabela mensal do IR; ou</li>
+  <li><b>Calcular a alíquota efetiva pela minha renda mensal:</b> informe a <b>renda mensal média</b> e, se quiser, as <b>despesas do livro-caixa</b>. O Lex Pay aplica a tabela progressiva, com a redução da Lei 15.270/2025. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%.</li></ul>
+  A renda mensal também é usada para limitar o INSS ao teto. Sem faixa escolhida, o Perfil não é salvo. Com CNPJ, o regime (Simples Nacional ou Lucro Presumido) é escolhido no Balanço ou na aba Tributação.</li>
+<li><b>Logo:</b> clique em <b>Enviar logo</b> (PNG ou JPG). Ele aparece no boleto, no recibo e no papel timbrado do contrato.</li>
+<li><b>Pix:</b> escolha o <b>tipo da chave</b> (CPF, CNPJ, telefone, e-mail ou aleatória) e digite a <b>chave Pix</b> exatamente como está cadastrada no banco. Confira o tipo: um CPF marcado como “Telefone” gera uma chave errada.</li>
 <li><b>Endereço do escritório:</b> a <b>cidade</b> é obrigatória, porque entra no QR Code Pix.</li>
-<li><b>Regras das cobranças:</b> multa (%) e juros ao mês (%) padrão, feriados locais da sua cidade (ex.: 15/08, 08/12) e instruções extras que aparecem em todos os boletos.</li>
+<li><b>Regras das cobranças:</b> multa (%) e juros ao mês (%) padrão, feriados locais (ex.: 15/08, 08/12) e instruções extras que saem em todos os boletos.</li>
+<li><b>Cópias automáticas e backup:</b> veja as seções <a href="#m-arquivos" data-man="m-arquivos">Onde ficam os arquivos</a> e <a href="#m-backup" data-man="m-backup">Backup</a>.</li>
 <li>Clique em <b>Salvar perfil</b> e confira a <b>Prévia do boleto</b> no fim da página.</li>
 </ol>
 </details>
 
-<details id="m-qr"><summary>3. QR Code do Pix: automático ou do seu banco</summary>
+<details id="m-qr"><summary>4. QR Code do Pix: automático ou do seu banco</summary>
 <p>Em <b>Perfil › QR Code no boleto</b> você escolhe:</p>
 <ul>
 <li><b>Gerar automático (recomendado):</b> o Lex Pay cria um QR Code no padrão do Banco Central com a sua chave e <b>o valor de cada parcela</b>, além do código Pix copia e cola. O cliente só confirma o pagamento.</li>
 <li><b>Usar a imagem do QR Code do banco:</b> você gera o QR Code no app do banco e anexa. O cliente digita o valor ao pagar.</li>
 </ul>
 <p><b>Para gerar o QR Code no app do banco:</b> entre em <b>Pix › Receber</b> (ou Cobrar), escolha a sua chave, <b>deixe o valor em branco</b>, marque como reutilizável se houver a opção, salve a imagem (ou tire um print e recorte só o QR) e, no Lex Pay, clique em <b>Perfil › Enviar QR Code</b>. Depois clique em <b>Salvar perfil</b>.</p>
-<p><b>Antes de usar com clientes:</b> leia o QR Code de um boleto com o app do seu banco em outro celular e confira se aparece o seu nome como recebedor.</p>
+<p><b>Antes de usar com clientes:</b> leia o QR Code de um boleto com o app do banco em outro celular e confira se aparece o seu nome como recebedor.</p>
 </details>
 
-<details id="m-clientes"><summary>4. Clientes</summary>
+<details id="m-clientes"><summary>5. Clientes</summary>
 <ol>
 <li>Na aba <b>Clientes</b>, clique em <b>+ Novo cliente</b>.</li>
-<li>Preencha nome, CPF/CNPJ, telefone/WhatsApp (necessário para o botão WhatsApp), e-mail e endereço.</li>
+<li>Preencha nome, CPF/CNPJ, telefone/WhatsApp (necessário para o botão WhatsApp), e-mail e endereço. Para o contrato, você pode completar nacionalidade, estado civil, profissão, RG e, para empresa, o representante legal.</li>
 <li>Se o cliente paga todo mês, marque <b>Cliente fixo</b> e informe o <b>valor da mensalidade</b> e o <b>dia do vencimento</b>. Ao salvar, o Lex Pay já abre a geração das mensalidades.</li>
 <li>Clique em um cliente da lista para editar, ver o histórico de cobranças dele, criar uma nova cobrança ou excluir (só é possível excluir cliente sem cobranças).</li>
 </ol>
 </details>
 
-<details id="m-parcelado"><summary>5. Cobrança parcelada (carnê) e saldo devedor</summary>
+<details id="m-parcelado"><summary>6. Nova cobrança parcelada (carnê) e saldo devedor</summary>
 <ol>
 <li>Em <b>Cobranças</b>, clique em <b>+ Nova cobrança</b> e deixe marcado <b>Parcelado</b>.</li>
 <li>Escolha o cliente e descreva o serviço (ex.: “Honorários advocatícios - processo nº …”).</li>
 <li>Informe o <b>valor total / saldo devedor</b>, o <b>nº de parcelas</b> e o <b>1º vencimento</b>.</li>
 <li><b>Parcelas iguais:</b> deixe “Valor fixo por parcela” em branco e o total é dividido igualmente.</li>
 <li><b>Valor fixo com quitação na última:</b> preencha “Valor fixo por parcela”. Exemplo: saldo de R$ 3.242,00, 6 parcelas, valor fixo R$ 500,00 → 5 parcelas de R$ 500,00 e a 6ª de R$ 742,00, que quita o saldo.</li>
-<li><b>Tributos:</b> no <b>Perfil</b>, marque a tributação: <b>CPF técnico</b> (pessoa física, carnê-leão) ou <b>CNPJ</b>. Com CPF técnico, o Balanço passa ao regime de pessoa física e o campo <b>Tributos do CPF técnico (%)</b> vem com a <b>faixa de tributação padrão</b> escolhida no Perfil (isento, 7,5%, 15%, 22,5% ou 27,5%, pela tabela mensal do IR). Se preferir, escolha <b>Calcular pela minha renda mensal</b>: o Lex Pay aplica a tabela progressiva sobre a renda média (descontado o livro-caixa e com a redução da Lei 15.270/2025) e usa a alíquota efetiva. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%. Sem faixa escolhida, nenhum percentual é sugerido. Com CNPJ, vale a alíquota do regime escolhido no Balanço. O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. Nas instruções do boleto aparecem o <b>valor sem tributos</b>, os tributos repassados e o <b>valor com tributos</b>. Para cobranças <b>já lançadas</b>, abra o carnê e use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>): só as parcelas em aberto são recalculadas; as pagas não mudam.</li>
-<li><b>Editar cobrança:</b> no carnê, o botão <b>Editar cobrança</b> muda cliente, descrição, multa e juros e refaz as parcelas em aberto (novo saldo, número de parcelas, 1º vencimento ou valor fixo; no cliente fixo, a mensalidade) e ajusta a <b>tributação</b>. Cada parcela em aberto também tem o botão <b>Excluir</b> (clique duas vezes para confirmar; as demais são renumeradas): os valores são informados sem tributos, e com <b>Repassar os tributos ao cliente</b> o tributo é somado às parcelas em aberto. As parcelas pagas não mudam.</li>
-<li>Confira o quadro de simulação (parcelas e datas) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
+<li><b>Tributos:</b> o campo <b>Tributos (%)</b> já vem com o total da aba Tributação. Marque <b>Repassar os tributos ao cliente</b> se quiser somá-los à cobrança (veja <a href="#m-tributos" data-man="m-tributos">Tributos e repasse</a>).</li>
+<li>Confira o quadro de simulação (parcelas, datas e tributos) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
 </ol>
-<p>Cada boleto mostra a parcela paga com ele (ex.: “3 de 6” ou “Parcela final”), o saldo devedor antes do pagamento e o saldo que resta depois.</p>
+<p>Cada boleto mostra a parcela (ex.: “3 de 6” ou “Parcela final”), o saldo devedor antes do pagamento e o que resta depois.</p>
 <p><b>Vencimentos:</b> as datas são calculadas mês a mês. Se caírem em sábado, domingo ou feriado (nacionais, Carnaval, Sexta-feira Santa, Corpus Christi e os feriados locais do Perfil), são <b>antecipadas</b> para o dia útil anterior.</p>
 </details>
 
-<details id="m-mensal"><summary>6. Cliente fixo: mensalidades</summary>
+<details id="m-mensal"><summary>7. Cliente fixo: mensalidades</summary>
 <ol>
 <li>Em <b>+ Nova cobrança</b>, marque <b>Cliente fixo</b> (ou use o botão <b>Gerar mensalidades</b> na ficha do cliente).</li>
-<li>Informe o <b>valor da mensalidade</b>, quantos <b>meses gerar agora</b> (ex.: 12) e o <b>1º vencimento</b>.</li>
+<li>Informe o <b>valor da mensalidade</b>, quantos <b>meses gerar agora</b> (ex.: 12), o <b>1º vencimento</b> e, se quiser, os tributos e o repasse (calculados por mês).</li>
 <li>Os boletos mostram a <b>competência</b> (ex.: “Mensalidade janeiro/2027”) em vez de saldo devedor.</li>
-<li>Quando as mensalidades estiverem acabando, abra o carnê e clique em <b>+ Gerar mais 12 mensalidades</b>. Depois use <b>Emitir boletos em aberto</b> para gerar os PDFs.</li>
+<li>Quando as mensalidades estiverem acabando, abra o carnê e clique em <b>+ Gerar mais 12 mensalidades</b> (com o mesmo valor, já com o repasse, se houver). Depois use <b>Emitir boletos em aberto</b>.</li>
 </ol>
 </details>
 
-<details id="m-carne"><summary>7. O carnê: ver, emitir, enviar e editar</summary>
-<p>Clique em uma cobrança na aba <b>Cobranças</b> para abrir o carnê. Em cada parcela:</p>
+<details id="m-tributos"><summary>8. Tributos na cobrança e repasse ao cliente</summary>
+<p>Ao lançar o valor, o Lex Pay calcula na hora os tributos sobre o <b>montante inteiro</b>, com a alíquota total da aba <a href="#m-tributacao" data-man="m-tributacao">Tributação</a> (por exemplo, IRPF + INSS + ISS para CPF técnico). Você pode mudar a alíquota naquela cobrança.</p>
 <ul>
-<li><b>Ver:</b> mostra o boleto na tela.</li>
-<li><b>Boleto PDF:</b> gera de novo o PDF daquela parcela.</li>
-<li><b>Copiar mensagem:</b> copia um texto pronto com valor, vencimento, saldo, a <b>sua chave Pix</b> e o código Pix copia e cola.</li>
-<li><b>WhatsApp:</b> abre o WhatsApp do cliente com essa mensagem (o cliente precisa ter telefone cadastrado). Anexe o PDF na conversa, se quiser.</li>
-<li><b>Editar data ou valor:</b> altere direto nos campos da parcela. A data é ajustada para dia útil automaticamente.</li>
-<li><b>Emitir boletos em aberto:</b> no topo do carnê, gera de uma vez os PDFs de todas as parcelas não pagas.</li>
-<li><b>Emitir contrato:</b> gera o termo de confissão de dívida das parcelas em aberto (veja <a href="#m-contrato" data-man="m-contrato">Contrato</a>).</li>
+<li><b>Sem repasse:</b> o cliente paga o valor informado e o quadro mostra quanto vai para tributos e quanto sobra.</li>
+<li><b>Com “Repassar os tributos ao cliente”:</b> o valor dos tributos é <b>somado à cobrança</b>. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; o cliente paga R$ 3.728,30.</li>
+<li><b>No boleto:</b> as instruções mostram o <b>valor sem tributos</b>, os tributos repassados e o <b>valor com tributos</b> daquela parcela.</li>
+<li><b>No carnê:</b> o cabeçalho mostra a alíquota, o valor dos tributos e se foram repassados.</li>
+<li><b>No contrato:</b> o termo de confissão de dívida inclui a cláusula <b>Do repasse dos tributos</b>.</li>
+<li><b>Cobranças já lançadas:</b> no carnê, use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>) ou <b>Editar cobrança</b>. Só as parcelas em aberto são recalculadas; as pagas não mudam. Trocar a alíquota não soma um repasse sobre o outro.</li>
+</ul>
+<p><b>Importante:</b> os percentuais são estimativas para controle e precificação. O imposto devido de fato depende da sua renda e das regras vigentes: confirme com seu contador.</p>
+</details>
+
+<details id="m-carne"><summary>9. O carnê: ver, emitir, enviar e excluir</summary>
+<p>Clique em uma cobrança na aba <b>Cobranças</b> para abrir o carnê. No topo:</p>
+<ul>
+<li><b>Emitir boletos em aberto:</b> gera de uma vez os PDFs de todas as parcelas não pagas.</li>
+<li><b>Emitir contrato:</b> gera o termo de confissão de dívida (veja <a href="#m-contrato" data-man="m-contrato">Contrato</a>).</li>
+<li><b>Editar cobrança:</b> muda os dados e refaz as parcelas em aberto (veja <a href="#m-editar" data-man="m-editar">Editar cobrança</a>).</li>
+<li><b>Incluir / Alterar tributos:</b> aplica a tributação e o repasse às parcelas em aberto.</li>
+<li><b>+ Gerar mais 12 mensalidades:</b> só no cliente fixo.</li>
 <li><b>Excluir:</b> apaga o carnê inteiro (clique duas vezes para confirmar).</li>
+</ul>
+<p>Em cada parcela:</p>
+<ul>
+<li><b>Ver:</b> mostra o boleto na tela. <b>Boleto PDF:</b> gera de novo o PDF daquela parcela.</li>
+<li><b>Copiar mensagem:</b> copia um texto pronto com valor, vencimento, saldo, a <b>sua chave Pix</b> e o Pix copia e cola. <b>WhatsApp:</b> abre a conversa do cliente com essa mensagem.</li>
+<li><b>Editar data ou valor:</b> altere direto nos campos da parcela. A data é ajustada para dia útil.</li>
+<li><b>Informar atraso</b>, <b>Marcar paga</b>, <b>Emitir recibo</b>, <b>Alterar data</b> e <b>Desfazer pagamento:</b> veja as seções seguintes.</li>
+<li><b>Excluir (parcela):</b> só nas parcelas em aberto. Clique em <b>Excluir</b> e em <b>Confirmar exclusão</b>. As demais são renumeradas (1/3, 2/3, 3/3) e os tributos recalculados. Se os boletos já tinham sido emitidos, emita de novo os das parcelas renumeradas.</li>
 </ul>
 </details>
 
-<details id="m-atraso"><summary>8. Informar atraso (multa e juros)</summary>
+<details id="m-editar"><summary>10. Editar cobrança</summary>
+<ol>
+<li>No carnê, clique em <b>Editar cobrança</b>.</li>
+<li>Altere o que quiser: <b>cliente</b>, <b>descrição</b>, <b>multa</b> e <b>juros</b>.</li>
+<li><b>Parcelado:</b> para reparcelar, informe o <b>saldo em aberto sem tributos</b>, o <b>nº de parcelas em aberto</b>, o <b>vencimento da 1ª</b> e, se quiser, um <b>valor fixo por parcela</b>.</li>
+<li><b>Cliente fixo:</b> informe a <b>mensalidade sem tributos</b> dos meses em aberto.</li>
+<li><b>Tributos:</b> ajuste a alíquota e marque ou desmarque <b>Repassar os tributos ao cliente</b>. O tributo é calculado sobre o valor sem tributos e somado às parcelas em aberto.</li>
+<li>Confira o quadro (novo plano, total e tributos) e clique em <b>Salvar alterações</b>. As parcelas <b>pagas não mudam</b>. Emita de novo os boletos das parcelas alteradas.</li>
+</ol>
+<p>Exemplo: saldo de R$ 3.000,00 em 3 parcelas com 15% repassados → 3 × R$ 1.150,00 (R$ 3.000,00 + R$ 450,00 de tributos).</p>
+</details>
+
+<details id="m-atraso"><summary>11. Informar atraso (multa e juros)</summary>
 <ol>
 <li>No carnê, clique em <b>Informar atraso</b> na parcela.</li>
 <li>Escolha a <b>nova data para pagamento</b> e confira a multa (%) e os juros ao mês (%).</li>
@@ -597,66 +643,84 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 </ol>
 </details>
 
-<details id="m-pago"><summary>9. Pagamento recebido e recibo</summary>
+<details id="m-pago"><summary>12. Pagamento recebido e recibo</summary>
 <ol>
 <li>Confira no extrato do banco que o Pix entrou.</li>
-<li>No carnê (ou pelo histórico do cliente, em Clientes), clique em <b>Marcar paga</b>. Informe a <b>data do pagamento</b> (o Lex Pay sugere a data de hoje) e confira o <b>valor recebido</b> (se houve atraso informado, já vem o valor atualizado). Clique em <b>Confirmar pagamento</b>.</li>
+<li>No carnê (ou pelo histórico do cliente, em Clientes), clique em <b>Marcar paga</b>. Informe a <b>data do pagamento</b> (o Lex Pay sugere hoje) e confira o <b>valor recebido</b> (com atraso informado, já vem o valor atualizado). Clique em <b>Confirmar pagamento</b>.</li>
 <li>Errou a data? Na parcela paga, clique em <b>Alterar data</b>.</li>
 <li>Clique em <b>Emitir recibo</b>: sai um PDF em duas vias (pagador e beneficiário) com valor por extenso, parcela, data do Pix, saldo remanescente e assinatura do responsável.</li>
-<li>Marcou por engano? Clique em <b>Desfazer pagamento</b>.</li>
+<li>Marcou por engano? Clique em <b>Desfazer pagamento</b> (ou exclua a entrada no Balanço).</li>
 </ol>
 </details>
 
-<details id="m-contrato"><summary>10. Contrato: termo de confissão de dívida</summary>
+<details id="m-contrato"><summary>13. Contrato: termo de confissão de dívida</summary>
 <ol>
-<li>Abra o carnê do cliente (em Cobranças, ou em Clientes › cliente › cobrança) e clique em <b>Emitir contrato</b>.</li>
+<li>Abra o carnê do cliente e clique em <b>Emitir contrato</b>.</li>
 <li>Confira a <b>qualificação</b> do contratante: CPF/CNPJ, endereço, nacionalidade, estado civil e profissão. Para empresa, informe o representante legal. Os seus dados vêm do Perfil.</li>
 <li>Confira a origem da dívida, a data do contrato de origem, a <b>multa</b>, os <b>juros ao mês</b>, o prazo de atraso para a <b>execução</b> (30 dias), os <b>honorários em caso de acordo</b> (10% da dívida total, mais custas, se houver) e o foro.</li>
 <li>Escolha a <b>assinatura</b>: no papel, com duas testemunhas, ou eletrônica, por provedor de assinatura.</li>
-<li>Clique em <b>Gerar contrato (Word / .docx)</b>. Ele sai em <b>.docx</b>, já formatado (fonte 12, justificado), com o <b>logo e os dados do escritório</b> cadastrados no Perfil no alto da página.</li>
-<li><b>Para editar:</b> no computador, abra com o Word ou o LibreOffice. No <b>Google Docs</b>, envie o arquivo ao Google Drive e escolha <b>Abrir com › Documentos Google</b>.</li>
+<li>Clique em <b>Gerar contrato (Word / .docx)</b>. Ele sai em <b>.docx</b>, formatado (fonte 12, justificado), em <b>papel timbrado</b> com o logo e os dados do escritório, em até duas páginas.</li>
+<li><b>Para editar:</b> abra com o Word ou o LibreOffice. No <b>Google Docs</b>, envie o arquivo ao Google Drive e escolha <b>Abrir com › Documentos Google</b>.</li>
 </ol>
-<p>Se a cobrança foi criada com <b>Repassar os tributos ao cliente</b>, o termo inclui automaticamente a cláusula <b>Do repasse dos tributos</b>, com a alíquota, o valor repassado e a parte dele contida na dívida confessada.</p>
-<p>Só entram as parcelas <b>em aberto</b>, com os valores e vencimentos do carnê. No cliente fixo, você escolhe entre só as mensalidades vencidas ou todas em aberto. A multa e os juros do termo passam a valer também no carnê.</p>
-<p><b>Atenção:</b> o termo só vale como título executivo depois de assinado. É um modelo: leia e ajuste ao caso antes de colher as assinaturas. As mudanças feitas no documento não voltam para o Lex Pay: se alterar valor, data, multa ou juros, altere também no carnê.</p>
+<p><b>Cláusulas:</b> dívida e origem; pagamento (com a tabela de parcelas); repasse dos tributos (quando houver); atraso; execução após 30 dias, com vencimento antecipado; acordo somente com honorários e custas; título executivo extrajudicial (art. 784, III, do CPC e, para advogados, art. 24 do Estatuto da Advocacia); disposições gerais; foro.</p>
+<p>Só entram as parcelas <b>em aberto</b>. No cliente fixo, você escolhe entre só as mensalidades vencidas ou todas em aberto. A multa e os juros do termo passam a valer também no carnê. O arquivo nunca é sobrescrito na pasta automática: as novas versões saem como “(2)”, “(3)”.</p>
+<p><b>Atenção:</b> o termo só vale como título executivo depois de assinado. É um modelo: leia e ajuste ao caso antes de colher as assinaturas. Mudanças feitas no documento não voltam para o Lex Pay.</p>
 </details>
 
-<details id="m-painel"><summary>11. Painel de cobranças</summary>
+<details id="m-painel"><summary>14. Painel de cobranças</summary>
 <ul>
-<li><b>A vencer nos próximos 10 dias:</b> quadro dourado no topo com as parcelas que vão vencer. As que vencem hoje ou amanhã aparecem em vermelho. Clique para abrir o carnê.</li>
-<li><b>A receber, Vencidas e Recebido neste mês:</b> resumo do que está em aberto, atrasado e recebido. <b>Clique em cada quadro</b> para ver a lista: em “A receber”, tudo o que ainda resta pagar; em “Vencidas”, quais parcelas estão atrasadas e há quantos dias; em “Recebido neste mês”, o que entrou e o que ainda falta receber no mês. Clique numa linha para abrir o carnê.</li>
-<li>A lista mostra cada carnê com o progresso de pagamento. Clientes fixos aparecem com a etiqueta <b>FIXO</b>.</li>
+<li><b>A vencer nos próximos 10 dias:</b> quadro dourado com as parcelas que vão vencer; as de hoje e amanhã aparecem em vermelho. Clique para abrir o carnê.</li>
+<li><b>A receber, Vencidas e Recebido neste mês:</b> <b>clique em cada quadro</b> para ver a lista (o que resta pagar; o que está atrasado e há quantos dias; o que entrou e o que ainda falta no mês).</li>
+<li>A lista mostra cada carnê com o progresso de pagamento. Clientes fixos têm a etiqueta <b>FIXO</b>.</li>
 </ul>
 </details>
 
-<details id="m-hist"><summary>12. Histórico</summary>
-<p>A aba <b>Histórico</b> registra tudo o que foi feito: clientes, carnês, boletos emitidos, valores atualizados, pagamentos, recibos, saídas, balanços e backups. Use a busca e o filtro por tipo. O botão <b>Abrir</b> leva ao carnê.</p>
+<details id="m-hist"><summary>15. Histórico</summary>
+<p>A aba <b>Histórico</b> registra tudo: clientes, carnês, edições, tributos aplicados, parcelas excluídas, boletos emitidos, valores atualizados, pagamentos, recibos, contratos, saídas, balanços e backups. Use a busca e o filtro por tipo. O botão <b>Abrir</b> leva ao carnê.</p>
 </details>
 
-<details id="m-balanco"><summary>13. Balanço financeiro, impostos e planilha para o contador</summary>
+<details id="m-balanco"><summary>16. Balanço financeiro e planilha para o contador</summary>
 <ol>
-<li>Abra a aba <b>Balanço</b> e escolha o período (este mês, mês passado, trimestre, ano ou personalizado).</li>
-<li><b>Cliente:</b> escolha “Todos os clientes” ou um cliente específico para ver o balanço só dele.</li>
-<li><b>Balanço por cliente:</b> para cada cliente cadastrado com cobranças, mostra o total lançado, o recebido no período, o recebido no total, o que está em aberto e em atraso. Clique no cliente para filtrar.</li>
-<li><b>Entradas</b> são os pagamentos marcados como pagos no período. Clique numa entrada para abrir o carnê; o botão <b>Excluir</b> (clique duas vezes para confirmar) desfaz o pagamento e a parcela volta a ficar em aberto.</li>
-<li><b>Saídas</b> são as despesas que você lança em <b>+ Lançar saída (despesa)</b>: data, valor, categoria e descrição. Lance os impostos pagos (DAS, DARF, ISS) na categoria <b>Impostos e taxas</b>.</li>
-<li><b>Tributação:</b> a aba <b>Tributação</b> mostra, por cliente, CBS + IBS, IRPF/IRPJ, INSS e ISS conforme o Perfil. Com CPF técnico: IRPF pela faixa (ou pela renda), INSS de contribuinte individual (20% até o teto) e ISS do município. Com CNPJ: conforme o regime (Simples Nacional, com o DAS; ou Lucro Presumido, com IRPJ + CSLL, PIS + Cofins e ISS). As alíquotas são editadas ali, e o total é o mesmo usado nas novas cobranças e nos tributos estimados do Balanço. Lance os impostos pagos como saída em “Impostos e taxas”. É uma estimativa: confirme com seu contador.</li>
-<li><b>Em atraso:</b> parcelas vencidas e não pagas, com os dias de atraso.</li>
-<li>Clique em <b>Exportar planilha (Excel / CSV)</b> para enviar ao contador, ou em <b>Balanço em PDF</b> para guardar ou imprimir.</li>
+<li>Abra a aba <b>Balanço</b> e escolha o período (este mês, mês passado, trimestre, ano ou personalizado) e, se quiser, um cliente.</li>
+<li><b>Resumo:</b> entradas, saídas, resultado, em atraso, <b>tributos estimados</b> (com a composição, ex.: “IRPF 27,5% + INSS 16,31% + ISS 2%”) e resultado após os tributos.</li>
+<li><b>Balanço por cliente:</b> lançado, recebido no período, recebido no total, em aberto e em atraso. Clique no cliente para filtrar.</li>
+<li><b>Mês a mês:</b> entradas, saídas, impostos pagos, impostos estimados e resultado.</li>
+<li><b>Entradas</b> são os pagamentos do período. Clique para abrir o carnê; <b>Excluir</b> (dois cliques) desfaz o pagamento.</li>
+<li><b>Saídas</b> são as despesas lançadas em <b>+ Lançar saída (despesa)</b>. Lance os impostos pagos (DAS, DARF, GPS, ISS) em <b>Impostos e taxas</b>: eles abatem a provisão.</li>
+<li>A alíquota dos tributos é a mesma da aba <b>Tributação</b> (botão <b>Ver tributos</b>). Com CNPJ, o regime tributário é escolhido aqui ou na aba Tributação.</li>
+<li>Clique em <b>Exportar planilha (Excel / CSV)</b> para o contador ou em <b>Balanço em PDF</b> para guardar ou imprimir.</li>
 </ol>
 </details>
 
-<details id="m-arquivos"><summary>14. Onde ficam os boletos, recibos e relatórios</summary>
+<details id="m-tributacao"><summary>17. Aba Tributação: CBS + IBS, IRPF/IRPJ, INSS e ISS</summary>
+<p>A aba <b>Tributação</b> mostra os tributos <b>por cliente</b>, conforme o Perfil. As alíquotas definidas aqui valem nas novas cobranças e no Balanço.</p>
+<ol>
+<li>Escolha o <b>período</b> e a <b>base</b>: recebido no período ou lançado (parcelas com vencimento no período).</li>
+<li>Confira as <b>alíquotas</b> (dá para editar):
+  <ul>
+  <li><b>CPF técnico:</b> <b>IRPF</b> pela faixa ou pela renda do Perfil; <b>INSS</b> de contribuinte individual, 20% até o teto (com a renda informada, o app calcula o percentual efetivo; atualize o valor do teto quando mudar); <b>ISS</b> do município (autônomo costuma pagar valor fixo anual: informe a % só se o município cobra sobre o serviço).</li>
+  <li><b>CNPJ no Simples Nacional:</b> o <b>DAS</b> com a alíquota efetiva da sua faixa; IRPJ, CSLL, PIS/Cofins e ISS aparecem como “no DAS”. No Anexo IV (advocacia), o INSS patronal fica fora do DAS e incide sobre a folha e o pró-labore.</li>
+  <li><b>CNPJ no Lucro Presumido:</b> IRPJ + CSLL (4,8% + 2,88%), PIS + Cofins (3,65%) e ISS do município.</li>
+  <li><b>CBS + IBS (reforma tributária):</b> em 2026, fase de teste (0,9% + 0,1%), mostrados só como informação. Marque <b>Somar CBS + IBS no total</b> se quiser incluí-los.</li>
+  </ul></li>
+<li>O <b>total de tributos sobre o faturamento</b> é a alíquota sugerida nas cobranças e usada no Balanço.</li>
+<li>A tabela <b>Tributação por cliente</b> mostra, para cada cliente, a base, cada tributo, o total, o líquido e quanto foi repassado. Clique num cliente para abrir o Balanço dele.</li>
+<li>Clique em <b>Exportar planilha (Excel / CSV)</b> para levar ao contador: a planilha traz as alíquotas, a tributação por cliente com totais e o detalhe de cada parcela (valor, valor sem tributos repassados, cada tributo e o total).</li>
+</ol>
+<p><b>É uma estimativa para controle.</b> As regras e os valores mudam: confirme sempre com seu contador.</p>
+</details>
+
+<details id="m-arquivos"><summary>18. Onde ficam os boletos, recibos, contratos e relatórios</summary>
 <ul>
 <li><b>Computador com Chrome ou Edge:</b> em <b>Perfil › Cópias automáticas e backup</b>, clique em <b>Escolher pasta</b>. O Lex Pay salva sozinho:
-  <ul><li><code>Boletos/nome do cliente/</code> — boletos em PDF</li><li><code>Recibos/nome do cliente/</code> — recibos</li><li><code>Contratos/nome do cliente/</code> — termos de confissão de dívida</li><li><code>Relatórios/</code> — balanços em PDF</li><li><code>Dados/</code> — <code>lexpay-backup.json</code> e planilhas de clientes, parcelas e histórico, sempre atualizados</li></ul>
+  <ul><li><code>Boletos/nome do cliente/</code>: boletos em PDF</li><li><code>Recibos/nome do cliente/</code>: recibos</li><li><code>Contratos/nome do cliente/</code>: termos de confissão de dívida (.docx)</li><li><code>Relatórios/</code>: balanços em PDF</li><li><code>Dados/</code>: <code>lexpay-backup.json</code> e planilhas de clientes, parcelas e histórico, sempre atualizados</li></ul>
   Se a pasta estiver dentro do Google Drive ou OneDrive do computador, tudo vai para a nuvem automaticamente. O navegador pode pedir autorização de novo: clique em <b>Reconectar pasta</b>.</li>
-<li><b>Celular, Safari, Firefox:</b> os PDFs são baixados (pasta Downloads/Arquivos) ou abrem a tela de compartilhar, onde você escolhe onde salvar.</li>
+<li><b>Celular, Safari, Firefox:</b> os arquivos são baixados (pasta Downloads/Arquivos) ou abrem a tela de compartilhar, onde você escolhe onde salvar.</li>
 </ul>
 </details>
 
-<details id="m-backup"><summary>15. Backup e restauração</summary>
-<p>O backup é um arquivo <code>Lex Pay backup AAAA-MM-DD.json</code> com <b>tudo</b>: perfil (com logo e QR), clientes, carnês, pagamentos, histórico e saídas.</p>
+<details id="m-backup"><summary>19. Backup e restauração</summary>
+<p>O backup é um arquivo <code>Lex Pay backup AAAA-MM-DD.json</code> com <b>tudo</b>: perfil (com logo, QR e tributação), clientes, carnês, pagamentos, histórico e saídas.</p>
 <ol>
 <li><b>Fazer backup:</b> <b>Perfil › Backup manual › Baixar backup (.json)</b>. Guarde o arquivo em local seguro (Google Drive, e-mail para você mesmo, pen drive).</li>
 <li><b>Restaurar:</b> <b>Perfil › Restaurar backup</b>, escolha o arquivo e confirme em <b>Substituir pelos dados do backup</b>.</li>
@@ -664,51 +728,51 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <p><b>Atenção:</b> restaurar <b>substitui</b> todos os dados do aparelho pelos do arquivo. Faça backup com frequência, principalmente antes de limpar o navegador, trocar de computador ou de celular.</p>
 </details>
 
-<details id="m-pc-celular"><summary>16. Usar os mesmos dados no PC e no celular</summary>
-<p>Como o Lex Pay não tem servidor, cada aparelho guarda os próprios dados. Para trabalhar com <b>os mesmos dados</b> no computador e no celular, você leva o arquivo de backup de um para o outro.</p>
+<details id="m-pc-celular"><summary>20. Usar os mesmos dados no PC e no celular</summary>
+<p>Como o Lex Pay não tem servidor, cada aparelho guarda os próprios dados. Para trabalhar com <b>os mesmos dados</b> no computador e no celular, leve o arquivo de backup de um para o outro.</p>
 <h4>Do computador para o celular</h4>
 <ol>
-<li>No computador, abra o Lex Pay e clique em <b>Perfil › Baixar backup (.json)</b>.</li>
-<li>Envie o arquivo para o celular por um destes caminhos:
-  <ul><li><b>Google Drive / OneDrive / iCloud:</b> coloque o arquivo numa pasta da nuvem.</li><li><b>WhatsApp:</b> envie o arquivo para você mesmo (“Conversar comigo” ou um grupo só seu).</li><li><b>E-mail:</b> mande como anexo para o seu e-mail.</li></ul></li>
-<li>No celular, <b>baixe/salve o arquivo</b> no aparelho (no iPhone: “Salvar em Arquivos”; no Android: “Baixar”).</li>
-<li>Abra o Lex Pay no celular (o mesmo endereço ou o app instalado) e toque em <b>Perfil › Restaurar backup</b>.</li>
-<li>Escolha o arquivo <code>Lex Pay backup ….json</code> e toque em <b>Substituir pelos dados do backup</b>. Pronto: o celular fica igual ao computador.</li>
+<li>No computador, clique em <b>Perfil › Baixar backup (.json)</b>.</li>
+<li>Envie o arquivo para o celular: <b>Google Drive / OneDrive / iCloud</b>, <b>WhatsApp</b> (para você mesmo) ou <b>e-mail</b>.</li>
+<li>No celular, <b>salve o arquivo</b> no aparelho (iPhone: “Salvar em Arquivos”; Android: “Baixar”).</li>
+<li>Abra o Lex Pay no celular e toque em <b>Perfil › Restaurar backup</b>.</li>
+<li>Escolha o arquivo e toque em <b>Substituir pelos dados do backup</b>. Pronto: o celular fica igual ao computador.</li>
 </ol>
 <h4>Do celular para o computador</h4>
 <ol>
-<li>No celular, toque em <b>Perfil › Baixar backup (.json)</b> e escolha onde salvar ou compartilhe (Drive, WhatsApp, e-mail).</li>
-<li>No computador, baixe o arquivo e abra o Lex Pay.</li>
-<li>Clique em <b>Perfil › Restaurar backup</b>, escolha o arquivo e confirme.</li>
+<li>No celular, toque em <b>Perfil › Baixar backup (.json)</b> e salve ou compartilhe (Drive, WhatsApp, e-mail).</li>
+<li>No computador, baixe o arquivo, abra o Lex Pay e clique em <b>Perfil › Restaurar backup</b>.</li>
 </ol>
 <h4>Atalho com a pasta automática no Google Drive</h4>
 <p>Se no computador a pasta de cópias automáticas estiver dentro do Google Drive, o arquivo <code>Dados/lexpay-backup.json</code> é atualizado sozinho a cada alteração. No celular, abra o app do Google Drive, baixe esse arquivo e restaure no Lex Pay.</p>
 <h4>Regras de ouro para não perder nada</h4>
 <ul>
 <li><b>Os dados não se sincronizam sozinhos.</b> O que você fizer no celular só vai para o computador quando você levar um backup novo.</li>
-<li><b>Trabalhe num aparelho de cada vez.</b> Antes de mudar de aparelho, faça backup no que você usou por último e restaure no outro.</li>
-<li><b>Use sempre o backup mais recente</b> (veja a data no nome do arquivo e no aviso antes de restaurar). Restaurar um backup antigo apaga o que foi feito depois dele.</li>
-<li>Se lançou coisas nos dois aparelhos sem levar o backup, escolha um como principal e refaça no outro o que faltou antes de restaurar.</li>
+<li><b>Trabalhe num aparelho de cada vez.</b> Antes de mudar de aparelho, faça backup no que usou por último e restaure no outro.</li>
+<li><b>Use sempre o backup mais recente.</b> Restaurar um backup antigo apaga o que foi feito depois dele.</li>
 </ul>
 </details>
 
-<details id="m-instalar"><summary>17. Instalar como aplicativo e atualizações</summary>
+<details id="m-instalar"><summary>21. Instalar como aplicativo e atualizações</summary>
 <ul>
-<li>Clique em <b>Instalar no dispositivo</b> (no topo) e siga as instruções do seu aparelho: no iPhone, Compartilhar › Adicionar à Tela de Início; no Android, menu ⋮ › Instalar app; no computador, ícone de instalar na barra de endereço.</li>
+<li>Clique em <b>Instalar no dispositivo</b> (no topo) e siga as instruções: no iPhone, Compartilhar › Adicionar à Tela de Início; no Android, menu ⋮ › Instalar app; no computador, ícone de instalar na barra de endereço.</li>
 <li>O app instalado usa os <b>mesmos dados</b> do navegador onde foi instalado.</li>
-<li><b>Atualizações são automáticas:</b> ao abrir o Lex Pay com internet, ele carrega a versão mais nova e avisa “Lex Pay atualizado”. Seus dados continuam intactos.</li>
+<li><b>Atualizações são automáticas:</b> ao abrir o Lex Pay com internet, ele carrega a versão mais nova e avisa “Lex Pay atualizado”. Novidades importantes aparecem numa tela de aviso. Seus dados continuam intactos.</li>
 <li>Sem internet, o app abre com a última versão guardada no aparelho.</li>
 </ul>
 </details>
 
-<details id="m-problemas"><summary>18. Problemas comuns</summary>
+<details id="m-problemas"><summary>22. Problemas comuns</summary>
 <ul>
-<li><b>Meus dados sumiram:</b> o navegador foi limpo ou você está em outro navegador/aparelho/aba anônima. Restaure o último backup (Perfil › Restaurar backup).</li>
+<li><b>Meus dados sumiram:</b> o navegador foi limpo ou você está em outro navegador, aparelho ou aba anônima. Restaure o último backup.</li>
 <li><b>O PDF não foi gerado:</b> na primeira vez o Lex Pay precisa de internet para carregar o gerador de PDF. Conecte-se e tente de novo.</li>
-<li><b>O QR Code não lê ou dá erro no banco:</b> confira o tipo e a chave Pix no Perfil e a cidade. Teste com outro app de banco.</li>
-<li><b>A pasta automática parou de salvar:</b> clique em <b>Reconectar pasta</b> no Perfil (o navegador pede autorização de tempos em tempos).</li>
+<li><b>O QR Code não lê ou dá erro no banco:</b> confira o tipo e a chave Pix e a cidade no Perfil. Teste com outro app de banco.</li>
+<li><b>A pasta automática parou de salvar:</b> clique em <b>Reconectar pasta</b> no Perfil.</li>
 <li><b>O WhatsApp não aparece:</b> cadastre o telefone do cliente com DDD.</li>
-<li><b>Valor do boleto errado:</b> edite o valor da parcela no carnê e gere o PDF de novo.</li>
+<li><b>Valor do boleto errado:</b> edite a parcela ou use <b>Editar cobrança</b> e gere o PDF de novo.</li>
+<li><b>Os tributos não aparecem nas cobranças:</b> no Perfil, marque CPF técnico e escolha a faixa, ou, com CNPJ, escolha o regime na aba Tributação.</li>
+<li><b>O percentual de tributos parece alto:</b> confira na aba Tributação o que está somado (IRPF, INSS, ISS). Informe a renda mensal no Perfil para o INSS respeitar o teto e ajuste as alíquotas com seu contador.</li>
+<li><b>Não consigo excluir uma parcela:</b> parcelas pagas não podem ser excluídas; desfaça o pagamento antes. Se for a única parcela, exclua a cobrança.</li>
 </ul>
 </details>
 
@@ -739,7 +803,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.18 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.19 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -847,7 +911,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.18';
+const APP_VER = '1.19';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -2121,16 +2185,18 @@ function renderRel() {
 }
 // ===== aba Tributação =====
 function tribDados(de, ate, base) {
-  const L = tribLinhas(), por = {};
+  const L = tribLinhas(), por = {}, itens = [];
   for (const c of S.cobrancas) { const cli = cliOf(c.clienteId) || {};
     const x = por[c.clienteId] ||= {cliId: c.clienteId, cliente: cli.nome || '—', doc: cli.doc ? docLabel(cli.doc) : '', base: 0, repass: 0};
     c.parcelas.forEach(p => {
       const v = base === 'lan' ? (p.venc >= de && p.venc <= ate ? Number(p.valor) : 0) : (p.pago && p.pagoEm >= de && p.pagoEm <= ate ? Number(p.valorPago || p.valor) : 0);
-      if (!v) return; x.base += v; const tr = tribRate(c, p); if (tr) x.repass += v - v / (1 + tr / 100);
+      if (!v) return; x.base += v; const tr = tribRate(c, p), rp = tr ? round2(v - v / (1 + tr / 100)) : 0; if (tr) x.repass += rp;
+      itens.push({data: base === 'lan' ? p.venc : p.pagoEm, venc: p.venc, pago: !!p.pago, cliente: x.cliente, doc: x.doc, servico: c.descricao, parcela: mensal(c) ? 'Mensal. ' + competCurta(p) : `${p.n}/${c.parcelas.length}`, num: docNum(c, p), valor: round2(v), tr, rp, imp: Object.fromEntries(L.map(l => [l.k, round2(v * l.aliq / 100)]))});
     }); }
+  itens.sort((a, b) => a.data.localeCompare(b.data));
   const cli = Object.values(por).filter(x => x.base > 0).map(x => { const imp = Object.fromEntries(L.map(l => [l.k, round2(x.base * l.aliq / 100)])); const tot = round2(L.filter(l => l.soma).reduce((t, l) => t + imp[l.k], 0)); return {...x, base: round2(x.base), repass: round2(x.repass), imp, tot, liq: round2(x.base - tot)}; }).sort((a, b) => a.cliente.localeCompare(b.cliente));
   const soma = f => round2(cli.reduce((t, x) => t + f(x), 0));
-  return {L, cli, base: soma(x => x.base), repass: soma(x => x.repass), imp: Object.fromEntries(L.map(l => [l.k, soma(x => x.imp[l.k])])), tot: soma(x => x.tot), liq: soma(x => x.liq)};
+  return {L, cli, itens, base: soma(x => x.base), repass: soma(x => x.repass), imp: Object.fromEntries(L.map(l => [l.k, soma(x => x.imp[l.k])])), tot: soma(x => x.tot), liq: soma(x => x.liq)};
 }
 function renderTrib() {
   const de = $('#tDe').value, ate = $('#tAte').value; if (!de || !ate) { const p = periodo($('#tPer').value); if (p) { $('#tDe').value = p[0]; $('#tAte').value = p[1]; } }
@@ -2157,6 +2223,21 @@ function renderTrib() {
 $('#tPer').addEventListener('change', e => { const p = periodo(e.target.value); if (p) { $('#tDe').value = p[0]; $('#tAte').value = p[1]; } renderTrib(); });
 for (const id of ['#tDe', '#tAte']) $(id).addEventListener('change', () => { $('#tPer').value = 'pers'; renderTrib(); });
 $('#tBase').addEventListener('change', renderTrib);
+$('#tCsv').addEventListener('click', async () => {
+  const de = $('#tDe').value, ate = $('#tAte').value; if (!de || !ate || de > ate) { toast('Escolha um período válido.'); return; }
+  const lan = $('#tBase').value === 'lan', d = tribDados(de, ate, $('#tBase').value), L = d.L, n2 = v => Number(v).toFixed(2).replace('.', ','), soma = L.filter(l => l.soma);
+  const rows = [['TRIBUTAÇÃO - ' + (S.perfil.razao || 'Lex Pay')], ['Tributação do prestador', tribRegimeNome()], ['Período', `${br(de)} a ${br(ate)}`], ['Base de cálculo', lan ? 'Lançado (parcelas com vencimento no período)' : 'Recebido no período'], ['Gerado em', br(today())],
+    [], ['ALÍQUOTAS'], ['Tributo', 'Alíquota (%)', 'Somado no total', 'Como é calculado'],
+    ...L.map(l => [l.nome, n2(l.aliq), l.soma ? 'Sim' : 'Não', l.nota]), ['Total sobre o faturamento', n2(tribTotal()), '', soma.map(l => l.nome).join(' + ')],
+    [], ['TRIBUTAÇÃO POR CLIENTE'], ['Cliente', 'CPF/CNPJ', lan ? 'Lançado' : 'Recebido', ...L.map(l => l.nome + (l.soma ? '' : ' (não somado)')), 'Total de tributos', 'Líquido', 'Tributos repassados ao cliente'],
+    ...d.cli.map(x => [x.cliente, x.doc, n2(x.base), ...L.map(l => n2(x.imp[l.k])), n2(x.tot), n2(x.liq), n2(x.repass)]),
+    ['TOTAL', '', n2(d.base), ...L.map(l => n2(d.imp[l.k])), n2(d.tot), n2(d.liq), n2(d.repass)],
+    [], ['DETALHE POR PARCELA'], [lan ? 'Vencimento' : 'Data do pagamento', 'Situação', 'Cliente', 'CPF/CNPJ', 'Serviço', 'Parcela', 'Nº documento', 'Valor', 'Valor sem tributos repassados', 'Tributos repassados (%)', 'Tributos repassados (R$)', ...L.map(l => l.nome), 'Total de tributos'],
+    ...d.itens.map(x => [br(x.data), x.pago ? 'Paga' : 'Em aberto', x.cliente, x.doc, x.servico, x.parcela, x.num, n2(x.valor), n2(x.valor - x.rp), x.tr ? n2(x.tr) : '', n2(x.rp), ...L.map(l => n2(x.imp[l.k])), n2(soma.reduce((t, l) => t + x.imp[l.k], 0))]),
+    [], ['Estimativa para controle: confirme os valores com seu contador.']];
+  const nome = `Tributacao ${br(de).replace(/\//g, '-')} a ${br(ate).replace(/\//g, '-')}.csv`;
+  if (await saveBlob(nome, csv(rows), 'text/csv')) { await logEv('relatorio', `Planilha de tributação de ${br(de)} a ${br(ate)} exportada`); toast('Planilha salva (abre no Excel)'); }
+});
 $('#tCfg').addEventListener('change', async e => {
   const t = e.target;
   if (t.id === 'tReg') { $('#rReg').value = t.value; $('#rReg').dispatchEvent(new Event('change')); setTimeout(renderTrib, 50); return; }
