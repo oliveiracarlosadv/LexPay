@@ -534,6 +534,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>Informe o <b>valor total / saldo devedor</b>, o <b>nº de parcelas</b> e o <b>1º vencimento</b>.</li>
 <li><b>Parcelas iguais:</b> deixe “Valor fixo por parcela” em branco e o total é dividido igualmente.</li>
 <li><b>Valor fixo com quitação na última:</b> preencha “Valor fixo por parcela”. Exemplo: saldo de R$ 3.242,00, 6 parcelas, valor fixo R$ 500,00 → 5 parcelas de R$ 500,00 e a 6ª de R$ 742,00, que quita o saldo.</li>
+<li><b>Tributos:</b> o campo <b>Tributos (%)</b> já vem com a alíquota do Balanço (para CPF sem alíquota definida, 15% como estimativa do carnê-leão). O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. O boleto informa o valor repassado.</li>
 <li>Confira o quadro de simulação (parcelas e datas) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
 </ol>
 <p>Cada boleto mostra a parcela paga com ele (ex.: “3 de 6” ou “Parcela final”), o saldo devedor antes do pagamento e o saldo que resta depois.</p>
@@ -714,7 +715,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.10 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.11 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -822,7 +823,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.10';
+const APP_VER = '1.11';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -952,6 +953,7 @@ function instrucoes(cob, p, pf) {
   if (multa) out.push(`Após o vencimento, cobrar multa de ${multa}% sobre o valor da ${mensal(cob) ? 'mensalidade' : 'parcela'}.`);
   if (juros) out.push(`Após o vencimento, cobrar juros de mora de ${juros}% ao mês, proporcionais aos dias de atraso.`);
   if (p.vencOriginal && p.vencOriginal !== p.venc) out.push(`Vencimento antecipado de ${br(p.vencOriginal)} para ${br(p.venc)} (fim de semana ou feriado).`);
+  if (cob.trib?.repassado) out.push(`Valor com tributos de ${String(cob.trib.aliq).replace('.', ',')}% repassados ao contratante (${money(round2(p.valor - p.valor / (1 + cob.trib.aliq / 100)))} neste boleto).`);
   out.push(`Referente a: ${cob.descricao}.`);
   if (pf.instrucoes) out.push(pf.instrucoes);
   return out;
@@ -1536,6 +1538,9 @@ $('#btnNovoCli').addEventListener('click', () => cliForm());
 $('#cliList').addEventListener('click', e => { const r = e.target.closest('[data-cli]'); if (r) cliForm(cliOf(r.dataset.cli)); });
 
 /* ---------- nova cobrança ---------- */
+// tributos: alíquota do Balanço; sem ela, para CPF sugere a estimativa do carnê-leão (15%)
+const tribPF = () => digits(S.perfil.doc).length === 11;
+const tribPadrao = () => pct(S.perfil.impAliq) || (tribPF() ? 15 : 0);
 function cobForm(pre = {}) {
   if (!S.perfil.razao) { toast('Preencha seu perfil primeiro.'); location.hash = 'perfil'; return; }
   const opts = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${esc(c.id)}"${pre.clienteId === c.id ? ' selected' : ''}>${esc(c.nome)}${c.fixo ? ' (cliente fixo)' : ''}</option>`).join('');
@@ -1556,6 +1561,8 @@ function cobForm(pre = {}) {
     <div class="f c2"><label for="k_venc">1º vencimento <em>*</em></label><input id="k_venc" name="venc" type="date" value="${esc(pre.venc || addMonths(today(), 1))}"></div>
     <div class="f c2"><label for="k_multa">Multa (%)</label><input id="k_multa" name="multa" inputmode="decimal" value="${esc(S.perfil.multa || '')}"></div>
     <div class="f c2"><label for="k_juros">Juros ao mês (%)</label><input id="k_juros" name="juros" inputmode="decimal" value="${esc(S.perfil.juros || '')}"></div>
+    <div class="f c2"><label for="k_trib">${tribPF() ? 'Tributos do CPF (%)' : 'Tributos (%)'}</label><input id="k_trib" name="trib" inputmode="decimal" placeholder="0" value="${esc(String(pre.trib ?? tribPadrao()).replace('.', ','))}"><span class="hint">${tribPF() ? 'Estimativa do carnê-leão (IRPF).' : 'Alíquota do seu regime.'} Ajuste no Balanço.</span></div>
+    <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" name="repassa" id="k_rep"${(pre.repassa ?? S.perfil.tribRepassa) ? ' checked' : ''}> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">O valor dos tributos, calculado sobre o montante informado, é somado à cobrança.</small></span></label></div>
   </div>
   <div class="calc" id="kCalc"></div>
   <div class="actions"><button class="btn pri" type="submit" id="kGo">Gerar e emitir boletos em PDF</button><span class="hint">${autoDir ? `Os PDFs vão para a pasta ${esc(autoDir.name)}/Boletos.` : fsOK ? 'Você escolhe a pasta onde salvar.' : 'Os PDFs são baixados no aparelho.'}</span></div></form>`);
@@ -1563,9 +1570,12 @@ function cobForm(pre = {}) {
   const plan = () => {
     const v = parseMoney(f.total.value), n = Math.max(1, Math.min(120, parseInt(f.n.value) || 1)), fx = isM() ? v : parseMoney(f.fixo.value);
     if (!v || !f.venc.value) return {err: `Informe ${isM() ? 'o valor da mensalidade' : 'o valor total'} e o 1º vencimento para ver as parcelas.`};
-    if (isM()) return {t: round2(v * n), n, fx: v};
+    // tributo sobre o montante inteiro informado; ao repassar, ele é somado à cobrança
+    const a = Math.min(pct(f.trib.value), 100), rep = f.repassa.checked && a > 0, gr = x => rep ? round2(x * (1 + a / 100)) : x;
+    const trib = {aliq: a, repassado: rep, base: v, valor: round2(v * a / 100)}; trib.bruto = rep ? round2(v + trib.valor) : v;
+    if (isM()) return {t: round2(gr(v) * n), n, fx: gr(v), trib};
     if (fx > 0 && round2(fx * (n - 1)) >= v) return {err: `Com ${money(fx)} por mês, o saldo de ${money(v)} acaba antes da ${n}ª parcela. Use no máximo ${Math.ceil(v / fx)} parcelas ou diminua o valor fixo.`};
-    return {t: v, n, fx};
+    return {t: gr(v), n, fx: fx > 0 ? gr(fx) : fx, trib};
   };
   const calc = () => {
     const m = isM(); $('#k_fixo_box').hidden = m;
@@ -1575,12 +1585,14 @@ function cobForm(pre = {}) {
     const ps = gerarParcelas(pl.t, pl.n, f.venc.value, pl.fx), last = ps[pl.n - 1], adj = ps.filter(p => p.venc !== p.vencOriginal).length;
     const head = m ? `<b>${pl.n} mensalidades</b> de <b>${money(pl.fx)}</b> · cliente fixo (no carnê você gera mais meses quando precisar)`
       : `<b>${pl.n}×</b> de <b>${money(ps[0].valor)}</b>${last.valor !== ps[0].valor ? ` (última de <b>${money(last.valor)}</b>, quitando o saldo)` : ''} · saldo devedor <b>${money(pl.t)}</b>`;
-    $('#kCalc').innerHTML = `${head}${adj ? ` · ${adj} vencimento${adj > 1 ? 's' : ''} antecipado${adj > 1 ? 's' : ''} para dia útil` : ''}
+    const T = pl.trib, por = m ? ' por mês' : '';
+    const tribTxt = T.aliq ? `<div style="margin-top:6px">Tributos estimados (${String(T.aliq).replace('.', ',')}%): <b>${money(T.valor)}</b>${por}. ${T.repassado ? `<b>Repassados ao cliente:</b> ${m ? 'mensalidade' : 'total'} passa de ${money(T.base)} para <b>${money(T.bruto)}</b>${por}.` : `Não repassados: o cliente paga ${money(T.base)}${por} e, descontados os tributos, ficam <b>${money(round2(T.base - T.valor))}</b>${por}.`}${m ? ` Nos ${pl.n} meses: tributos de ${money(round2(T.valor * pl.n))}.` : ''}</div>` : '';
+    $('#kCalc').innerHTML = `${head}${tribTxt}${adj ? ` · ${adj} vencimento${adj > 1 ? 's' : ''} antecipado${adj > 1 ? 's' : ''} para dia útil` : ''}
       <div class="chips">${ps.map(p => `<span class="${p.venc !== p.vencOriginal ? 'a' : ''}" title="${p.venc !== p.vencOriginal ? 'Antecipado de ' + br(p.vencOriginal) : ''}">${m ? competCurta(p) : p.n + 'ª'} ${br(p.venc)}${!m && p.valor !== ps[0].valor ? ' · ' + money(p.valor) : ''}</span>`).join('')}</div>`;
   };
   $('#fCob').addEventListener('input', calc); $('#fCob').addEventListener('change', calc); calc();
   $('#k_cli').addEventListener('change', () => { const c = cliOf(f.cli.value); if (c && c.fixo && isM()) { if (c.mensalidade && !f.total.value) f.total.value = Number(c.mensalidade).toFixed(2).replace('.', ','); if (c.diaVenc) f.venc.value = proxDia(c.diaVenc); calc(); } });
-  $('#kNovoCli').addEventListener('click', () => { const keep = {tipo: f.tipo.value, descricao: f.desc.value, total: f.total.value, fixo: f.fixo.value, n: f.n.value, venc: f.venc.value}; cliForm({}, c => cobForm({...keep, clienteId: c.id})); });
+  $('#kNovoCli').addEventListener('click', () => { const keep = {trib: f.trib.value, repassa: f.repassa.checked, tipo: f.tipo.value, descricao: f.desc.value, total: f.total.value, fixo: f.fixo.value, n: f.n.value, venc: f.venc.value}; cliForm({}, c => cobForm({...keep, clienteId: c.id})); });
   $('#fCob').addEventListener('submit', async e => {
     e.preventDefault(); const n = parseInt(f.n.value), bad = [];
     if (!f.cli.value) bad.push('cliente'); if (!f.desc.value.trim()) bad.push('serviço'); if (!(parseMoney(f.total.value) > 0)) bad.push(isM() ? 'valor da mensalidade' : 'valor total'); if (!(n >= 1 && n <= 120)) bad.push('nº de parcelas (1 a 120)'); if (!f.venc.value) bad.push('1º vencimento');
@@ -1588,11 +1600,12 @@ function cobForm(pre = {}) {
     const pl = plan(); if (pl.err) { toast(pl.err); return; }
     if (!checkPerfil()) return;
     const numero = S.cobrancas.reduce((m, c) => Math.max(m, c.numero || 0), 0) + 1;
-    const cob = {id: uid(), numero, tipo: isM() ? 'mensal' : 'parcelado', clienteId: f.cli.value, descricao: f.desc.value.trim(), multa: f.multa.value.trim(), juros: f.juros.value.trim(), fixo: pl.fx || 0, emissao: today(), criado: new Date().toISOString(), parcelas: gerarParcelas(pl.t, pl.n, f.venc.value, pl.fx)};
+    const cob = {id: uid(), numero, tipo: isM() ? 'mensal' : 'parcelado', clienteId: f.cli.value, descricao: f.desc.value.trim(), multa: f.multa.value.trim(), juros: f.juros.value.trim(), fixo: pl.fx || 0, ...(pl.trib.aliq ? {trib: pl.trib} : {}), emissao: today(), criado: new Date().toISOString(), parcelas: gerarParcelas(pl.t, pl.n, f.venc.value, pl.fx)};
+    if (!S.perfil.impAliq && pl.trib.aliq || !!S.perfil.tribRepassa !== pl.trib.repassado) put('perfil', {...S.perfil, ...(S.perfil.impAliq ? {} : {impAliq: String(pl.trib.aliq).replace('.', ',')}), tribRepassa: pl.trib.repassado}, true);
     const dest = await prepDest(cob, cob.parcelas); // pergunta onde salvar enquanto o clique ainda vale
     const btn = $('#kGo'); if (btn) { btn.disabled = true; btn.textContent = 'Gerando boletos…'; }
     await put('cob', cob, true);
-    await logEv('cobranca', `${mensal(cob) ? 'Mensalidades (cliente fixo)' : 'Carnê'} nº ${String(numero).padStart(4, '0')} gerado para ${cliOf(cob.clienteId)?.nome || 'cliente'}: ${pl.n}× ${mensal(cob) ? 'de ' + money(pl.fx) : 'totalizando ' + money(pl.t)} (${cob.descricao})`, {cobId: cob.id, cliId: cob.clienteId});
+    await logEv('cobranca', `${mensal(cob) ? 'Mensalidades (cliente fixo)' : 'Carnê'} nº ${String(numero).padStart(4, '0')} gerado para ${cliOf(cob.clienteId)?.nome || 'cliente'}: ${pl.n}× ${mensal(cob) ? 'de ' + money(pl.fx) : 'totalizando ' + money(pl.t)} (${cob.descricao})${cob.trib ? `. Tributos de ${String(cob.trib.aliq).replace('.', ',')}% ${cob.trib.repassado ? 'repassados ao cliente' : 'não repassados'} (${money(cob.trib.valor)}${mensal(cob) ? ' por mês' : ''})` : ''}`, {cobId: cob.id, cliId: cob.clienteId});
     location.hash = 'cobrancas'; render(); openCob(cob.id);
     await emitir(cob.id, cob.parcelas.map((_, i) => i), dest);
   });
@@ -1613,7 +1626,7 @@ function openCob(id, refresh) {
   const wa = digits(cli.telefone), scroll = $('#overlay').scrollTop;
   sheet(`<button class="btn sm x" data-close type="button">Fechar</button>
     <h2>${esc(cli.nome || 'Cliente removido')}</h2>
-    <div class="meta"><span>${M ? 'Cliente fixo · mensalidades' : 'Carnê'} nº <b>${String(c.numero || 1).padStart(4, '0')}</b></span><span>${esc(c.descricao)}</span>${M ? `<span>Mensalidade <b>${money(c.fixo || c.parcelas[0]?.valor)}</b></span>` : `<span>Total <b>${money(total)}</b></span>`}<span>Recebido <b>${money(pago)}</b></span><span>${M ? 'Em aberto' : 'Saldo devedor'} <b>${money(aberto)}</b></span>${c.contrato?.em ? `<span>Contrato emitido em <b>${br(c.contrato.em)}</b></span>` : ''}</div>
+    <div class="meta"><span>${M ? 'Cliente fixo · mensalidades' : 'Carnê'} nº <b>${String(c.numero || 1).padStart(4, '0')}</b></span><span>${esc(c.descricao)}</span>${M ? `<span>Mensalidade <b>${money(c.fixo || c.parcelas[0]?.valor)}</b></span>` : `<span>Total <b>${money(total)}</b></span>`}${c.trib ? `<span>Tributos ${String(c.trib.aliq).replace('.', ',')}% <b>${money(c.trib.valor)}</b>${M ? '/mês' : ''} · ${c.trib.repassado ? 'repassados ao cliente' : 'não repassados'}</span>` : ''}<span>Recebido <b>${money(pago)}</b></span><span>${M ? 'Em aberto' : 'Saldo devedor'} <b>${money(aberto)}</b></span>${c.contrato?.em ? `<span>Contrato emitido em <b>${br(c.contrato.em)}</b></span>` : ''}</div>
     <div class="actions" style="margin-bottom:16px">
       <button class="btn pri" type="button" data-act="emitAll"${abertas.length ? '' : ' disabled'}>Emitir ${abertas.length} boleto${abertas.length === 1 ? '' : 's'} em aberto (PDF)</button>
       <button class="btn" type="button" data-act="contrato"${abertas.length ? '' : ' disabled title="Não há parcelas em aberto"'}>Emitir contrato</button>
