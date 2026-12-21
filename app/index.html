@@ -556,7 +556,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>Informe o <b>valor total / saldo devedor</b>, o <b>nº de parcelas</b> e o <b>1º vencimento</b>.</li>
 <li><b>Parcelas iguais:</b> deixe “Valor fixo por parcela” em branco e o total é dividido igualmente.</li>
 <li><b>Valor fixo com quitação na última:</b> preencha “Valor fixo por parcela”. Exemplo: saldo de R$ 3.242,00, 6 parcelas, valor fixo R$ 500,00 → 5 parcelas de R$ 500,00 e a 6ª de R$ 742,00, que quita o saldo.</li>
-<li><b>Tributos:</b> no <b>Perfil</b>, marque a tributação: <b>CPF técnico</b> (pessoa física, carnê-leão) ou <b>CNPJ</b>. Com CPF técnico, o Balanço passa ao regime de pessoa física e o campo <b>Tributos do CPF técnico (%)</b> vem com a <b>faixa de tributação padrão</b> escolhida no Perfil (isento, 7,5%, 15%, 22,5% ou 27,5%, pela tabela mensal do IR). Se preferir, escolha <b>Calcular pela minha renda mensal</b>: o Lex Pay aplica a tabela progressiva sobre a renda média (descontado o livro-caixa e com a redução da Lei 15.270/2025) e usa a alíquota efetiva. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%. Sem faixa escolhida, nenhum percentual é sugerido. Com CNPJ, vale a alíquota do regime escolhido no Balanço. O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. O boleto informa o valor repassado. Para cobranças <b>já lançadas</b>, abra o carnê e use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>): só as parcelas em aberto são recalculadas; as pagas não mudam.</li>
+<li><b>Tributos:</b> no <b>Perfil</b>, marque a tributação: <b>CPF técnico</b> (pessoa física, carnê-leão) ou <b>CNPJ</b>. Com CPF técnico, o Balanço passa ao regime de pessoa física e o campo <b>Tributos do CPF técnico (%)</b> vem com a <b>faixa de tributação padrão</b> escolhida no Perfil (isento, 7,5%, 15%, 22,5% ou 27,5%, pela tabela mensal do IR). Se preferir, escolha <b>Calcular pela minha renda mensal</b>: o Lex Pay aplica a tabela progressiva sobre a renda média (descontado o livro-caixa e com a redução da Lei 15.270/2025) e usa a alíquota efetiva. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%. Sem faixa escolhida, nenhum percentual é sugerido. Com CNPJ, vale a alíquota do regime escolhido no Balanço. O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. Nas instruções do boleto aparecem o <b>valor sem tributos</b>, os tributos repassados e o <b>valor com tributos</b>. Para cobranças <b>já lançadas</b>, abra o carnê e use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>): só as parcelas em aberto são recalculadas; as pagas não mudam.</li>
 <li><b>Editar cobrança:</b> no carnê, o botão <b>Editar cobrança</b> muda cliente, descrição, multa e juros e refaz as parcelas em aberto (novo saldo, número de parcelas, 1º vencimento ou valor fixo; no cliente fixo, a mensalidade) e ajusta a <b>tributação</b>. Cada parcela em aberto também tem o botão <b>Excluir</b> (clique duas vezes para confirmar; as demais são renumeradas): os valores são informados sem tributos, e com <b>Repassar os tributos ao cliente</b> o tributo é somado às parcelas em aberto. As parcelas pagas não mudam.</li>
 <li>Confira o quadro de simulação (parcelas e datas) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
 </ol>
@@ -739,7 +739,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.17 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.18 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -847,7 +847,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.17';
+const APP_VER = '1.18';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -973,11 +973,12 @@ function instrucoes(cob, p, pf) {
     if (ultima(cob, p) && N > 1) out.push(`Esta é a última parcela: o pagamento quita o saldo devedor de ${money(sd.antes)}.`);
     else out.push(`Saldo devedor antes deste pagamento: ${money(sd.antes)}. Após este pagamento: ${money(sd.apos)}.`);
   }
-  if (A) out.splice(2, 0, `VALOR ATUALIZADO PARA PAGAMENTO ATÉ ${br(A.venc)}: ${money(p.valor)} + multa ${money(A.multa)} + juros ${money(A.juros)} (${A.dias} dia${A.dias === 1 ? '' : 's'} de atraso desde ${br(p.venc)}) = ${money(A.total)}.`);
+  // tributos repassados: valor sem e com tributos, logo abaixo da identificação do boleto
+  const tr = tribRate(cob, p); if (tr) { const sem = round2(p.valor / (1 + tr / 100)); out.splice(2, 0, `VALOR SEM TRIBUTOS: ${money(sem)} · TRIBUTOS REPASSADOS (${pctTxt(tr)}): ${money(round2(p.valor - sem))} · VALOR COM TRIBUTOS: ${money(p.valor)}.`); }
+  if (A) out.splice(tr ? 3 : 2, 0, `VALOR ATUALIZADO PARA PAGAMENTO ATÉ ${br(A.venc)}: ${money(p.valor)} + multa ${money(A.multa)} + juros ${money(A.juros)} (${A.dias} dia${A.dias === 1 ? '' : 's'} de atraso desde ${br(p.venc)}) = ${money(A.total)}.`);
   if (multa) out.push(`Após o vencimento, cobrar multa de ${multa}% sobre o valor da ${mensal(cob) ? 'mensalidade' : 'parcela'}.`);
   if (juros) out.push(`Após o vencimento, cobrar juros de mora de ${juros}% ao mês, proporcionais aos dias de atraso.`);
   if (p.vencOriginal && p.vencOriginal !== p.venc) out.push(`Vencimento antecipado de ${br(p.vencOriginal)} para ${br(p.venc)} (fim de semana ou feriado).`);
-  const tr = tribRate(cob, p); if (tr) out.push(`Valor com tributos de ${String(tr).replace('.', ',')}% repassados ao contratante (${money(round2(p.valor - p.valor / (1 + tr / 100)))} neste boleto).`);
   out.push(`Referente a: ${cob.descricao}.`);
   if (pf.instrucoes) out.push(pf.instrucoes);
   return out;
