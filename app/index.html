@@ -871,7 +871,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.42 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.43 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -979,7 +979,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.42';
+const APP_VER = '1.43';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1403,12 +1403,13 @@ function termoTexto(cob, t, pf, cli) {
   const val = x => `**${money(x)}** (${extenso(x)})`, pc = n => String(n).replace('.', ',') + '%';
   const insc = consOf(pf) ? `${ehOAB(pf) ? 'advogado(a), ' : ''}inscrição ${v(pf.conselho)}${pf.conselhoNum ? ' nº ' + v(pf.conselhoNum) : ''}` : '';
   const endPf = [pf.endereco, [pf.cidade, pf.uf].filter(Boolean).join('/'), pf.cep && 'CEP ' + pf.cep].map(v).filter(Boolean).join(', ');
+  const contato = (em, tl) => [tl && `telefone ${v(tl)}`, em && `e-mail ${v(em)}`].filter(Boolean).join(', '), cPf = contato(pf.email, pf.telefone), cCli = contato(t.email ?? cli.email, t.tel ?? cli.telefone);
   const credor = ehPJ(pf.doc)
-    ? `**${v(pf.razao)}**, pessoa jurídica de direito privado, CNPJ nº ${fmtDoc(pf.doc)}, com sede em ${endPf}` + (pf.responsavel ? `, neste ato representada por **${v(pf.responsavel)}**` + (j([t.cNac, t.cEc, insc]) ? ', ' + j([t.cNac, t.cEc, insc]) : '') : '')
-    : `**${v(pf.razao)}**, ` + j([t.cNac, t.cEc, insc, `CPF nº ${fmtDoc(pf.doc)}`, `com endereço profissional em ${endPf}`]);
+    ? `**${v(pf.razao)}**, pessoa jurídica de direito privado, CNPJ nº ${fmtDoc(pf.doc)}, com sede em ${endPf}` + (pf.responsavel ? `, neste ato representada por **${v(pf.responsavel)}**` + (j([t.cNac, t.cEc, insc]) ? ', ' + j([t.cNac, t.cEc, insc]) : '') : '') + (cPf ? ', ' + cPf : '')
+    : `**${v(pf.razao)}**, ` + j([t.cNac, t.cEc, insc, `CPF nº ${fmtDoc(pf.doc)}`, `com endereço profissional em ${endPf}`, cPf]);
   const devedor = ehPJ(t.doc)
-    ? `**${v(cli.nome)}**, pessoa jurídica de direito privado, CNPJ nº ${fmtDoc(t.doc)}, com sede em ${v(t.end)}, neste ato representada por **${v(t.rep)}**, CPF nº ${fmtDoc(t.repDoc)}`
-    : `**${v(cli.nome)}**, ` + j([t.nac, t.ec, t.prof, t.rg && `RG nº ${v(t.rg)}`, `CPF nº ${fmtDoc(t.doc)}`, `residente e domiciliado(a) em ${v(t.end)}`]);
+    ? `**${v(cli.nome)}**, pessoa jurídica de direito privado, CNPJ nº ${fmtDoc(t.doc)}, com sede em ${v(t.end)}, neste ato representada por **${v(t.rep)}**, CPF nº ${fmtDoc(t.repDoc)}${cCli ? ', ' + cCli : ''}`
+    : `**${v(cli.nome)}**, ` + j([t.nac, t.ec, t.prof, t.rg && `RG nº ${v(t.rg)}`, `CPF nº ${fmtDoc(t.doc)}`, `residente e domiciliado(a) em ${v(t.end)}`, cCli]);
   const adv = /advocat/i.test(t.origem), M = mensal(cob), fisica = t.assin !== 'eletronica', n = ps.length;
   const cl = [];
   cl.push(['Da dívida e de sua origem', `O CONTRATANTE reconhece e confessa, de forma irrevogável e irretratável, dever ao CONTRATADO a quantia líquida e certa de ${val(total)}, decorrente do **contrato de ${v(t.origem)}** celebrado em ${br(t.dataOrigem)}, referente a: ${v(cob.descricao)}. ` +
@@ -2228,7 +2229,7 @@ function openCob(id, refresh) {
       <p class="hint" style="margin:4px 0 14px">Confira os dados. O termo inclui as parcelas em aberto deste carnê, com os valores e vencimentos da tabela acima. O documento sai editável (.docx) e abre no Word, no Google Docs e no LibreOffice.</p>
       <h4>Contratante (devedor): ${esc(cli.nome || '')}</h4>
       <div class="grid">${inp('k2_doc', 'CPF / CNPJ <em>*</em>', cli.doc ? fmtDoc(cli.doc) : '', 'c3', 'inputmode="numeric"')}
-        ${inp('k2_end', 'Endereço completo <em>*</em>', cli.endereco, 'c3', 'placeholder="Rua, nº, bairro, cidade/UF, CEP"')}
+        ${inp('k2_end', 'Endereço completo <em>*</em>', cli.endereco, 'c3', 'placeholder="Rua, nº, bairro, cidade/UF, CEP"')}${inp('k2_email', 'E-mail do cliente', cli.email, 'c3', 'type="email" placeholder="cliente@exemplo.com"')}${inp('k2_tel', 'Telefone do cliente', cli.telefone, 'c3', 'inputmode="tel" placeholder="(91) 90000-0000"')}
         <div class="f pfis"><div class="grid">${inp('k2_nac', 'Nacionalidade', cli.nacionalidade ?? 'brasileiro(a)')}${inp('k2_ec', 'Estado civil', cli.estadoCivil, 'c3', 'list="ecivil"')}${inp('k2_prof', 'Profissão', cli.profissao)}${inp('k2_rg', 'RG', cli.rg)}</div></div>
         <div class="f pjur"><div class="grid">${inp('k2_rep', 'Representante legal <em>*</em>', cli.representante)}${inp('k2_repdoc', 'CPF do representante <em>*</em>', cli.representanteDoc ? fmtDoc(cli.representanteDoc) : '', 'c3', 'inputmode="numeric"')}</div></div></div>
       <h4>Contratado (credor): ${esc(pf.razao || '')}</h4>
@@ -2256,7 +2257,7 @@ function openCob(id, refresh) {
       for (const [id, m] of [['end', 'Informe o endereço do contratante.'], ...(pj ? [['rep', 'Informe o representante legal da empresa.']] : []), ['origem', 'Informe a origem da dívida.'], ['dtori', 'Informe a data do contrato de origem.'], ['foro', 'Informe a cidade / foro.'], ['data', 'Informe a data do termo.']]) if (!g(id)) return bad(id, m);
       if (pj && !cpfOk(g('repdoc'))) return bad('repdoc', 'Informe um CPF válido do representante.');
       if (fis) for (const id of ['t1d', 't2d']) if (g(id) && !cpfOk(g(id))) return bad(id, 'CPF da testemunha inválido.');
-      emitirContrato(c.id, {doc: digits(g('doc')), end: g('end'), nac: g('nac'), ec: g('ec'), prof: g('prof'), rg: g('rg'), rep: g('rep'), repDoc: digits(g('repdoc')), cNac: g('cnac'), cEc: g('cec'), origem: g('origem'), dataOrigem: g('dtori'), escopo: M ? g('esc') : 'todas', multa: pct(g('multa')), juros: pct(g('juros')), antecip: +g('ant'), honor: pct(g('hon')), foro: g('foro'), data: g('data'), assin: g('ass'), t1: fis ? g('t1') : '', t1d: fis ? digits(g('t1d')) : '', t2: fis ? g('t2') : '', t2d: fis ? digits(g('t2d')) : '', repTrib: !!el('reptrib')?.checked}, $('#k2_go'));
+      emitirContrato(c.id, {doc: digits(g('doc')), end: g('end'), nac: g('nac'), ec: g('ec'), prof: g('prof'), rg: g('rg'), rep: g('rep'), repDoc: digits(g('repdoc')), cNac: g('cnac'), cEc: g('cec'), origem: g('origem'), dataOrigem: g('dtori'), escopo: M ? g('esc') : 'todas', multa: pct(g('multa')), juros: pct(g('juros')), antecip: +g('ant'), honor: pct(g('hon')), foro: g('foro'), data: g('data'), assin: g('ass'), t1: fis ? g('t1') : '', t1d: fis ? digits(g('t1d')) : '', t2: fis ? g('t2') : '', t2d: fis ? digits(g('t2d')) : '', email: g('email'), tel: g('tel'), repTrib: !!el('reptrib')?.checked}, $('#k2_go'));
     });
   };
   if (viewing !== undefined && c.parcelas[+viewing]) showDoc(+viewing);
