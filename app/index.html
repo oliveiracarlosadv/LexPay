@@ -876,7 +876,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.50 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.51 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -995,7 +995,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.50';
+const APP_VER = '1.51';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1481,7 +1481,7 @@ function propostaTexto(v, r) {
   const ate = addDays(today(), v.valid || 15);
   const P = [
     v.obj ? `Apresentamos a nossa proposta de honorários advocatícios referente a **${v.obj}**.` : 'Apresentamos a nossa proposta de honorários advocatícios.',
-    `**VALOR FINAL DA PROPOSTA: ${money(r.cobrado)}** (${extenso(r.cobrado)}), ${v.n === 1 ? 'em parcela única' : `em ${v.n} parcelas mensais de ${money(f(r.pmt))}${dif ? ` (a última de ${money(f(u.parc))})` : ''}`}${v.i ? `, com os juros do parcelamento (${money(r.juros)}) já embutidos` : ''}${r.fat > 1 ? `${v.i ? ' e' : ', com'} os tributos já incluídos` : ''}. Proposta válida até **${br(ate)}**.`,
+    `**VALOR FINAL DA PROPOSTA: ${money(r.cobrado)}** (${extenso(r.cobrado)}), ${v.n === 1 ? 'em parcela única' : `em ${v.n} parcelas mensais de ${money(f(r.pmt))}${dif ? ` (a última de ${money(f(u.parc))})` : ''}`}${v.i ? `, já com os juros de parcelamento (${money(r.juros)})` : ''}${r.fat > 1 ? `${v.i ? ' e' : ', com'} os tributos já incluídos` : ''}. Proposta válida até **${br(ate)}**.`,
     `**1. Honorários.** Pelos serviços, os honorários são de **${money(v.pv)}** (${extenso(v.pv)}).`,
     `**2. Forma de pagamento.** O pagamento será feito ${pag}${v.venc ? `, com o primeiro vencimento em ${br(r.linhas[0].venc)} e os demais no mesmo dia dos meses seguintes` : ', com vencimentos mensais a combinar'}. Cada parcela é paga por boleto de cobrança via Pix.`,
     ...(v.i ? [`**3. Parcelamento.** O parcelamento inclui juros de ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'juros simples' : 'Tabela Price'}), que somam ${money(r.juros)}.`] : []),
@@ -1497,7 +1497,7 @@ async function propostaDocx(v, r) {
   const cel = (w, inner, fill) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFB8A3"/></w:tcBorders>${fill ? '<w:shd w:val="clear" w:color="auto" w:fill="F6F1E3"/>' : ''}</w:tcPr>${inner}</w:tc>`;
   const ws = [1700, 2600, 2400, 2938], al = ['left', 'center', 'right', 'right'];
   const linha = (vals, h) => `<w:tr><w:trPr><w:cantSplit/>${h ? '<w:tblHeader/>' : ''}</w:trPr>${vals.map((t, k) => cel(ws[k], P(t, {sp: 0, al: al[k], b: h, z: 22}), h)).join('')}</w:tr>`;
-  const tabela = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${linha(['Parcela', 'Vencimento', 'Juros embutidos', 'Valor da parcela'], 1)}${r.linhas.map(l => linha([`${l.k}/${v.n}`, l.venc ? br(l.venc) : 'a combinar', money(l.jur || 0), money(X.f(l.parc))])).join('')}${linha(['Total', '', money(r.juros), money(r.cobrado)], 1)}</w:tbl>`;
+  const tabela = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${linha(['Parcela', 'Vencimento', 'Juros de parcelamento', 'Valor da parcela'], 1)}${r.linhas.map(l => linha([`${l.k}/${v.n}`, l.venc ? br(l.venc) : 'a combinar', money(l.jur || 0), money(X.f(l.parc))])).join('')}${linha(['Total', '', money(r.juros), money(r.cobrado)], 1)}</w:tbl>`;
   let logo = null; const lm = /^data:image\/(png|jpe?g);base64,(.+)$/i.exec(pf.logo || '');
   if (lm) { const dim = await imgDims(pf.logo, 45, 18); if (dim) logo = {ext: /png/i.test(lm[1]) ? 'png' : 'jpeg', bin: Uint8Array.from(atob(lm[2]), c => c.charCodeAt(0)), cx: Math.round(dim[0] * 36000), cy: Math.round(dim[1] * 36000)}; }
   const pic = logo ? `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="60"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${logo.cx}" cy="${logo.cy}"/><wp:docPr id="1" name="Logo"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="logo.${logo.ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${logo.cx}" cy="${logo.cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>` : '';
@@ -2968,7 +2968,7 @@ function novidades(todas) {
     ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Gerar proposta de honorários (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
-    ['1.50', 'Proposta de honorários completa', 'Botão <b>Gerar proposta de honorários</b> no Simulador: cabeçalho com logo, <b>valor final</b> em destaque, parcelas com os <b>juros embutidos</b>, <b>prazo de validade</b> (você escolhe os dias) e campos de <b>assinatura</b> e aceite.'],
+    ['1.50', 'Proposta de honorários completa', 'Botão <b>Gerar proposta de honorários</b> no Simulador: cabeçalho com logo, <b>valor final</b> em destaque, parcelas com os <b>juros de parcelamento</b>, <b>prazo de validade</b> (você escolhe os dias) e campos de <b>assinatura</b> e aceite.'],
     ['1.49', 'Simulação em papel timbrado', 'A impressão do Simulador sai em <b>papel timbrado</b>, com logo, nome, conselho, documento, endereço, telefone e e-mail do Perfil.'],
     ['1.48', 'XML para nota fiscal (NFS-e)', 'Na aba Tributação, botão <b>XML para NFS-e</b>: gera os arquivos de cada pagamento no <b>padrão nacional</b> e em <b>lote RPS</b>, para importar no emissor da prefeitura.'],
     ['1.47', 'Faixa do IR opcional', 'A faixa de tributação do Perfil agora é <b>opcional</b>. Sem faixa, informe as alíquotas à mão em <b>Tributos padrão</b>.'],
