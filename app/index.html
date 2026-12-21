@@ -851,7 +851,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.31 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.32 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -959,7 +959,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.31';
+const APP_VER = '1.32';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -2398,34 +2398,36 @@ function simBox(vals) {
   $('#sTbGrid').innerHTML = tribLinhas().map(l => { const v = vals && vals[l.k] != null ? vals[l.k] : {aliq: l.aliq, on: l.soma && l.aliq > 0}; return `<label class="tbi" title="${esc(l.nota || '')}"><input type="checkbox" data-sk="${l.k}"${v.on ? ' checked' : ''}> <span>${esc(l.nome)}</span><input class="tba" data-sa="${l.k}" inputmode="decimal" value="${esc(String(r2p(v.aliq) || 0).replace('.', ','))}" aria-label="Alíquota de ${esc(l.nome)} (%)"><i>%</i></label>`; }).join('');
   $('#s_trib').value = String(simSoma()).replace('.', ',');
 }
-const simLinhas = () => tribLinhas().map(l => { const c = document.querySelector(`#sTbGrid [data-sk="${l.k}"]`), a = document.querySelector(`#sTbGrid [data-sa="${l.k}"]`); return c ? {...l, aliq: pct(a.value), soma: c.checked} : l; });
+let simNotas = {}; // observação de cada tributo quando a alíquota veio das tabelas da Receita ou foi informada por você
+const simLinhas = () => tribLinhas().map(l => { const c = document.querySelector(`#sTbGrid [data-sk="${l.k}"]`), a = document.querySelector(`#sTbGrid [data-sa="${l.k}"]`); return c ? {...l, aliq: pct(a.value), soma: c.checked, nota: simNotas[l.k] || l.nota} : l; });
 const simSoma = () => r2p(simLinhas().filter(l => l.soma).reduce((t, l) => t + l.aliq, 0));
 // alíquotas pelas tabelas da Receita Federal, sobre o valor mensal (a parcela)
 const SN_ANEXO = {simples4: [[180e3, 4.5, 0], [360e3, 9, 8100], [720e3, 10.2, 12420], [1.8e6, 14, 39780], [3.6e6, 22, 183780], [4.8e6, 33, 828000]], outro: [[180e3, 6, 0], [360e3, 11.2, 9360], [720e3, 13.5, 17640], [1.8e6, 16, 35640], [3.6e6, 21, 125640], [4.8e6, 33, 648000]]};
 function rfbAliq(mensal) {
-  const p = S.perfil, cfg = {...TRIB_CFG, ...(p.tribCfg || {})}, k = p.impRegimeK || '', out = {}, nt = [], pc = x => r2p(x / mensal * 100);
+  const p = S.perfil, cfg = {...TRIB_CFG, ...(p.tribCfg || {})}, k = p.impRegimeK || '', out = {}, nt = [], nk = {}, pc = x => r2p(x / mensal * 100);
+  const add = (key, t) => { nt.push(t); if (key) nk[key] = 'Tabela da Receita Federal: ' + t.replace(/^[^:]*:\s*/, ''); };
   if (!(mensal > 0)) return null;
   if (ehCPFt(p)) {
     const renda = parseMoney(p.rendaMensal || '') || 0, livro = parseMoney(p.livroCaixa || '') || 0, ir = x => x > 0 ? (irCPF(x, livro) || {ir: 0}).ir : 0;
     const inc = round2(ir(renda + mensal) - ir(renda)); out.ir = pc(inc);
-    nt.push(`IRPF: tabela progressiva mensal da Receita Federal (com a redução da Lei 15.270/2025) sobre ${money(mensal)}${renda ? ` somados à sua renda de ${money(renda)}` : ''}: ${money(inc)} (${pctTxt(out.ir)})`);
+    add('ir', `IRPF: progressiva mensal (com a redução da Lei 15.270/2025) sobre a parcela de ${money(mensal)}${renda ? ` somada à sua renda de ${money(renda)}` : ''}: ${money(inc)} de IR por parcela (${pctTxt(out.ir)} efetivo)`);
     const teto = parseMoney(cfg.teto), ci = round2(.2 * Math.max(0, Math.min(renda + mensal, teto) - Math.min(renda, teto))); out.inss = pc(ci);
-    nt.push(`INSS: 20% até o teto de ${money(teto)}: ${money(ci)} (${pctTxt(out.inss)})`);
-    out.cbs = 1; nt.push('CBS + IBS 2026: 0,9% + 0,1% (fase de teste)');
+    add('inss', `INSS: 20% até o teto de ${money(teto)}${renda >= teto ? ' (sua renda já atinge o teto, então a parcela não paga INSS a mais)' : ''}: ${money(ci)} por parcela (${pctTxt(out.inss)})`);
+    out.cbs = 1; add('cbs', 'CBS + IBS 2026: 0,9% + 0,1% (fase de teste)');
   } else if (k === 'presumido') {
     const adic = Math.max(0, .32 * mensal - 20000) * .1; out.ir = r2p(4.8 + 2.88 + adic / mensal * 100); out.pc = 3.65; out.cbs = 1;
-    nt.push(`IRPJ 15% e CSLL 9% sobre a presunção de 32%: 4,8% + 2,88%${adic ? ` + adicional de 10% sobre o lucro presumido acima de R$ 20 mil (${money(round2(adic))})` : ''}`, 'PIS 0,65% + Cofins 3% (cumulativo)', 'CBS + IBS 2026: 0,9% + 0,1%');
+    add('ir', `IRPJ + CSLL: 15% e 9% sobre a presunção de 32% (4,8% + 2,88%)${adic ? ` + adicional de 10% sobre o lucro presumido acima de R$ 20 mil (${money(round2(adic))} por parcela)` : ''}`); add('pc', 'PIS + Cofins: 0,65% + 3% (cumulativo)'); add('cbs', 'CBS + IBS 2026: 0,9% + 0,1%');
   } else if (/^simples/.test(k)) {
     const rbt = mensal * 12, T = SN_ANEXO[k === 'simples4' ? 'simples4' : 'outro'], [, nom, ded] = T.find(t => rbt <= t[0]) || T.at(-1); out.das = r2p(Math.max(0, (rbt * nom / 100 - ded) / rbt * 100));
-    nt.push(`Simples Nacional, Anexo ${k === 'simples4' ? 'IV (advocacia)' : 'III'}: receita de 12 meses estimada em ${money(rbt)} (12 × a parcela), alíquota nominal ${pctTxt(nom)}, efetiva ${pctTxt(out.das)}`);
+    add('das', `Simples Nacional: Anexo ${k === 'simples4' ? 'IV (advocacia)' : 'III'}, receita de 12 meses estimada em ${money(rbt)} (12 × a parcela), alíquota nominal ${pctTxt(nom)}, efetiva ${pctTxt(out.das)}`);
   } else return null;
   nt.push('ISS: alíquota do seu município (mantida)');
-  return {out, nt};
+  return {out, nt, nk};
 }
 function simLer() { const f = $('#fSim').elements; return {cli: f.cli.value.trim(), obj: f.obj.value.trim(), pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value}; }
 function renderSim() {
   if (!$('#sSoc').children.length) renderSocios();
-  const f = $('#fSim').elements; if (!f.trib.dataset.ok) { simBox(); f.trib.dataset.ok = 1; f.repassa.checked = !!S.perfil.tribRepassa; $('#sRfbNota').innerHTML = ''; }
+  const f = $('#fSim').elements; if (!f.trib.dataset.ok) { simNotas = {}; simBox(); f.trib.dataset.ok = 1; f.repassa.checked = !!S.perfil.tribRepassa; $('#sRfbNota').innerHTML = ''; }
   $('#s_clis').innerHTML = S.clientes.map(c => `<option value="${esc(c.nome)}">`).join('');
   $('#s_tribHint').textContent = Math.abs(pct(f.trib.value) - simSoma()) >= .01 ? `Total digitado (soma dos marcados: ${pctTxt(simSoma())})` : 'Soma dos marcados';
   const v = simLer();
@@ -2461,15 +2463,15 @@ function renderSim() {
     <p class="hint">Simulação interna, sem valor de proposta. Os tributos são estimativas da aba Tributação.</p>`;
   $('#sDist').innerHTML = distHTML(r.cobrado, v.n, `sobre ${money(r.cobrado)} em ${v.n} ${v.n > 1 ? 'meses' : 'mês'}`, v.a);
 }
-$('#sTribBox').addEventListener('input', e => { if (e.target.matches('[data-sa]')) { const c = document.querySelector(`#sTbGrid [data-sk="${e.target.dataset.sa}"]`); if (pct(e.target.value) > 0) c.checked = true; } if (e.target.matches('[data-sa],[data-sk]')) $('#s_trib').value = String(simSoma()).replace('.', ','); });
+$('#sTribBox').addEventListener('input', e => { if (e.target.matches('[data-sa]')) { simNotas[e.target.dataset.sa] = 'Alíquota informada por você nesta simulação.'; const c = document.querySelector(`#sTbGrid [data-sk="${e.target.dataset.sa}"]`); if (pct(e.target.value) > 0) c.checked = true; } if (e.target.matches('[data-sa],[data-sk]')) $('#s_trib').value = String(simSoma()).replace('.', ','); });
 $('#sTribBox').addEventListener('change', e => { if (e.target.matches('[data-sk]')) { $('#s_trib').value = String(simSoma()).replace('.', ','); renderSim(); } });
 $('#sRfb').addEventListener('click', () => {
   const v = simLer(); if (!(v.pv > 0) || !(v.n >= 1)) { toast('Informe o valor e o nº de parcelas primeiro.'); return; }
   const R = rfbAliq(simCalc(v.pv, v.n, v.i, v.modo, 0, false, '').pmt); if (!R) { toast('Marque CPF técnico ou escolha o regime (Simples ou Presumido) no Perfil/Balanço.'); return; }
-  const vals = {}; simLinhas().forEach(l => { vals[l.k] = {aliq: R.out[l.k] ?? l.aliq, on: l.soma || (R.out[l.k] > 0 && l.k !== 'cbs')}; }); simBox(vals);
+  const vals = {}; simLinhas().forEach(l => { vals[l.k] = {aliq: R.out[l.k] ?? l.aliq, on: l.soma || (R.out[l.k] > 0 && l.k !== 'cbs')}; }); simBox(vals); simNotas = {...R.nk};
   $('#sRfbNota').innerHTML = '<b>Tabelas da Receita Federal aplicadas sobre a parcela:</b> ' + R.nt.map(esc).join(' · ') + '. Confira e ajuste se precisar.'; renderSim(); toast('Alíquotas das tabelas da Receita Federal aplicadas');
 });
-$('#sPadrao').addEventListener('click', () => { simBox(); $('#sRfbNota').innerHTML = ''; renderSim(); });
+$('#sPadrao').addEventListener('click', () => { simNotas = {}; simBox(); $('#sRfbNota').innerHTML = ''; renderSim(); });
 $('#fSim').addEventListener('input', renderSim); $('#fSim').addEventListener('change', renderSim);
 $('#fSim').addEventListener('submit', e => e.preventDefault());
 $('#sBody').addEventListener('click', e => { const r = e.target.closest('[data-simn]'); if (r) { $('#s_n').value = r.dataset.simn; renderSim(); } });
