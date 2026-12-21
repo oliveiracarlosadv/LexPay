@@ -740,7 +740,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>A <b>Comparação rápida</b> mostra outras quantidades de parcelas; clique numa linha para usar.</li>
 <li>Com <b>Repassar os tributos ao cliente</b> marcado, o quadro <b>O que o cliente pode reaproveitar</b> estima o crédito de CBS + IBS (empresa no regime regular; o crédito só é liberado depois que o tributo da operação é efetivamente pago, e o destaque na nota, por si só, não o garante), a dedução no Lucro Real (até 34%) e a dedução de pessoa física em ação judicial.</li>
 <li><b>Transformar em proposta (Word)</b> gera a proposta de honorários editável (.docx) com timbre, condições, tributos, tabela de parcelas e assinaturas. Informe o <b>cliente</b> e o <b>serviço</b>.</li>
-<li><b>Imprimir</b> imprime a simulação com o <b>nome do cliente</b> no topo (e o PDF salvo já leva o nome do cliente); <b>Exportar simulação (Excel / CSV)</b> salva parâmetros, resumo, tributos, créditos e parcelas.</li>
+<li><b>Imprimir</b> imprime a simulação com o <b>nome do cliente</b> e os <b>tributos informados</b> no topo (e o PDF salvo já leva o nome do cliente); <b>Exportar simulação (Excel / CSV)</b> salva parâmetros, resumo, tributos, créditos e parcelas.</li>
 <li><b>Criar cobrança com esta simulação</b> abre a Nova cobrança já preenchida (com o cliente, se cadastrado). <b>Copiar resumo</b> copia o texto.</li></ol></details>
 <details id="m-distribuicao"><summary>17-B. Distribuição de lucro (CNPJ)</summary>
 <ul><li>No <b>Simulador</b>, informe os <b>sócios</b> e o percentual de cada um (fica salvo) e, se quiser, as <b>despesas do escritório</b> (% do faturamento).</li>
@@ -860,7 +860,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.37 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.38 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -968,7 +968,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.37';
+const APP_VER = '1.38';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -2542,7 +2542,7 @@ function renderSim() {
     <tr><td><b>Empresa no Simples Nacional</b><br><small class="hint">sem opção pelo regime regular</small></td><td>Não deduz a despesa no IR e não se apropria do crédito de CBS/IBS. No Lucro Presumido também não há dedução no IR (só o crédito de CBS/IBS da linha acima).</td><td class="num">—</td></tr>
     <tr><td><b>Pessoa física</b></td><td>Honorários pagos em ação judicial que gerou rendimento tributável podem ser deduzidos desse rendimento na declaração do IR (sem reembolso). Nos demais casos, não há dedução.</td><td class="num">até ${money(C.dedPF)}<br><small class="hint">a ${pctTxt(C.ir)}</small></td></tr>
     </tbody></table></div>` : '';
-  const prm = `<div class="sp-only"><p style="margin:0 0 4px">${[S.perfil.razao ? `<b>${esc(S.perfil.razao)}</b>` : '', esc(consOf(S.perfil)), br(today())].filter(Boolean).join(' · ')}</p><h2 style="margin:0 0 4px">Simulação de honorários</h2>${v.cli ? `<p style="font-size:17px;margin:0 0 8px">Cliente: <b>${esc(v.cli)}</b></p>` : ''}<p>${esc(v.obj || 'Honorários advocatícios')}: ${money(v.pv)} em ${v.n}× · juros ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'simples' : 'Price'}) · tributação ${pctTxt(v.a)}${r.fat > 1 ? ' repassada ao cliente' : ''}</p></div>`;
+  const prm = `<div class="sp-only"><p style="margin:0 0 4px">${[S.perfil.razao ? `<b>${esc(S.perfil.razao)}</b>` : '', esc(consOf(S.perfil)), br(today())].filter(Boolean).join(' · ')}</p><h2 style="margin:0 0 4px">Simulação de honorários</h2>${v.cli ? `<p style="font-size:17px;margin:0 0 8px">Cliente: <b>${esc(v.cli)}</b></p>` : ''}<p>${esc(v.obj || 'Honorários advocatícios')}: ${money(v.pv)} em ${v.n}× · juros ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'simples' : 'Price'}) · tributação ${pctTxt(v.a)}${r.fat > 1 ? ' repassada ao cliente' : ''}</p><p style="margin:4px 0 10px"><b>Tributos informados:</b> ${(() => { const M = simLinhas().filter(l => l.soma); return M.length ? M.map(l => `${esc(l.nome)} ${pctTxt(l.aliq)}`).join(' + ') + ` = <b>${pctTxt(simSoma())}</b>${Math.abs(v.a - simSoma()) >= .01 ? ` (total usado: ${pctTxt(v.a)})` : ''}${r.fat > 1 ? ' · repassados ao cliente' : ' · não repassados'}` : (v.a ? `total de ${pctTxt(v.a)}` : 'nenhum'); })()}${Object.values(simNotas).some(n => /Receita Federal/.test(n)) ? ' · alíquotas pelas tabelas da Receita Federal' : ''}</p></div>`;
   $('#sPrintHead').innerHTML = prm.replace(/^<div class="sp-only">|<\/div>$/g, ''); $('#sBody').innerHTML = tribTab + cred + `<h3>Parcelas</h3><div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Nº</th>${v.venc ? '<th>Vencimento</th>' : ''}<th class="num">Parcela${r.fat > 1 ? ' (com tributos)' : ''}</th><th class="num">Juros</th><th class="num">Amortização</th><th class="num">Saldo dos honorários</th></tr></thead><tbody>
     ${r.linhas.map(l => `<tr><td>${l.k}/${v.n}</td>${v.venc ? `<td>${br(l.venc)}</td>` : ''}<td class="num"><b>${money(round2(l.parc * r.fat))}</b></td><td class="num">${money(l.jur)}</td><td class="num">${money(l.amort)}</td><td class="num">${money(l.saldo)}</td></tr>`).join('')}</tbody></table></div>
     <h3>Comparação rápida</h3><p class="hint" style="margin-top:0">Mesmo valor, juros e tributação, com outros números de parcelas. Clique numa linha para usar.</p>
