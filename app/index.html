@@ -394,6 +394,10 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
             <label><input type="radio" name="cpfTecnico" value="sim"><span><b>CPF técnico</b><small>Pessoa física: imposto pelo carnê-leão</small></span></label>
             <label><input type="radio" name="cpfTecnico" value="nao"><span><b>CNPJ</b><small>Empresa: regime escolhido no Balanço</small></span></label></div>
             <span class="hint">Com CPF técnico, cobranças, termo e Balanço já usam as regras do carnê-leão (IR da pessoa física).</span></div>
+          <div class="f" data-cpf><label for="p_faixa">Faixa de tributação padrão <em>*</em></label><select id="p_faixa" name="faixaIR"><option value="">Escolha a sua faixa…</option><option value="0">Isento: até R$ 2.428,80 por mês</option><option value="7.5">7,5%: de R$ 2.428,81 a R$ 2.826,65</option><option value="15">15%: de R$ 2.826,66 a R$ 3.751,05</option><option value="22.5">22,5%: de R$ 3.751,06 a R$ 4.664,68</option><option value="27.5">27,5%: acima de R$ 4.664,68</option><option value="renda">Calcular a alíquota efetiva pela minha renda mensal</option></select><span class="hint">Tabela mensal do IR (carnê-leão). É a alíquota que vem preenchida em cada nova cobrança, e você pode mudá-la na hora.</span></div>
+          <div class="f c3" data-cpf data-renda><label for="p_renda">Renda mensal média (R$)</label><input id="p_renda" name="rendaMensal" inputmode="decimal" placeholder="Ex.: 10.000,00"><span class="hint">Tudo o que recebe como pessoa física por mês.</span></div>
+          <div class="f c3" data-cpf data-renda><label for="p_livro">Despesas do livro-caixa por mês (R$)</label><input id="p_livro" name="livroCaixa" inputmode="decimal" placeholder="0,00"><span class="hint">Opcional: despesas dedutíveis (aluguel, internet...).</span></div>
+          <div class="f" data-cpf><div class="hint" id="p_irCalc" style="font-size:13.5px"></div></div>
           <div class="f c3"><label for="p_tel">Telefone / WhatsApp</label><input id="p_tel" name="telefone" inputmode="tel" autocomplete="tel"></div>
           <div class="f c3"><label for="p_email">E-mail</label><input id="p_email" name="email" type="email" autocomplete="email"></div>
         </div>
@@ -538,7 +542,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>Informe o <b>valor total / saldo devedor</b>, o <b>nº de parcelas</b> e o <b>1º vencimento</b>.</li>
 <li><b>Parcelas iguais:</b> deixe “Valor fixo por parcela” em branco e o total é dividido igualmente.</li>
 <li><b>Valor fixo com quitação na última:</b> preencha “Valor fixo por parcela”. Exemplo: saldo de R$ 3.242,00, 6 parcelas, valor fixo R$ 500,00 → 5 parcelas de R$ 500,00 e a 6ª de R$ 742,00, que quita o saldo.</li>
-<li><b>Tributos:</b> no <b>Perfil</b>, marque a tributação: <b>CPF técnico</b> (pessoa física, carnê-leão) ou <b>CNPJ</b>. Com CPF técnico, o Balanço passa ao regime de pessoa física e o campo <b>Tributos do CPF técnico (%)</b> vem com 15% como estimativa; digite a sua alíquota (a tabela progressiva vai até 27,5%) e ela fica salva. Com CNPJ, vale a alíquota do regime escolhido no Balanço. O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. O boleto informa o valor repassado.</li>
+<li><b>Tributos:</b> no <b>Perfil</b>, marque a tributação: <b>CPF técnico</b> (pessoa física, carnê-leão) ou <b>CNPJ</b>. Com CPF técnico, o Balanço passa ao regime de pessoa física e o campo <b>Tributos do CPF técnico (%)</b> vem com a <b>faixa de tributação padrão</b> escolhida no Perfil (isento, 7,5%, 15%, 22,5% ou 27,5%, pela tabela mensal do IR). Se preferir, escolha <b>Calcular pela minha renda mensal</b>: o Lex Pay aplica a tabela progressiva sobre a renda média (descontado o livro-caixa e com a redução da Lei 15.270/2025) e usa a alíquota efetiva. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%. Sem faixa escolhida, nenhum percentual é sugerido. Com CNPJ, vale a alíquota do regime escolhido no Balanço. O quadro mostra quanto do valor vai para tributos. O tributo é calculado sobre o <b>montante inteiro</b> informado. Marque <b>Repassar os tributos ao cliente</b> para somá-lo à cobrança. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; repassando, o cliente paga R$ 3.728,30. O boleto informa o valor repassado. Para cobranças <b>já lançadas</b>, abra o carnê e use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>): só as parcelas em aberto são recalculadas; as pagas não mudam.</li>
 <li>Confira o quadro de simulação (parcelas e datas) e clique em <b>Gerar e emitir boletos em PDF</b>. O app pergunta onde salvar e gera um PDF por parcela (no celular, um PDF com todas).</li>
 </ol>
 <p>Cada boleto mostra a parcela paga com ele (ex.: “3 de 6” ou “Parcela final”), o saldo devedor antes do pagamento e o saldo que resta depois.</p>
@@ -720,7 +724,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.14 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.15 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -828,7 +832,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.14';
+const APP_VER = '1.15';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -958,7 +962,7 @@ function instrucoes(cob, p, pf) {
   if (multa) out.push(`Após o vencimento, cobrar multa de ${multa}% sobre o valor da ${mensal(cob) ? 'mensalidade' : 'parcela'}.`);
   if (juros) out.push(`Após o vencimento, cobrar juros de mora de ${juros}% ao mês, proporcionais aos dias de atraso.`);
   if (p.vencOriginal && p.vencOriginal !== p.venc) out.push(`Vencimento antecipado de ${br(p.vencOriginal)} para ${br(p.venc)} (fim de semana ou feriado).`);
-  if (cob.trib?.repassado) out.push(`Valor com tributos de ${String(cob.trib.aliq).replace('.', ',')}% repassados ao contratante (${money(round2(p.valor - p.valor / (1 + cob.trib.aliq / 100)))} neste boleto).`);
+  const tr = tribRate(cob, p); if (tr) out.push(`Valor com tributos de ${String(tr).replace('.', ',')}% repassados ao contratante (${money(round2(p.valor - p.valor / (1 + tr / 100)))} neste boleto).`);
   out.push(`Referente a: ${cob.descricao}.`);
   if (pf.instrucoes) out.push(pf.instrucoes);
   return out;
@@ -1221,7 +1225,7 @@ function termoTexto(cob, t, pf, cli) {
   // repasse dos tributos ao cliente, quando a cobrança foi criada com essa opção
   const T = cob.trib;
   if (T?.repassado && T.aliq) {
-    const parte = round2(ps.reduce((s, p) => s + Number(p.valor) - Number(p.valor) / (1 + T.aliq / 100), 0)), oQue = adv ? 'honorários' : 'serviços';
+    const parte = round2(ps.reduce((s, p) => s + Number(p.valor) - Number(p.valor) / (1 + tribRate(cob, p) / 100), 0)), oQue = adv ? 'honorários' : 'serviços';
     const regime = ehCPFt(pf) ? 'a título de imposto de renda da pessoa física do CONTRATADO (carnê-leão)' : `conforme o regime tributário do CONTRATADO${pf.impRegime ? ` (${v(pf.impRegime).replace(/\s*\(.*\)$/, '')})` : ''}`;
     cl.push(['Do repasse dos tributos', `Os tributos incidentes sobre os ${oQue}, ${regime}, estimados em **${pc(T.aliq)}** sobre ${M ? `o valor de cada mensalidade (${money(T.base)}), no valor de **${money(T.valor)} por mês**` : `o montante de ${money(T.base)}, no valor de **${money(T.valor)}**`}, são **repassados ao CONTRATANTE** e já estão incluídos no${M ? ' valor da mensalidade' : ' valor contratado'} de ${money(T.bruto)}. Do valor ora confessado, **${money(parte)}** correspondem a esse repasse. O CONTRATANTE declara estar ciente e de acordo com o repasse, que integra a dívida para todos os efeitos, inclusive para cobrança e execução.`]);
   }
@@ -1465,8 +1469,8 @@ $('#busca').addEventListener('input', renderCli);
 
 /* ---------- perfil ---------- */
 let perfilDirty = false, tmpLogo = '', tmpQr = '';
-const PF = ['razao', 'responsavel', 'doc', 'cpfTecnico', 'conselho', 'conselhoNum', 'telefone', 'email', 'tipoChave', 'chave', 'qrModo', 'endereco', 'cidade', 'uf', 'cep', 'multa', 'juros', 'feriados', 'instrucoes'];
-function fillPerfil() { const f = $('#fPerfil'), p = S.perfil; PF.forEach(k => { if (f.elements[k]) f.elements[k].value = p[k] ?? (k === 'tipoChave' ? 'cpf' : k === 'qrModo' ? 'auto' : k === 'cpfTecnico' ? (ehCPFt() ? 'sim' : 'nao') : ''); }); tmpLogo = p.logo || ''; tmpQr = p.qrImg || ''; showImgs(); perfilDirty = false; renderPreview(); }
+const PF = ['razao', 'responsavel', 'doc', 'cpfTecnico', 'faixaIR', 'rendaMensal', 'livroCaixa', 'conselho', 'conselhoNum', 'telefone', 'email', 'tipoChave', 'chave', 'qrModo', 'endereco', 'cidade', 'uf', 'cep', 'multa', 'juros', 'feriados', 'instrucoes'];
+function fillPerfil() { const f = $('#fPerfil'), p = S.perfil; PF.forEach(k => { if (f.elements[k]) f.elements[k].value = p[k] ?? (k === 'tipoChave' ? 'cpf' : k === 'qrModo' ? 'auto' : k === 'cpfTecnico' ? (ehCPFt() ? 'sim' : 'nao') : ''); }); tmpLogo = p.logo || ''; tmpQr = p.qrImg || ''; showImgs(); perfilDirty = false; renderPreview(); renderIR(); }
 function readPerfilForm() { const f = $('#fPerfil'), o = {...S.perfil}; PF.forEach(k => { if (f.elements[k]) o[k] = f.elements[k].value.trim(); }); o.uf = (o.uf || '').toUpperCase(); o.logo = tmpLogo || ''; o.qrImg = tmpQr || ''; return o; }
 function showImgs() {
   $('#logoImg').hidden = !tmpLogo; $('#logoPh').hidden = !!tmpLogo; $('#logoDel').hidden = !tmpLogo; if (tmpLogo) $('#logoImg').src = tmpLogo;
@@ -1491,7 +1495,19 @@ $('#qrDel').addEventListener('click', () => { tmpQr = ''; perfilDirty = true; sh
 $('#p_doc').addEventListener('input', e => { e.target.value = fmtDoc(e.target.value); });
 $('#p_tel').addEventListener('input', e => { e.target.value = fmtTel(e.target.value); });
 $('#p_cep').addEventListener('input', e => { e.target.value = digits(e.target.value).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2'); });
-$('#fPerfil').addEventListener('input', e => { if (e.target.closest('#dirBox, #restoreBox') || e.target.id === 'importFile') return; perfilDirty = true; renderPreview(); });
+$('#fPerfil').addEventListener('input', e => { if (e.target.closest('#dirBox, #restoreBox') || e.target.id === 'importFile') return; perfilDirty = true; renderPreview(); }); 
+// mostra os campos do CPF técnico e a alíquota calculada pela tabela progressiva
+function renderIR() {
+  const f = $('#fPerfil'), cpf = f.elements.cpfTecnico.value === 'sim', fx = f.elements.faixaIR.value;
+  f.querySelectorAll('[data-cpf]').forEach(e => e.hidden = !cpf || e.hasAttribute('data-renda') && fx !== 'renda');
+  const r = irCPF(parseMoney(f.elements.rendaMensal.value), parseMoney(f.elements.livroCaixa.value));
+  $('#p_irCalc').innerHTML = !fx ? 'Escolha a faixa de tributação padrão: sem ela, o Lex Pay não sugere tributos nas cobranças.'
+    : fx !== 'renda' ? `As novas cobranças virão com <b>${pctTxt(Number(fx))}</b> de tributos.`
+    : !r ? 'Informe a renda mensal média para o Lex Pay calcular a alíquota efetiva pela tabela progressiva do IR.'
+    : `IR estimado: <b>${money(r.ir)} por mês</b> (faixa de ${pctTxt(r.faixa)}). <b>Alíquota efetiva: ${pctTxt(r.aliq)}</b>, usada nas cobranças, no termo e no Balanço.${r.reducao ? ` Já considera a redução de ${money(r.reducao)} da Lei 15.270/2025.` : ''}`;
+}
+$('#fPerfil').addEventListener('input', e => { if (['cpfTecnico', 'faixaIR', 'rendaMensal', 'livroCaixa'].includes(e.target.name)) renderIR(); });
+$('#fPerfil').addEventListener('change', e => { if (['cpfTecnico', 'faixaIR'].includes(e.target.name)) renderIR(); });
 $('#fPerfil').addEventListener('submit', async e => {
   e.preventDefault(); const p = readPerfilForm(); let ok = true;
   const setErr = (id, msg) => { $('#' + id + '_err').textContent = msg; $('#' + id).classList.toggle('bad', !!msg); if (msg) ok = false; };
@@ -1500,6 +1516,7 @@ $('#fPerfil').addEventListener('submit', async e => {
   if (!p.razao || !p.responsavel) { ok = false; toast('Preencha razão social e responsável.'); }
   else if (p.qrModo === 'auto' && !p.cidade) { ok = false; toast('Informe a cidade: ela entra no QR Code Pix.'); }
   else if (p.qrModo === 'imagem' && !p.qrImg) { ok = false; toast('Envie a imagem do QR Code ou escolha o QR automático.'); }
+  if (ok && p.cpfTecnico === 'sim' && !p.faixaIR) { ok = false; toast('Escolha a faixa de tributação padrão do CPF técnico.'); $('#p_faixa').focus(); }
   if (!ok) return;
   const first = !S.perfil.razao;
   regrasCPF(p); try { localStorage.setItem(NK, '1'); } catch {} // já respondeu sobre o CPF técnico
@@ -1557,15 +1574,30 @@ $('#cliList').addEventListener('click', e => { const r = e.target.closest('[data
 // tributos: alíquota do Balanço; sem ela, para CPF sugere a estimativa do carnê-leão (15%)
 // a tributação da cobrança é sempre a do CPF (carnê-leão), independente do regime escolhido no Balanço;
 // a alíquota digitada fica salva em perfil.tribAliq. Sem ela: a do Balanço, se o regime for de pessoa física; senão 15%.
+// IR da pessoa física (carnê-leão), tabela progressiva mensal vigente desde 05/2025, com a redução da Lei 15.270/2025 (a partir de 2026)
+const IR_TAB = [[2428.80, 0, 0], [2826.65, 7.5, 182.16], [3751.05, 15, 394.16], [4664.68, 22.5, 675.49], [Infinity, 27.5, 908.73]];
+function irCPF(renda, livro = 0) {
+  if (!(renda > 0)) return null;
+  const base = Math.max(0, renda - (livro || 0)), [, faixa, ded] = IR_TAB.find(t => base <= t[0]);
+  const bruto = Math.max(0, round2(base * faixa / 100 - ded));
+  const reducao = renda <= 5000 ? bruto : renda <= 7350 ? Math.min(bruto, Math.max(0, round2(978.62 - 0.133145 * renda))) : 0;
+  const ir = round2(bruto - reducao);
+  return {ir, faixa, reducao, aliq: Math.round(ir / renda * 1000) / 10};
+}
+const pctTxt = n => String(n).replace('.', ',') + '%';
+const aliqRenda = (p = S.perfil) => p.faixaIR === 'renda' ? irCPF(parseMoney(p.rendaMensal || ''), parseMoney(p.livroCaixa || '')) : null;
+// alíquota padrão do CPF técnico: a faixa escolhida no Perfil, ou a efetiva calculada pela renda; sem escolha, nenhuma
+const aliqCPF = (p = S.perfil) => p.faixaIR === 'renda' ? aliqRenda(p)?.aliq ?? null : p.faixaIR ? Number(p.faixaIR) : null;
 // CPF técnico: profissional pessoa física, tributado pelo carnê-leão. Sem resposta no Perfil, vale o tipo do documento.
 function ehCPFt(p = S.perfil) { return p.cpfTecnico ? p.cpfTecnico === 'sim' : digits(p.doc).length !== 14; }
 // aplica as regras do CPF técnico ao perfil: Balanço no regime de pessoa física, com a alíquota das cobranças
 function regrasCPF(p) {
   if (!ehCPFt(p)) { if (p.impRegimeK === 'pf') { p.impRegimeK = ''; p.impRegime = ''; } return p; }
-  p.impRegimeK = 'pf'; p.impRegime = REGIMES.pf[0]; p.impAliq = p.tribAliq || p.impAliq && S.perfil.impRegimeK === 'pf' && p.impAliq || '15'; p.tribAliq = p.impAliq; return p;
+  p.impRegimeK = 'pf'; p.impRegime = REGIMES.pf[0];
+  const a = aliqCPF(p); if (a != null) { p.impAliq = String(a).replace('.', ','); p.tribAliq = p.impAliq; } else if (S.perfil.impRegimeK !== 'pf') p.impAliq = ''; return p;
 }
 // CPF técnico: alíquota salva das cobranças (padrão 15%); senão, a do regime do Balanço
-const tribPadrao = () => ehCPFt() ? (S.perfil.tribAliq ? pct(S.perfil.tribAliq) : 15) : pct(S.perfil.impAliq);
+const tribPadrao = () => ehCPFt() ? aliqCPF() ?? (S.perfil.tribAliq ? pct(S.perfil.tribAliq) : '') : pct(S.perfil.impAliq);
 function cobForm(pre = {}) {
   if (!S.perfil.razao) { toast('Preencha seu perfil primeiro.'); location.hash = 'perfil'; return; }
   const opts = [...S.clientes].sort((a, b) => a.nome.localeCompare(b.nome)).map(c => `<option value="${esc(c.id)}"${pre.clienteId === c.id ? ' selected' : ''}>${esc(c.nome)}${c.fixo ? ' (cliente fixo)' : ''}</option>`).join('');
@@ -1586,7 +1618,7 @@ function cobForm(pre = {}) {
     <div class="f c2"><label for="k_venc">1º vencimento <em>*</em></label><input id="k_venc" name="venc" type="date" value="${esc(pre.venc || addMonths(today(), 1))}"></div>
     <div class="f c2"><label for="k_multa">Multa (%)</label><input id="k_multa" name="multa" inputmode="decimal" value="${esc(S.perfil.multa || '')}"></div>
     <div class="f c2"><label for="k_juros">Juros ao mês (%)</label><input id="k_juros" name="juros" inputmode="decimal" value="${esc(S.perfil.juros || '')}"></div>
-    <div class="f c2"><label for="k_trib">${ehCPFt() ? 'Tributos do CPF técnico (%)' : 'Tributos (%)'}</label><input id="k_trib" name="trib" inputmode="decimal" placeholder="0" value="${esc(String(pre.trib ?? tribPadrao()).replace('.', ','))}"><span class="hint">${ehCPFt() ? 'Carnê-leão (IR da pessoa física): tabela progressiva de até 27,5%. A alíquota digitada fica salva.' : 'Alíquota do regime escolhido no Balanço.'}</span></div>
+    <div class="f c2"><label for="k_trib">${ehCPFt() ? 'Tributos do CPF técnico (%)' : 'Tributos (%)'}</label><input id="k_trib" name="trib" inputmode="decimal" placeholder="0" value="${esc(String(pre.trib ?? tribPadrao()).replace('.', ','))}"><span class="hint">${!ehCPFt() ? 'Alíquota do regime escolhido no Balanço.' : aliqRenda() ? `Alíquota efetiva do carnê-leão sobre a sua renda de ${money(parseMoney(S.perfil.rendaMensal))}/mês. Mude no Perfil.` : aliqCPF() != null ? 'Sua faixa de tributação padrão (Perfil). Pode mudar aqui.' : 'Escolha a sua faixa de tributação padrão no Perfil, ou digite a alíquota.'}</span></div>
     <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" name="repassa" id="k_rep"${(pre.repassa ?? S.perfil.tribRepassa) ? ' checked' : ''}> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">O valor dos tributos, calculado sobre o montante informado, é somado à cobrança.</small></span></label></div>
   </div>
   <div class="calc" id="kCalc"></div>
@@ -1627,7 +1659,7 @@ function cobForm(pre = {}) {
     const numero = S.cobrancas.reduce((m, c) => Math.max(m, c.numero || 0), 0) + 1;
     const cob = {id: uid(), numero, tipo: isM() ? 'mensal' : 'parcelado', clienteId: f.cli.value, descricao: f.desc.value.trim(), multa: f.multa.value.trim(), juros: f.juros.value.trim(), fixo: pl.fx || 0, ...(pl.trib.aliq ? {trib: pl.trib} : {}), emissao: today(), criado: new Date().toISOString(), parcelas: gerarParcelas(pl.t, pl.n, f.venc.value, pl.fx)};
     const ta = String(pl.trib.aliq).replace('.', ',');
-    if (ehCPFt() && (S.perfil.tribAliq !== ta || S.perfil.impAliq !== ta) || !!S.perfil.tribRepassa !== pl.trib.repassado) put('perfil', {...S.perfil, ...(ehCPFt() ? {tribAliq: ta, impAliq: ta, impRegimeK: 'pf', impRegime: REGIMES.pf[0]} : {}), tribRepassa: pl.trib.repassado}, true);
+    if (ehCPFt() && aliqCPF() == null && (S.perfil.tribAliq !== ta || S.perfil.impAliq !== ta) || !!S.perfil.tribRepassa !== pl.trib.repassado) put('perfil', {...S.perfil, ...(ehCPFt() ? {tribAliq: ta, impAliq: ta, impRegimeK: 'pf', impRegime: REGIMES.pf[0]} : {}), tribRepassa: pl.trib.repassado}, true);
     const dest = await prepDest(cob, cob.parcelas); // pergunta onde salvar enquanto o clique ainda vale
     const btn = $('#kGo'); if (btn) { btn.disabled = true; btn.textContent = 'Gerando boletos…'; }
     await put('cob', cob, true);
@@ -1642,6 +1674,44 @@ function proxDia(dia) { const t = parseYmd(today()); const d = new Date(t.getFul
 $('#btnNova').addEventListener('click', () => cobForm());
 
 /* ---------- carnê ---------- */
+// tributos em cobrança já lançada: recalcula só as parcelas em aberto (base = valor sem repasse anterior)
+// % de tributo repassado contido no valor da parcela (marcado na parcela; senão, o da cobrança)
+const tribRate = (c, p) => p && p.tribRep != null ? p.tribRep : c.trib?.repassado ? c.trib.aliq : 0;
+function tribPlano(c, a, rep) {
+  const M = mensal(c), semRep = (v, r) => r ? round2(Number(v) / (1 + r / 100)) : Number(v), nr = rep && a > 0 ? a : 0;
+  const ab = c.parcelas.filter(p => !p.pago), baseAb = round2(ab.reduce((t, p) => t + semRep(p.valor, tribRate(c, p)), 0));
+  const novo = p => round2(semRep(p.valor, tribRate(c, p)) * (1 + nr / 100));
+  const brutoAb = round2(ab.reduce((t, p) => t + novo(p), 0));
+  const pagos = c.parcelas.filter(p => p.pago), pagoBase = round2(pagos.reduce((t, p) => t + semRep(p.valor, tribRate(c, p)), 0)), pagoBruto = round2(pagos.reduce((t, p) => t + Number(p.valor), 0));
+  const fx = {valor: c.fixo || ab[0]?.valor || 0, tribRep: c.trib?.repassado ? c.trib.aliq : 0};
+  const base = M ? semRep(fx.valor, fx.tribRep) : round2(pagoBase + baseAb);
+  return {ab, baseAb, brutoAb, novo, nr, fx, M, trib: {aliq: a, repassado: nr > 0, base, valor: round2(base * a / 100), bruto: M ? novo(fx) : round2(pagoBruto + brutoAb)}};
+}
+function showTrib(c) {
+  const a0 = c.trib ? c.trib.aliq : tribPadrao(), r0 = c.trib ? c.trib.repassado : !!S.perfil.tribRepassa;
+  $('#docView').innerHTML = `<div class="card" style="margin-top:16px"><h3 style="margin-top:0">${c.trib ? 'Alterar' : 'Incluir'} tributos nesta cobrança</h3>
+    <div class="grid"><div class="f c2"><label for="t2_aliq">${ehCPFt() ? 'Tributos do CPF técnico (%)' : 'Tributos (%)'}</label><input id="t2_aliq" inputmode="decimal" value="${esc(String(a0 ?? '').replace('.', ','))}"></div>
+    <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" id="t2_rep"${r0 ? ' checked' : ''}> <b>Repassar os tributos ao cliente</b></label></div></div>
+    <div class="hint" id="t2_calc" style="font-size:13.5px;margin-top:8px"></div>
+    <div class="actions" style="margin-top:12px"><button class="btn pri" type="button" data-act="tribOk">Aplicar</button><button class="btn" type="button" data-act="ctrCancel">Cancelar</button></div></div>`;
+  const calc = () => {
+    const a = Math.min(pct($('#t2_aliq').value), 100), P = tribPlano(c, a, $('#t2_rep').checked), T = P.trib, por = P.M ? ' por mês' : '';
+    $('#t2_calc').innerHTML = !a ? 'Informe a alíquota.' : `Tributos estimados (${pctTxt(a)}) sobre ${P.M ? 'a mensalidade de' : 'o montante de'} ${money(T.base)}: <b>${money(T.valor)}</b>${por}. ` +
+      (T.repassado ? `Repassando, as <b>${P.ab.length} parcela${P.ab.length === 1 ? '' : 's'} em aberto</b> passam de ${money(P.baseAb)} para <b>${money(P.brutoAb)}</b>.` : `Sem repasse, as parcelas em aberto ficam em ${money(P.baseAb)}.`) +
+      ` Parcelas já pagas não mudam.${P.ab.some(p => p.emitidoEm) ? ' Os boletos já emitidos das parcelas em aberto devem ser emitidos de novo.' : ''}`;
+  };
+  $('#t2_aliq').addEventListener('input', calc); $('#t2_rep').addEventListener('change', calc); calc();
+}
+async function aplicarTrib(id, a, rep) {
+  const c = S.cobrancas.find(x => x.id === id); if (!c) return; a = Math.min(a || 0, 100);
+  const P = tribPlano(c, a, rep), mud = P.ab.filter(p => P.novo(p) !== Number(p.valor)).length;
+  const nc = {...c, parcelas: c.parcelas.map(p => { if (p.pago) return {...p, tribRep: tribRate(c, p)}; const v = P.novo(p), q = {...p, valor: v, tribRep: P.nr}; if (v !== Number(p.valor)) delete q.atual; return q; })};
+  if (P.M && c.fixo) nc.fixo = P.novo(P.fx);
+  if (a) nc.trib = P.trib; else delete nc.trib;
+  await put('cob', nc);
+  await logEv('cobranca', `Tributos ${a ? `de ${pctTxt(a)} ${P.trib.repassado ? 'repassados ao cliente' : 'não repassados'} (${money(P.trib.valor)}${P.M ? ' por mês' : ''})` : 'removidos'} no carnê nº ${String(c.numero || 1).padStart(4, '0')}: ${mud} parcela${mud === 1 ? '' : 's'} em aberto recalculada${mud === 1 ? '' : 's'}.`, {cobId: c.id, cliId: c.clienteId});
+  openCob(id); toast(mud ? `Tributos aplicados: ${mud} parcela${mud === 1 ? '' : 's'} recalculada${mud === 1 ? '' : 's'}` : 'Tributos registrados');
+}
 function openCob(id, refresh) {
   const c = S.cobrancas.find(x => x.id === id); if (!c) { if (refresh) closeSheet(); return; }
   if (refresh && document.activeElement && $('#overlay').contains(document.activeElement) && document.activeElement.matches('input')) return;
@@ -1656,6 +1726,7 @@ function openCob(id, refresh) {
     <div class="actions" style="margin-bottom:16px">
       <button class="btn pri" type="button" data-act="emitAll"${abertas.length ? '' : ' disabled'}>Emitir ${abertas.length} boleto${abertas.length === 1 ? '' : 's'} em aberto (PDF)</button>
       <button class="btn" type="button" data-act="contrato"${abertas.length ? '' : ' disabled title="Não há parcelas em aberto"'}>Emitir contrato</button>
+      <button class="btn" type="button" data-act="trib"${abertas.length ? '' : ' disabled title="Não há parcelas em aberto"'}>${c.trib ? 'Alterar tributos' : 'Incluir tributos'}</button>
       ${M ? '<button class="btn" type="button" data-act="mais">+ Gerar mais 12 mensalidades</button>' : ''}
       <button class="btn danger" type="button" id="cobDel">Excluir</button>
     </div>
@@ -1762,6 +1833,8 @@ function openCob(id, refresh) {
       showContrato(); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return;
     }
     if (b.dataset.act === 'ctrCancel') { $('#docView').innerHTML = ''; return; }
+    if (b.dataset.act === 'trib') { showTrib(c); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
+    if (b.dataset.act === 'tribOk') return aplicarTrib(c.id, pct($('#t2_aliq').value), $('#t2_rep').checked);
     if (b.dataset.act === 'msg') return copy(mensagem(c, p), 'Mensagem copiada');
     if (b.dataset.act === 'cc') return copy(payloadOf(c, p), 'Pix copia e cola copiado');
     if (b.dataset.act === 'ver') { showDoc(i); $('#docView').scrollIntoView({behavior: 'smooth', block: 'start'}); return; }
@@ -2054,11 +2127,12 @@ function novidadeCPF() {
     <p>Ao lançar uma cobrança, o Lex Pay calcula o imposto sobre o <b>valor inteiro</b> e permite <b>repassá-lo ao cliente</b>. O repasse aparece no boleto, no carnê e ganha cláusula própria no <b>termo de confissão de dívida</b>.</p>
     <p><b>Marque a sua tributação:</b> CPF técnico (profissional pessoa física, imposto de renda pelo carnê-leão) ou CNPJ (empresa).</p>
     <div class="actions" style="margin-top:14px"><button type="button" class="btn pri" data-cpft="sim">CPF técnico (pessoa física)</button><button type="button" class="btn" data-cpft="nao">CNPJ (empresa)</button></div>
-    <p class="hint" style="margin-top:10px">Com CPF técnico, o Balanço passa ao regime de pessoa física e as cobranças usam 15% como estimativa (ajustável; a tabela vai até 27,5%). Você pode mudar depois no Perfil.</p></div>`);
+    <p class="hint" style="margin-top:10px">Com CPF técnico, o Balanço passa ao regime de pessoa física. Em seguida, escolha no Perfil a sua <b>faixa de tributação padrão</b> (isento, 7,5%, 15%, 22,5% ou 27,5%) ou peça o cálculo pela sua renda mensal.</p></div>`);
   document.querySelectorAll('[data-cpft]').forEach(b => b.onclick = async () => {
     try { localStorage.setItem(NK, '1'); } catch {}
     const p = regrasCPF({...S.perfil, cpfTecnico: b.dataset.cpft}); await put('perfil', p, true);
     if (typeof fillPerfil === 'function') fillPerfil(); fillImp(); closeSheet();
+    if (b.dataset.cpft === 'sim' && aliqCPF(p) == null) { location.hash = 'perfil'; setTimeout(() => { $('#p_faixa').scrollIntoView({block: 'center'}); $('#p_faixa').focus(); }, 300); toast('Agora escolha a sua faixa de tributação padrão'); return; }
     toast(b.dataset.cpft === 'sim' ? 'Regras do CPF técnico aplicadas' : 'Tributação pelo regime do Balanço');
   });
   $('#overlay').querySelector('[data-close]').addEventListener('click', () => { try { localStorage.setItem(NK, '1'); } catch {} });
