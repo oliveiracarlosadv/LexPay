@@ -181,6 +181,7 @@ a.lnk{text-decoration:none;display:inline-flex;align-items:center}
 .manual p{margin:8px 0}
 .manual code{background:var(--surface);border-radius:5px;padding:1px 5px;font-size:13px}
 .manual mark{background:#f6e7b4;color:inherit;border-radius:3px}
+@media print{body.ps header,body.ps main>section:not(#v-simulador),body.ps #fSim,body.ps #v-simulador .actions,body.ps #toast,body.ps .noprint{display:none!important}body.ps #v-simulador{display:block!important}body.ps .sp-only{display:block!important}body.ps .rtab tr{break-inside:avoid}}.sp-only{display:none}
 @media print{body.pm header,body.pm main>section:not(#v-manual),body.pm .mtoc,body.pm #mBusca,body.pm #v-manual .head .actions,body.pm #toast{display:none!important}body.pm #v-manual{display:block!important}body.pm .manual details{break-inside:avoid;border:0;padding:0}}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chips span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -403,10 +404,12 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <div class="f c2"><label for="s_modo">Cálculo dos juros</label><select id="s_modo" name="modo"><option value="price">Compostos (Tabela Price, parcelas iguais)</option><option value="simples">Simples (sobre o valor inicial)</option></select></div>
       <div class="f c2"><label for="s_trib">Tributação (%)</label><input id="s_trib" name="trib" inputmode="decimal"><span class="hint" id="s_tribHint"></span></div>
       <div class="f c2"><label for="s_venc">1º vencimento (opcional)</label><input id="s_venc" name="venc" type="date"></div>
+      <div class="f c2"><label for="s_cli">Cliente (para a proposta)</label><input id="s_cli" name="cli" list="s_clis" placeholder="Opcional: escolha ou digite o nome"><datalist id="s_clis"></datalist></div>
+      <div class="f c2"><label for="s_obj">Serviço (objeto da proposta)</label><input id="s_obj" name="obj" placeholder="Ex.: ação de cobrança, inventário, assessoria mensal"></div>
       <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" name="repassa" id="s_rep"> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">Somados ao valor das parcelas.</small></span></label></div>
     </div></form>
     <div class="stats s6" id="sStats"></div>
-    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="sCriar" type="button">Criar cobrança com esta simulação</button><button class="btn" id="sCopiar" type="button">Copiar resumo</button><button class="btn" id="sLimpar" type="button">Limpar</button></div>
+    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="sCriar" type="button">Criar cobrança com esta simulação</button><button class="btn" id="sProp" type="button">Transformar em proposta (Word)</button><button class="btn" id="sPrint" type="button">Imprimir</button><button class="btn" id="sCsv" type="button">Exportar simulação (Excel / CSV)</button><button class="btn" id="sCopiar" type="button">Copiar resumo</button><button class="btn" id="sLimpar" type="button">Limpar</button></div>
     <div id="sBody"></div>
   </section>
 
@@ -716,7 +719,10 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li>Veja a parcela, o total a cobrar, os juros, os tributos e o <b>líquido para você</b>.</li>
 <li>O quadro <b>Tributos na precificação</b> mostra os mesmos tributos da aba Tributação (IRPF/IRPJ, INSS, ISS, CBS + IBS), no total e por parcela, e quanto cobrar para receber o valor desejado líquido de tributos.</li>
 <li>A <b>Comparação rápida</b> mostra outras quantidades de parcelas; clique numa linha para usar.</li>
-<li><b>Criar cobrança com esta simulação</b> abre a Nova cobrança já preenchida (escolha o cliente). <b>Copiar resumo</b> copia o texto da proposta.</li></ol></details>
+<li>Com <b>Repassar os tributos ao cliente</b> marcado, o quadro <b>O que o cliente pode reaproveitar</b> estima o crédito de CBS + IBS (empresa no regime regular), a dedução no Lucro Real (até 34%) e a dedução de pessoa física em ação judicial.</li>
+<li><b>Transformar em proposta (Word)</b> gera a proposta de honorários editável (.docx) com timbre, condições, tributos, tabela de parcelas e assinaturas. Informe o <b>cliente</b> e o <b>serviço</b>.</li>
+<li><b>Imprimir</b> imprime a simulação; <b>Exportar simulação (Excel / CSV)</b> salva parâmetros, resumo, tributos, créditos e parcelas.</li>
+<li><b>Criar cobrança com esta simulação</b> abre a Nova cobrança já preenchida (com o cliente, se cadastrado). <b>Copiar resumo</b> copia o texto.</li></ol></details>
 <details id="m-tributacao"><summary>17. Aba Tributação: CBS + IBS, IRPF/IRPJ, INSS e ISS</summary>
 <p>A aba <b>Tributação</b> mostra os tributos <b>por cliente</b>, conforme o Perfil. As alíquotas definidas aqui valem nas novas cobranças e no Balanço.</p>
 <ol>
@@ -828,7 +834,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.21 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.22 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -936,7 +942,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.21';
+const APP_VER = '1.22';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1361,6 +1367,41 @@ function zipBlob(files, type) {
     out.push(h, nm, b); dir.push(c, nm); pos += h.length + nm.length + b.length; dirLen += c.length + nm.length;
   }
   return new Blob([...out, ...dir, le([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [dirLen, 4], [pos, 4], [0, 2])], {type});
+}
+// proposta de honorários editável, a partir do Simulador
+function propostaTexto(v, r) {
+  const pf = S.perfil, C = simCreditos(r), u = r.linhas.at(-1), dif = Math.abs(u.parc - r.pmt) >= .01, f = x => round2(x * r.fat);
+  const pag = v.n === 1 ? `em parcela única de **${money(r.cobrado)}**` : `em **${v.n} parcelas** ${dif ? `de ${money(f(r.pmt))}, sendo a última de ${money(f(u.parc))}` : `iguais e mensais de **${money(f(r.pmt))}**`}`;
+  const P = [
+    v.obj ? `Apresentamos a nossa proposta de honorários advocatícios referente a **${v.obj}**.` : 'Apresentamos a nossa proposta de honorários advocatícios.',
+    `**1. Honorários.** Pelos serviços, os honorários são de **${money(v.pv)}** (${extenso(v.pv)}).`,
+    `**2. Forma de pagamento.** O pagamento será feito ${pag}${v.venc ? `, com o primeiro vencimento em ${br(r.linhas[0].venc)} e os demais no mesmo dia dos meses seguintes` : ', com vencimentos mensais a combinar'}. Cada parcela é paga por boleto de cobrança via Pix.`,
+    ...(v.i ? [`**3. Parcelamento.** O parcelamento inclui juros de ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'juros simples' : 'Tabela Price'}), que somam ${money(r.juros)}.`] : []),
+    ...(r.fat > 1 ? [`**${v.i ? 4 : 3}. Tributos.** Aos valores acima acrescentam-se os tributos incidentes sobre os honorários, de ${pctTxt(v.a)} (${money(round2(r.cobrado - r.total))}), já incluídos nas parcelas. O total da proposta é de **${money(r.cobrado)}**. Se o CONTRATANTE for empresa, poderá aproveitar o crédito de CBS + IBS destacado na nota (estimado em ${money(C.credCbs)}) e, no Lucro Real, deduzir os honorários como despesa; confirme com o seu contador.`] : [`**${v.i ? 4 : 3}. Total.** O total da proposta é de **${money(r.cobrado)}**.`]),
+    `**${(v.i ? 4 : 3) + 1}. Validade.** Esta proposta vale por 15 dias. Aceita, será formalizada em contrato de honorários.`];
+  return {P, f, local: `${pf.cidade || ''}${pf.cidade ? ', ' : ''}${dataExt(today())}.`};
+}
+async function propostaDocx(v, r) {
+  const pf = S.perfil, X = propostaTexto(v, r), W = 9638;
+  const x = s => String(s ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const run = (s, b, z) => s ? `<w:r>${b || z ? `<w:rPr>${b ? '<w:b/>' : ''}${z ? `<w:sz w:val="${z}"/><w:szCs w:val="${z}"/>` : ''}</w:rPr>` : ''}<w:t xml:space="preserve">${x(s)}</w:t></w:r>` : '';
+  const P = (s, o = {}) => `<w:p><w:pPr>${o.top ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="1" w:color="000000"/></w:pBdr>' : ''}${o.bot ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="1" w:color="A8832F"/></w:pBdr>' : ''}<w:spacing w:before="${o.bf || 0}" w:after="${o.sp ?? 120}"/>${o.al ? `<w:jc w:val="${o.al}"/>` : ''}</w:pPr>${String(s).split('**').map((q, k) => run(q, k % 2 || o.b, o.z)).join('')}</w:p>`;
+  const cel = (w, inner, fill) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:tcBorders><w:bottom w:val="single" w:sz="4" w:space="0" w:color="BFB8A3"/></w:tcBorders>${fill ? '<w:shd w:val="clear" w:color="auto" w:fill="F6F1E3"/>' : ''}</w:tcPr>${inner}</w:tc>`;
+  const ws = [2400, 3600, 3638], al = ['left', 'center', 'right'];
+  const linha = (vals, h) => `<w:tr><w:trPr><w:cantSplit/>${h ? '<w:tblHeader/>' : ''}</w:trPr>${vals.map((t, k) => cel(ws[k], P(t, {sp: 0, al: al[k], b: h, z: 22}), h)).join('')}</w:tr>`;
+  const tabela = `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${linha(['Parcela', 'Vencimento', 'Valor'], 1)}${r.linhas.map(l => linha([`${l.k}/${v.n}`, l.venc ? br(l.venc) : 'a combinar', money(X.f(l.parc))])).join('')}${linha(['Total', '', money(r.cobrado)], 1)}</w:tbl>`;
+  const timbre = P(`**${pf.razao || ''}**`, {sp: 0, al: 'center', z: 26}) + P([pf.responsavel && pf.responsavel !== pf.razao ? pf.responsavel : '', consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '), {sp: 0, al: 'center', z: 18}) + P([endOf(pf), pf.telefone, pf.email].filter(Boolean).join(' · '), {sp: 200, al: 'center', z: 18, bot: 1});
+  const corpo = timbre + P('**PROPOSTA DE HONORÁRIOS ADVOCATÍCIOS**', {al: 'center', sp: 240, z: 28, bf: 120}) + P(`**Cliente:** ${v.cli}`) + X.P.map(t => P(t, {al: 'both'})).join('') + tabela
+    + P(X.local, {al: 'right', bf: 360, sp: 720}) + P(`**${pf.razao || ''}**`, {al: 'center', top: 1, sp: 0}) + P([consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '), {al: 'center', sp: 480})
+    + P('De acordo:', {sp: 600}) + P(`**${v.cli}**`, {al: 'center', top: 1, sp: 0});
+  const X0 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', F = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>';
+  return zipBlob([
+    ['[Content_Types].xml', `${X0}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+    ['_rels/.rels', `${X0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/_rels/document.xml.rels', `${X0}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${REL}/styles" Target="styles.xml"/></Relationships>`],
+    ['word/styles.xml', `${X0}<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr>${F}<w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="pt-BR"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`],
+    ['word/document.xml', `${X0}<w:document ${NS}><w:body>${corpo}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="454" w:footer="454" w:gutter="0"/></w:sectPr></w:body></w:document>`]
+  ], DOCX);
 }
 // termo editável (Word, Google Docs, LibreOffice): Times New Roman 12, justificado, A4
 async function termoDocx(cob, t) {
@@ -2266,9 +2307,14 @@ function simCalc(pv, n, i, modo, a, rep, venc) {
   const fat = rep && a > 0 ? 1 + a / 100 : 1, cobrado = round2(total * fat);
   return {linhas, pmt, total, juros, trib, cobrado, parcCli: round2(pmt * fat), liq: round2(cobrado - trib), fat, ef: pv ? round2((cobrado / pv - 1) * 100) : 0};
 }
-function simLer() { const f = $('#fSim').elements; return {pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value}; }
+function simCreditos(r) {
+  const L = tribLinhas(), cbs = (L.find(l => l.k === 'cbs') || {}).aliq || 0, rep = round2(r.cobrado - r.total), ir = IR_TAB.at(-1)[1];
+  return {rep, cbs, credCbs: round2(r.total * cbs / 100), dedPJ: round2(r.cobrado * .34), dedRep: round2(rep * .34), dedPF: round2(r.cobrado * ir / 100), ir};
+}
+function simLer() { const f = $('#fSim').elements; return {cli: f.cli.value.trim(), obj: f.obj.value.trim(), pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value}; }
 function renderSim() {
   const f = $('#fSim').elements; if (!f.trib.dataset.ok) { f.trib.value = String(tribTotal() || '').replace('.', ','); f.trib.dataset.ok = 1; f.repassa.checked = !!S.perfil.tribRepassa; }
+  $('#s_clis').innerHTML = S.clientes.map(c => `<option value="${esc(c.nome)}">`).join('');
   $('#s_tribHint').textContent = tribComp().length ? tribComp().join(' + ') + ' (aba Tributação)' : 'Defina na aba Tributação';
   const v = simLer();
   if (!(v.pv > 0) || !(v.n >= 1) || v.n > 120) { $('#sStats').innerHTML = ''; $('#sBody').innerHTML = '<div class="empty">Informe o valor dos honorários e o nº de parcelas (1 a 120).</div>'; $('#sCriar').disabled = $('#sCopiar').disabled = true; return; }
@@ -2287,7 +2333,15 @@ function renderSim() {
     ${TL.map(l => `<tr><td><b>${esc(l.nome)}</b>${l.soma ? '' : '<span class="adj">não somado</span>'}</td><td class="num">${l.aliq || l.soma ? pctTxt(l.aliq) : '—'}</td><td class="num">${l.aliq || l.soma ? money(round2(base * l.aliq / 100)) : (/DAS/.test(l.nota) ? 'no DAS' : '—')}</td><td class="num">${l.aliq || l.soma ? money(round2(r.pmt * l.aliq / 100)) : '—'}</td><td class="hint" style="font-size:12px">${esc(l.nota)}</td></tr>`).join('')}
     <tr><td><b>Total de tributos</b></td><td class="num"><b>${pctTxt(tribTotal())}</b></td><td class="num"><b>${money(round2(base * tribTotal() / 100))}</b></td><td class="num"><b>${money(round2(r.pmt * tribTotal() / 100))}</b></td><td class="hint" style="font-size:12px">${r.fat > 1 ? 'Repassados: somados às parcelas do cliente.' : 'Não repassados: saem do que você recebe.'}</td></tr></tbody></table></div>
     <h3>Para precificar</h3><p style="margin-top:0">Para receber <b>${money(v.pv)}</b> líquidos de tributos${v.i ? ', sem contar os juros,' : ''} você precisaria cobrar <b>${money(round2(v.pv / (1 - Math.min(tribTotal(), 99) / 100)))}</b> (os tributos incidem sobre tudo o que você recebe). ${r.fat > 1 ? `Com o repasse de ${pctTxt(v.a)}, o cliente paga ${money(r.cobrado)} e os tributos estimados sobre esse total ficam em ${money(round2(r.cobrado * tribTotal() / 100))}.` : ''}</p>`;
-  $('#sBody').innerHTML = tribTab + `<h3>Parcelas</h3><div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Nº</th>${v.venc ? '<th>Vencimento</th>' : ''}<th class="num">Parcela${r.fat > 1 ? ' (com tributos)' : ''}</th><th class="num">Juros</th><th class="num">Amortização</th><th class="num">Saldo dos honorários</th></tr></thead><tbody>
+  const C = simCreditos(r), cred = r.fat > 1 ? `<h3>O que o cliente pode reaproveitar dos tributos repassados</h3><p class="hint" style="margin-top:0">O cliente paga ${money(C.rep)} de tributos repassados (${pctTxt(v.a)}). Conforme a situação dele, parte disso volta como crédito ou dedução. Estimativas: confirme com o contador do cliente.</p>
+    <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Situação do cliente</th><th>Como reaproveita</th><th class="num">Valor estimado</th></tr></thead><tbody>
+    <tr><td><b>Empresa no regime regular da CBS/IBS</b></td><td>Crédito da CBS + IBS destacados na nota (${pctTxt(C.cbs)} sobre ${money(r.total)}), abatido dos tributos que a empresa paga. Em 2026 é fase de teste; o crédito pleno vale a partir de 2027.</td><td class="num"><b>${money(C.credCbs)}</b></td></tr>
+    <tr><td><b>Empresa no Lucro Real</b></td><td>Os honorários, inclusive os tributos repassados, são despesa dedutível: reduzem o IRPJ e a CSLL (até 34%). Só da parte repassada: ${money(C.dedRep)}.</td><td class="num"><b>até ${money(C.dedPJ)}</b></td></tr>
+    <tr><td><b>Empresa no Simples ou no Lucro Presumido</b></td><td>Não deduz a despesa. Pode ter crédito de CBS/IBS a partir de 2027 se a nota destacar esses tributos.</td><td class="num">—</td></tr>
+    <tr><td><b>Pessoa física</b></td><td>Honorários pagos em ação judicial que gerou rendimento tributável podem ser deduzidos desse rendimento na declaração do IR (sem reembolso). Nos demais casos, não há dedução.</td><td class="num">até ${money(C.dedPF)}<br><small class="hint">a ${pctTxt(C.ir)}</small></td></tr>
+    </tbody></table></div>` : '';
+  const prm = `<div class="sp-only"><p><b>${esc(S.perfil.razao || '')}</b> · Simulação de honorários · ${br(today())}${v.cli ? ` · Cliente: ${esc(v.cli)}` : ''}</p><p>${esc(v.obj || 'Honorários advocatícios')}: ${money(v.pv)} em ${v.n}× · juros ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'simples' : 'Price'}) · tributação ${pctTxt(v.a)}${r.fat > 1 ? ' repassada ao cliente' : ''}</p></div>`;
+  $('#sBody').innerHTML = prm + tribTab + cred + `<h3>Parcelas</h3><div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Nº</th>${v.venc ? '<th>Vencimento</th>' : ''}<th class="num">Parcela${r.fat > 1 ? ' (com tributos)' : ''}</th><th class="num">Juros</th><th class="num">Amortização</th><th class="num">Saldo dos honorários</th></tr></thead><tbody>
     ${r.linhas.map(l => `<tr><td>${l.k}/${v.n}</td>${v.venc ? `<td>${br(l.venc)}</td>` : ''}<td class="num"><b>${money(round2(l.parc * r.fat))}</b></td><td class="num">${money(l.jur)}</td><td class="num">${money(l.amort)}</td><td class="num">${money(l.saldo)}</td></tr>`).join('')}</tbody></table></div>
     <h3>Comparação rápida</h3><p class="hint" style="margin-top:0">Mesmo valor, juros e tributação, com outros números de parcelas. Clique numa linha para usar.</p>
     <div style="overflow-x:auto"><table class="rtab clk"><thead><tr><th>Parcelas</th><th class="num">Valor da parcela</th><th class="num">Total a cobrar</th><th class="num">Juros</th><th class="num">Tributos</th><th class="num">Líquido</th></tr></thead><tbody>
@@ -2303,9 +2357,33 @@ $('#sCopiar').addEventListener('click', () => {
   const v = simLer(), r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc);
   copy([`Simulação de honorários: ${money(v.pv)}`, `${v.n}× de ${money(r.parcCli)}${v.i ? ` (juros de ${pctTxt(v.i)} ao mês, ${v.modo === 'simples' ? 'simples' : 'Tabela Price'})` : ' sem juros'}`, r.fat > 1 ? `Inclui tributos de ${pctTxt(v.a)} repassados` : '', `Total: ${money(r.cobrado)}`, v.venc ? `1º vencimento: ${br(r.linhas[0].venc)}` : ''].filter(Boolean).join('\n'), 'Resumo copiado');
 });
+$('#sPrint').addEventListener('click', () => { document.body.classList.add('ps'); setTimeout(() => { window.print(); document.body.classList.remove('ps'); }, 50); });
+$('#sCsv').addEventListener('click', async () => {
+  const v = simLer(), r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc), C = simCreditos(r), L = tribLinhas(), n2 = x => Number(x).toFixed(2).replace('.', ',');
+  const rows = [['SIMULAÇÃO DE HONORÁRIOS - ' + (S.perfil.razao || 'Lex Pay')], ['Gerada em', br(today())], ['Cliente', v.cli], ['Serviço', v.obj || 'Honorários advocatícios'], ['Tributação do prestador', tribRegimeNome()],
+    [], ['PARÂMETROS'], ['Honorários (R$)', n2(v.pv)], ['Nº de parcelas', v.n], ['Juros por parcela (% ao mês)', n2(v.i)], ['Cálculo dos juros', v.modo === 'simples' ? 'Simples' : 'Compostos (Tabela Price)'], ['Tributação (%)', n2(v.a)], ['Tributos repassados ao cliente', v.rep ? 'Sim' : 'Não'], ['1º vencimento', v.venc ? br(r.linhas[0].venc) : ''],
+    [], ['RESUMO'], ['Valor da parcela (R$)', n2(r.parcCli)], ['Total a cobrar do cliente (R$)', n2(r.cobrado)], ['Juros (R$)', n2(r.juros)], ['Tributos (R$)', n2(r.trib)], ['Líquido para você (R$)', n2(r.liq)],
+    [], ['TRIBUTOS NA PRECIFICAÇÃO (sobre ' + n2(r.total) + ')'], ['Tributo', 'Alíquota (%)', 'Somado no total', 'No total (R$)', 'Por parcela (R$)', 'Observação'],
+    ...L.map(l => [l.nome, n2(l.aliq), l.soma ? 'Sim' : 'Não', n2(r.total * l.aliq / 100), n2(r.pmt * l.aliq / 100), l.nota]),
+    ['Total', n2(tribTotal()), '', n2(r.total * tribTotal() / 100), n2(r.pmt * tribTotal() / 100), ''],
+    ...(r.fat > 1 ? [[], ['O QUE O CLIENTE PODE REAPROVEITAR (estimativa)'], ['Tributos repassados pagos pelo cliente (R$)', n2(C.rep)], ['Empresa no regime regular: crédito de CBS + IBS (R$)', n2(C.credCbs)], ['Empresa no Lucro Real: redução de IRPJ/CSLL até 34% (R$)', n2(C.dedPJ)], ['Pessoa física (honorários de ação judicial com rendimento tributável): até (R$)', n2(C.dedPF)]] : []),
+    [], ['PARCELAS'], ['Nº', 'Vencimento', 'Parcela (R$)', 'Juros (R$)', 'Amortização (R$)', 'Saldo dos honorários (R$)'],
+    ...r.linhas.map(l => [`${l.k}/${v.n}`, l.venc ? br(l.venc) : '', n2(l.parc * r.fat), n2(l.jur), n2(l.amort), n2(l.saldo)]),
+    [], ['Simulação interna, sem valor de proposta. Tributos estimados: confirme com seu contador.']];
+  const nome = `Simulacao de honorarios${v.cli ? ' - ' + safeName(v.cli, 50) : ''} ${br(today()).replace(/\//g, '-')}.csv`;
+  if (await saveBlob(nome, csv(rows), 'text/csv')) { await logEv('relatorio', `Simulação de honorários exportada (${money(v.pv)} em ${v.n}×)`); toast('Planilha salva (abre no Excel)'); }
+});
+$('#sProp').addEventListener('click', async () => {
+  const v = simLer(); if (!v.cli) { toast('Informe o cliente da proposta.'); $('#s_cli').focus(); return; }
+  const r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc), name = `Proposta de honorarios - ${safeName(v.cli, 60)} ${br(today()).replace(/\//g, '-')}.docx`;
+  const dest = await prepOne(name, 'Documento do Word', {[DOCX]: ['.docx']}); if (!dest) return;
+  let where; try { where = await saveOne(dest, name, await propostaDocx(v, r), ['Propostas', v.cli], true); } catch { toast('Não foi possível salvar a proposta. Feche o arquivo se ele estiver aberto e tente de novo.'); return; }
+  if (!where) return; await logEv('relatorio', `Proposta de honorários para ${v.cli} (${money(r.cobrado)} em ${v.n}×) gerada`); toast(`Proposta salva em ${where} (abre no Word)`);
+});
 $('#sCriar').addEventListener('click', () => {
   const v = simLer(), r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc), br2 = x => x.toFixed(2).replace('.', ',');
-  cobForm({tipo: 'parcelado', descricao: 'Honorários advocatícios', total: br2(r.total), n: v.n, fixo: v.n > 1 ? br2(r.pmt) : '', venc: v.venc || addMonths(today(), 1), trib: String(v.a).replace('.', ','), repassa: v.rep});
+  const cl = S.clientes.find(c => c.nome.trim().toLowerCase() === v.cli.toLowerCase());
+  cobForm({...(cl ? {clienteId: cl.id} : {}), tipo: 'parcelado', descricao: v.obj || 'Honorários advocatícios', total: br2(r.total), n: v.n, fixo: v.n > 1 ? br2(r.pmt) : '', venc: v.venc || addMonths(today(), 1), trib: String(v.a).replace('.', ','), repassa: v.rep});
   toast('Confira o cliente e a descrição e gere os boletos');
 });
 $('#tCsv').addEventListener('click', async () => {
