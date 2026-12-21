@@ -455,7 +455,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
           <div class="f c3"><div class="pagobox" id="p_catInfo" style="font-size:13.5px;margin:0" hidden></div></div>
           <div class="f"><span class="lbl" style="font-weight:600">Tributos padrão</span><span class="hint" style="display:block;margin:2px 0 6px">Marque os tributos que entram por padrão e a alíquota de cada um. Valem na Nova cobrança, no Simulador, na Tributação e no Balanço (dá para mudar em cada cobrança).</span>
             <div id="pTribPad" class="tbgrid"></div><div class="actions" style="margin:6px 0 0"><span class="hint" id="pTribTot"></span><button class="btn sm" type="button" id="pTribReset">Voltar às alíquotas sugeridas</button></div></div>
-          <div class="f" data-cpf><label for="p_faixa">Faixa de tributação padrão <em>*</em></label><select id="p_faixa" name="faixaIR"><option value="">Escolha a sua faixa…</option><option value="0">Isento: até R$ 2.428,80 por mês</option><option value="7.5">7,5%: de R$ 2.428,81 a R$ 2.826,65</option><option value="15">15%: de R$ 2.826,66 a R$ 3.751,05</option><option value="22.5">22,5%: de R$ 3.751,06 a R$ 4.664,68</option><option value="27.5">27,5%: acima de R$ 4.664,68</option><option value="renda">Calcular a alíquota efetiva pela minha renda mensal</option></select><span class="hint">Tabela mensal do IR (carnê-leão). Entra nos tributos das cobranças junto com INSS e ISS (veja a aba Tributação).</span></div>
+          <div class="f" data-cpf><label for="p_faixa">Faixa de tributação padrão (opcional)</label><select id="p_faixa" name="faixaIR"><option value="">Sem faixa: informo as alíquotas à mão</option><option value="0">Isento: até R$ 2.428,80 por mês</option><option value="7.5">7,5%: de R$ 2.428,81 a R$ 2.826,65</option><option value="15">15%: de R$ 2.826,66 a R$ 3.751,05</option><option value="22.5">22,5%: de R$ 3.751,06 a R$ 4.664,68</option><option value="27.5">27,5%: acima de R$ 4.664,68</option><option value="renda">Calcular a alíquota efetiva pela minha renda mensal</option></select><span class="hint"><b>Atenção:</b> a faixa escolhida entra na geração de cobranças, boletos, termo, Simulador e Balanço. Se a sua tributação não segue a tabela (ex.: alíquota fixa), deixe sem faixa e informe as alíquotas em <b>Tributos padrão</b>, logo acima.</span></div>
           <div class="f c3" data-cpf><label for="p_renda">Renda mensal média (R$)</label><input id="p_renda" name="rendaMensal" inputmode="decimal" placeholder="Ex.: 10.000,00"><span class="hint">Tudo o que recebe como pessoa física por mês. Usada no IRPF (cálculo pela renda) e no teto do INSS.</span></div>
           <div class="f c3" data-cpf data-renda><label for="p_livro">Despesas do livro-caixa por mês (R$)</label><input id="p_livro" name="livroCaixa" inputmode="decimal" placeholder="0,00"><span class="hint">Opcional: despesas dedutíveis (aluguel, internet...).</span></div>
           <div class="f" data-cpf><div class="hint" id="p_irCalc" style="font-size:13.5px"></div></div>
@@ -588,7 +588,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <li><b>Tributação:</b> marque <b>CPF técnico</b> (profissional pessoa física, imposto de renda pelo carnê-leão) ou <b>CNPJ</b> (empresa). Com CPF técnico, escolha a <b>faixa de tributação padrão</b> do IR:
   <ul><li>Isento (até R$ 2.428,80 por mês), 7,5%, 15%, 22,5% ou 27,5% (acima de R$ 4.664,68), pela tabela mensal do IR; ou</li>
   <li><b>Calcular a alíquota efetiva pela minha renda mensal:</b> informe a <b>renda mensal média</b> e, se quiser, as <b>despesas do livro-caixa</b>. O Lex Pay aplica a tabela progressiva, com a redução da Lei 15.270/2025. Exemplo: renda de R$ 10.000,00 → IR de R$ 1.841,27 → 18,4%.</li></ul>
-  A renda mensal também é usada para limitar o INSS ao teto. Sem faixa escolhida, o Perfil não é salvo. Há três opções de tributação: <b>CPF técnico</b> (profissional liberal com registro no conselho, pessoa física), <b>CPF</b> (pessoa física autônoma, sem profissão regulamentada) e <b>CNPJ</b>. Escolha também a <b>categoria profissional</b> (advogado, contador, médico, engenheiro, psicólogo etc.): o Perfil mostra as regras da sua profissão (ISS fixo, anexo do Simples, fator R e a redução de 30% ou 60% na CBS + IBS) e a aba Tributação passa a usá-las. Com <b>CNPJ</b>, o Perfil pede os <b>dados da empresa</b>: o <b>regime tributário</b> (Simples Nacional Anexo III, IV ou V, Lucro Presumido ou outro), a <b>receita bruta dos últimos 12 meses</b> (o Lex Pay calcula a alíquota efetiva do DAS pela tabela do Simples), o <b>ISS do município</b> (no Presumido) e os sócios ficam na aba <b>Sócios</b>.</li>
+  A renda mensal também é usada para limitar o INSS ao teto. A faixa é opcional: sem ela, informe as alíquotas à mão em <b>Tributos padrão</b>. Há três opções de tributação: <b>CPF técnico</b> (profissional liberal com registro no conselho, pessoa física), <b>CPF</b> (pessoa física autônoma, sem profissão regulamentada) e <b>CNPJ</b>. Escolha também a <b>categoria profissional</b> (advogado, contador, médico, engenheiro, psicólogo etc.): o Perfil mostra as regras da sua profissão (ISS fixo, anexo do Simples, fator R e a redução de 30% ou 60% na CBS + IBS) e a aba Tributação passa a usá-las. Com <b>CNPJ</b>, o Perfil pede os <b>dados da empresa</b>: o <b>regime tributário</b> (Simples Nacional Anexo III, IV ou V, Lucro Presumido ou outro), a <b>receita bruta dos últimos 12 meses</b> (o Lex Pay calcula a alíquota efetiva do DAS pela tabela do Simples), o <b>ISS do município</b> (no Presumido) e os sócios ficam na aba <b>Sócios</b>.</li>
 <li><b>Logo:</b> clique em <b>Enviar logo</b> (PNG ou JPG). Ele aparece no boleto, no recibo e no papel timbrado do contrato.</li>
 <li><b>Pix:</b> escolha o <b>tipo da chave</b> (CPF, CNPJ, telefone, e-mail ou aleatória) e digite a <b>chave Pix</b> exatamente como está cadastrada no banco. Confira o tipo: um CPF marcado como “Telefone” gera uma chave errada.</li>
 <li><b>Endereço do escritório:</b> a <b>cidade</b> é obrigatória, porque entra no QR Code Pix.</li>
@@ -874,7 +874,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.46 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.47 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -993,7 +993,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.46';
+const APP_VER = '1.47';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1819,7 +1819,7 @@ function renderIR() {
   { const box = $('#p_catInfo'), h = profInfo({cpfTecnico: f.elements.cpfTecnico.value, categoria: f.elements.categoria.value}); box.innerHTML = h; box.hidden = !h; }
   f.querySelectorAll('[data-cpf]').forEach(e => e.hidden = !cpf || e.hasAttribute('data-renda') && fx !== 'renda');
   const r = irCPF(parseMoney(f.elements.rendaMensal.value), parseMoney(f.elements.livroCaixa.value));
-  $('#p_irCalc').innerHTML = !fx ? 'Escolha a faixa de tributação padrão: sem ela, o Lex Pay não sugere tributos nas cobranças.'
+  $('#p_irCalc').innerHTML = !fx ? 'Sem faixa: o IR não é calculado pela tabela. Informe as alíquotas à mão em <b>Tributos padrão</b> (elas entram nas cobranças, boletos, termo e Balanço).'
     : fx !== 'renda' ? `IRPF de <b>${pctTxt(Number(fx))}</b>. INSS, ISS e CBS + IBS ficam na aba Tributação.`
     : !r ? 'Informe a renda mensal média para o Lex Pay calcular a alíquota efetiva pela tabela progressiva do IR.'
     : `IR estimado: <b>${money(r.ir)} por mês</b> (faixa de ${pctTxt(r.faixa)}). <b>Alíquota efetiva do IRPF: ${pctTxt(r.aliq)}</b>. INSS, ISS e CBS + IBS ficam na aba Tributação.${r.reducao ? ` Já considera a redução de ${money(r.reducao)} da Lei 15.270/2025.` : ''}`;
@@ -1836,7 +1836,6 @@ $('#fPerfil').addEventListener('submit', async e => {
   if (!p.razao || !p.responsavel) { ok = false; toast('Preencha razão social e responsável.'); }
   else if (p.qrModo === 'auto' && !p.cidade) { ok = false; toast('Informe a cidade: ela entra no QR Code Pix.'); }
   else if (p.qrModo === 'imagem' && !p.qrImg) { ok = false; toast('Envie a imagem do QR Code ou escolha o QR automático.'); }
-  if (ok && ['sim', 'cpf'].includes(p.cpfTecnico) && !p.faixaIR) { ok = false; toast('Escolha a faixa de tributação padrão da pessoa física.'); $('#p_faixa').focus(); }
   if (ok && p.cpfTecnico === 'nao' && !p.impRegimeK) { ok = false; toast('Escolha o regime tributário da empresa.'); $('#p_reg').focus(); }
   if (ok && p.cpfTecnico === 'nao' && (/^simples/.test(p.impRegimeK) || p.impRegimeK === 'outro') && !(pct(p.impAliq) > 0)) { ok = false; toast('Informe a receita dos últimos 12 meses ou a alíquota efetiva.'); $('#p_rbt').focus(); }
   if (!ok) return;
@@ -1953,7 +1952,7 @@ function tribLinhas(p = S.perfil) {
   const cbsNota = 'Reforma tributária: em 2026 é fase de teste (CBS 0,9% + IBS 0,1% destacados na nota, com dispensa de recolhimento para quem cumpre as obrigações acessórias). A partir de 2027 a CBS passa a valer integralmente; ' + (red === 'r60' ? 'serviços de saúde (a sua categoria) têm redução de 60%.' : red === 'r30' ? 'a sua profissão regulamentada tem redução de 30%.' : pr ? 'a sua categoria não tem redução.' : 'profissões regulamentadas têm redução de 30% e serviços de saúde, de 60% (informe a categoria no Perfil).');
   if (ehCPFt(p)) {
     const renda = parseMoney(p.rendaMensal || ''), teto = parseMoney(cfg.teto), ir = aliqCPF(p), inss = pct(cfg.inss), inssEf = renda > 0 && teto > 0 && renda > teto ? r2p(inss * teto / renda) : inss;
-    L.push({k: 'ir', nome: 'IRPF (carnê-leão)', aliq: ir ?? 0, soma: true, nota: ir == null ? 'Escolha a faixa de tributação padrão no Perfil.' : p.faixaIR === 'renda' ? `Alíquota efetiva pela tabela progressiva sobre a renda de ${money(renda)}/mês.` : 'Faixa de tributação padrão escolhida no Perfil.'});
+    L.push({k: 'ir', nome: 'IRPF (carnê-leão)', aliq: ir ?? 0, soma: true, nota: ir == null ? 'Sem faixa no Perfil: informe a alíquota à mão em Tributos padrão (Perfil).' : p.faixaIR === 'renda' ? `Alíquota efetiva pela tabela progressiva sobre a renda de ${money(renda)}/mês.` : 'Faixa de tributação padrão escolhida no Perfil.'});
     L.push({k: 'inss', nome: 'INSS (contribuinte individual)', aliq: inssEf, soma: true, edit: 'inss', nota: `${pctTxt(inss)} sobre a remuneração, limitado ao teto de ${money(teto)}${inssEf !== inss ? ` (com a sua renda, ${pctTxt(inssEf)} efetivo)` : ''}. Se o cliente for empresa, ela retém 11% e o restante é compensado.`, extra: 'teto'});
     L.push({k: 'iss', nome: 'ISS', aliq: pct(cfg.iss), soma: true, edit: 'iss', nota: 'Autônomo costuma pagar ISS fixo anual ao município. Informe a % só se o seu município cobra sobre o valor do serviço.'});
     L.push({k: 'cbs', nome: 'CBS + IBS', aliq: cbsIbs, soma: !!cfg.somaCbs, edit: 'cbs', nota: cbsNota});
@@ -2866,12 +2865,12 @@ function novidadeCPF() {
     <p>Ao lançar uma cobrança, o Lex Pay calcula o imposto sobre o <b>valor inteiro</b> e permite <b>repassá-lo ao cliente</b>. O repasse aparece no boleto, no carnê e ganha cláusula própria no <b>termo de confissão de dívida</b>.</p>
     <p><b>Marque a sua tributação:</b> CPF técnico (profissional liberal com registro no conselho, pessoa física), CPF (pessoa física autônoma, sem profissão regulamentada) ou CNPJ (empresa).</p>
     <div class="actions" style="margin-top:14px"><button type="button" class="btn pri" data-cpft="sim">CPF técnico (profissional liberal)</button><button type="button" class="btn" data-cpft="cpf">CPF (pessoa física)</button><button type="button" class="btn" data-cpft="nao">CNPJ (empresa)</button></div>
-    <p class="hint" style="margin-top:10px">Com CPF técnico, o Balanço passa ao regime de pessoa física. Em seguida, escolha no Perfil a sua <b>faixa de tributação padrão</b> (isento, 7,5%, 15%, 22,5% ou 27,5%) ou peça o cálculo pela sua renda mensal.</p></div>`);
+    <p class="hint" style="margin-top:10px">Com CPF técnico, o Balanço passa ao regime de pessoa física. Em seguida, se quiser, escolha no Perfil a sua <b>faixa de tributação padrão</b> (isento, 7,5%, 15%, 22,5% ou 27,5%) ou peça o cálculo pela sua renda mensal.</p></div>`);
   document.querySelectorAll('[data-cpft]').forEach(b => b.onclick = async () => {
     try { localStorage.setItem(NK, '1'); } catch {}
     const p = regrasCPF({...S.perfil, cpfTecnico: b.dataset.cpft}); await put('perfil', p, true);
     if (typeof fillPerfil === 'function') fillPerfil(); fillImp(); closeSheet();
-    if (b.dataset.cpft !== 'nao' && aliqCPF(p) == null) { location.hash = 'perfil'; setTimeout(() => { $('#p_faixa').scrollIntoView({block: 'center'}); $('#p_faixa').focus(); }, 300); toast('Agora escolha a sua faixa de tributação padrão'); return; }
+    if (b.dataset.cpft !== 'nao' && aliqCPF(p) == null) { location.hash = 'perfil'; setTimeout(() => { $('#pTribPad').scrollIntoView({block: 'center'}); }, 300); toast('Escolha a faixa (opcional) ou informe as alíquotas em Tributos padrão'); return; }
     if (b.dataset.cpft === 'nao' && !p.impRegimeK) { location.hash = 'perfil'; setTimeout(() => { $('#p_reg').scrollIntoView({block: 'center'}); $('#p_reg').focus(); }, 300); toast('Agora informe o regime tributário da empresa'); return; }
     toast(b.dataset.cpft !== 'nao' ? 'Regras da pessoa física aplicadas' : 'Tributação pelo regime da empresa');
   });
@@ -2888,6 +2887,7 @@ function novidades(todas) {
     ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Transformar em proposta (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['1.47', 'Faixa do IR opcional', 'A faixa de tributação do Perfil agora é <b>opcional</b>. Sem faixa, informe as alíquotas à mão em <b>Tributos padrão</b>.'],
     ['1.46', 'Tributos padrão no Perfil', 'No Perfil, marque <b>quais tributos entram por padrão</b> e a <b>alíquota</b> de cada um. Valem na Nova cobrança, no Simulador, na Tributação e no Balanço.'],
     ['1.45', 'Valores digitados sem erro', 'Nos campos de valor (Simulador, cobranças, edição, pagamento) digite só os números: o Lex Pay põe o ponto e a vírgula sozinho. Ex.: 200000 vira <b>2.000,00</b>. Colar "2,000.00" também vira 2.000,00.'],
     ['1.43', 'Termo: e-mail e telefone', 'Na qualificação das partes entram o <b>e-mail</b> e o <b>telefone</b>.'],
