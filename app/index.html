@@ -614,7 +614,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 <ul>
 <li><b>Sem repasse:</b> o cliente paga o valor informado e o quadro mostra quanto vai para tributos e quanto sobra.</li>
 <li><b>Com “Repassar os tributos ao cliente”:</b> o valor dos tributos é <b>somado à cobrança</b>. Exemplo: R$ 3.242,00 com 15% → tributos de R$ 486,30; o cliente paga R$ 3.728,30.</li>
-<li><b>No boleto:</b> um quadro em destaque, logo acima do rodapé da ficha de pagamento, mostra o <b>valor sem tributos</b>, cada tributo repassado (IRPF/IRPJ, INSS, ISS, CBS + IBS informativo), o total de tributos e o <b>valor com tributos</b> daquela parcela. As instruções repetem esses valores.</li>
+<li><b>No boleto:</b> um quadro em destaque mostra o <b>valor aproximado dos tributos</b> (Lei nº 12.741/2012) em <b>todos os boletos</b>. Sem repasse, mostra o valor do serviço, cada tributo e o total aproximado. Com repasse, mostra o <b>valor sem tributos</b>, cada tributo repassado (IRPF/IRPJ, INSS, ISS, CBS + IBS informativo), o total de tributos e o <b>valor com tributos</b> daquela parcela. As instruções repetem esses valores.</li>
 <li><b>No carnê:</b> o cabeçalho mostra a alíquota, o valor dos tributos e se foram repassados.</li>
 <li><b>No contrato:</b> o termo de confissão de dívida inclui a cláusula <b>Do repasse dos tributos</b>.</li>
 <li><b>Cobranças já lançadas:</b> no carnê, use <b>Incluir tributos</b> (ou <b>Alterar tributos</b>) ou <b>Editar cobrança</b>. Só as parcelas em aberto são recalculadas; as pagas não mudam. Trocar a alíquota não soma um repasse sobre o outro.</li>
@@ -834,7 +834,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.23 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.24 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -942,7 +942,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.23';
+const APP_VER = '1.24';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1070,6 +1070,7 @@ function instrucoes(cob, p, pf) {
   }
   // tributos repassados: valor sem e com tributos, logo abaixo da identificação do boleto
   const tr = tribRate(cob, p); if (tr) { const sem = round2(p.valor / (1 + tr / 100)); out.splice(2, 0, `VALOR SEM TRIBUTOS: ${money(sem)} · TRIBUTOS REPASSADOS (${pctTxt(tr)}): ${money(round2(p.valor - sem))} · VALOR COM TRIBUTOS: ${money(p.valor)}.`); }
+  else if (tribTotal(pf) > 0) out.push(`Valor aproximado dos tributos (Lei nº 12.741/2012): ${money(round2(p.valor * tribTotal(pf) / 100))} (${pctTxt(tribTotal(pf))}).`);
   if (A) out.splice(tr ? 3 : 2, 0, `VALOR ATUALIZADO PARA PAGAMENTO ATÉ ${br(A.venc)}: ${money(p.valor)} + multa ${money(A.multa)} + juros ${money(A.juros)} (${A.dias} dia${A.dias === 1 ? '' : 's'} de atraso desde ${br(p.venc)}) = ${money(A.total)}.`);
   if (multa) out.push(`Após o vencimento, cobrar multa de ${multa}% sobre o valor da ${mensal(cob) ? 'mensalidade' : 'parcela'}.`);
   if (juros) out.push(`Após o vencimento, cobrar juros de mora de ${juros}% ao mês, proporcionais aos dias de atraso.`);
@@ -1241,16 +1242,19 @@ function drawBoleto(doc, cob, p, pf, cli, logoD) {
   const how = doc.splitTextToSize(clean(`Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ', cole o código acima' : ''} ou digite a chave Pix. Confira se o recebedor é ${pf.razao || '—'} antes de confirmar.`), w2);
   doc.text(clean(`Como pagar: abra o app do seu banco, escolha Pix e leia o QR Code${payload ? ', cole o código acima' : ''} ou digite a chave Pix. Confira se o recebedor é ${pf.razao || '—'} antes de confirmar.`), x2, ly + 1, {maxWidth: w2, align: 'justify', lineHeightFactor: 1.25});
   // destaque dos tributos repassados ao pagador: valor sem tributos, cada tributo, total e valor com tributos
-  const trR = tribRate(cob, p);
-  if (trR) {
-    const sem = round2(p.valor / (1 + trR / 100)), tt = round2(p.valor - sem), TL = tribLinhas(pf).filter(l => l.aliq > 0), som = TL.filter(l => l.soma), sa = som.reduce((t, l) => t + l.aliq, 0);
-    const it = sa ? som.map(l => [l.nome.replace(/ \(.*\)$/, ''), round2(tt * l.aliq / sa), Math.round(l.aliq * trR / sa * 100) / 100]) : [];
+  // Lei 12.741/2012: valor aproximado dos tributos em destaque, com ou sem repasse
+  const trR = tribRate(cob, p), tAq = trR || tribTotal(pf);
+  if (tAq > 0) {
+    const sem = trR ? round2(p.valor / (1 + trR / 100)) : p.valor, tt = trR ? round2(p.valor - sem) : round2(p.valor * tAq / 100), TL = tribLinhas(pf).filter(l => l.aliq > 0), som = TL.filter(l => l.soma), sa = som.reduce((t, l) => t + l.aliq, 0);
+    const it = sa ? som.map(l => [l.nome.replace(/ \(.*\)$/, ''), round2(tt * l.aliq / sa), Math.round(l.aliq * tAq / sa * 100) / 100]) : [];
     if (it.length) it.at(-1)[1] = round2(tt - it.slice(0, -1).reduce((t, x) => t + x[1], 0));
     const info = TL.filter(l => !l.soma).map(l => [l.nome + ' (informativo)', round2(sem * l.aliq / 100), l.aliq]);
-    const cols = [['Valor sem tributos', money(sem)], ...[...it, ...info].map(([n, v, a]) => [`${n} ${pctTxt(a)}`, money(v)]), [`(+) Tributos repassados ${pctTxt(trR)}`, money(tt)], ['(=) Valor com tributos', money(p.valor)]];
+    const cols = trR ? [['Valor sem tributos', money(sem)], ...[...it, ...info].map(([n, v, a]) => [`${n} ${pctTxt(a)}`, money(v)]), [`(+) Tributos repassados ${pctTxt(trR)}`, money(tt)], ['(=) Valor com tributos', money(p.valor)]]
+      : [['Valor do serviço', money(p.valor)], ...[...it, ...info].map(([n, v, a]) => [`${n} ${pctTxt(a)}`, money(v)]), [`Total aproximado ${pctTxt(tAq)}`, money(tt)]];
     const by = 263, cw = 190 / cols.length;
     doc.setFillColor(...PKEY); doc.setDrawColor(...PRED); doc.setLineWidth(.6); doc.roundedRect(L - .5, by - .5, 191, 16.5, 1.5, 1.5, 'FD'); doc.setLineWidth(.25);
-    txt('DESTAQUE DOS TRIBUTOS REPASSADOS AO PAGADOR (INCLUÍDOS NO VALOR DESTE BOLETO)', L + 1.5, by + 3.4, {s: 7, b: 1, c: PRED});
+    txt(trR ? 'VALOR APROXIMADO DOS TRIBUTOS · REPASSADOS E INCLUÍDOS NESTE BOLETO' : 'VALOR APROXIMADO DOS TRIBUTOS INCLUÍDOS NO VALOR DESTE BOLETO', L + 1.5, by + 3.4, {s: 7, b: 1, c: PRED});
+    txt('Lei nº 12.741/2012 · fonte: alíquotas do prestador · NFS-e emitida à parte', R - 1.5, by + 3.4, {s: 5.6, c: PMUTE, a: 'right'});
     cols.forEach(([l, v], k) => cell(L + k * cw, by + 5, cw, 10, l, v, {right: 1, b: k === 0 || k >= cols.length - 2, s: k === cols.length - 1 ? 9.5 : 8.5, keep: 1}));
   }
   doc.setDrawColor(220, 220, 220); doc.line(L, 280, R, 280);
