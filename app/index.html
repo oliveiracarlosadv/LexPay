@@ -876,7 +876,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.51 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.52 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -995,7 +995,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.51';
+const APP_VER = '1.52';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1481,7 +1481,7 @@ function propostaTexto(v, r) {
   const ate = addDays(today(), v.valid || 15);
   const P = [
     v.obj ? `Apresentamos a nossa proposta de honorários advocatícios referente a **${v.obj}**.` : 'Apresentamos a nossa proposta de honorários advocatícios.',
-    `**VALOR FINAL DA PROPOSTA: ${money(r.cobrado)}** (${extenso(r.cobrado)}), ${v.n === 1 ? 'em parcela única' : `em ${v.n} parcelas mensais de ${money(f(r.pmt))}${dif ? ` (a última de ${money(f(u.parc))})` : ''}`}${v.i ? `, já com os juros de parcelamento (${money(r.juros)})` : ''}${r.fat > 1 ? `${v.i ? ' e' : ', com'} os tributos já incluídos` : ''}. Proposta válida até **${br(ate)}**.`,
+    `**VALOR FINAL DA PROPOSTA: ${money(r.cobrado)}** (${extenso(r.cobrado)}), ${v.n === 1 ? 'em parcela única' : `em ${v.n} parcelas mensais de ${money(f(r.pmt))}${dif ? ` (a última de ${money(f(u.parc))})` : ''}`}${v.i ? `, já com os juros de parcelamento (${money(r.juros)})` : ''}${r.fat > 1 ? (v.i ? ' e os tributos incluídos' : ', com os tributos já incluídos') : ''}. Proposta válida até **${br(ate)}**.`,
     `**1. Honorários.** Pelos serviços, os honorários são de **${money(v.pv)}** (${extenso(v.pv)}).`,
     `**2. Forma de pagamento.** O pagamento será feito ${pag}${v.venc ? `, com o primeiro vencimento em ${br(r.linhas[0].venc)} e os demais no mesmo dia dos meses seguintes` : ', com vencimentos mensais a combinar'}. Cada parcela é paga por boleto de cobrança via Pix.`,
     ...(v.i ? [`**3. Parcelamento.** O parcelamento inclui juros de ${pctTxt(v.i)} ao mês (${v.modo === 'simples' ? 'juros simples' : 'Tabela Price'}), que somam ${money(r.juros)}.`] : []),
@@ -1504,7 +1504,7 @@ async function propostaDocx(v, r) {
   const timbre = pic + P(`**${pf.razao || ''}**`, {sp: 0, al: 'center', z: 26}) + P([pf.responsavel && pf.responsavel !== pf.razao ? pf.responsavel : '', consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '), {sp: 0, al: 'center', z: 18}) + P([endOf(pf), pf.telefone, pf.email].filter(Boolean).join(' · '), {sp: 200, al: 'center', z: 18, bot: 1});
   const corpo = timbre + P('**PROPOSTA DE HONORÁRIOS ADVOCATÍCIOS**', {al: 'center', sp: 240, z: 28, bf: 120}) + P(`**Cliente:** ${v.cli}`) + X.P.map(t => P(t, {al: 'both'})).join('') + tabela
     + P(X.local, {al: 'right', bf: 360, sp: 720}) + P(`**${pf.razao || ''}**`, {al: 'center', top: 1, sp: 0}) + P([consOf(pf), docLabel(pf.doc)].filter(Boolean).join(' · '), {al: 'center', sp: 480})
-    + P(`**ACEITE DO CLIENTE** (até ${br(X.ate)})`, {sp: 120, bf: 120}) + P('Declaro que li e aceito esta proposta de honorários, nos valores e condições acima.', {al: 'both', sp: 700})
+    + P(`**ACEITE DO CLIENTE** (até ${br(X.ate)})`, {sp: 120, bf: 120}) + P('Declaro que li e aceito esta proposta de honorários, nos valores e condições acima.', {al: 'both', sp: 120}) + P(`**Como aceitar:** responda **"ACEITO"** pelo WhatsApp${S.perfil.telefone ? ` ${S.perfil.telefone}` : ''} ou pelo mesmo canal em que recebeu esta proposta (e-mail${S.perfil.email ? ' ' + S.perfil.email : ''} ou mensagem), até ${br(X.ate)}. A resposta vale como aceite desta proposta. Se preferir, assine abaixo e devolva uma cópia.`, {al: 'both', sp: 700})
     + P(`**${v.cli || 'CLIENTE'}**`, {al: 'center', top: 1, sp: 0}) + P('Nome completo e assinatura', {al: 'center', sp: 240, z: 18})
     + P('CPF/CNPJ: ______________________________     Data: ____/____/________', {sp: 120, bf: 120});
   const X0 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"', REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', F = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>';
@@ -2968,7 +2968,7 @@ function novidades(todas) {
     ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Gerar proposta de honorários (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
     ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
     ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
-    ['1.50', 'Proposta de honorários completa', 'Botão <b>Gerar proposta de honorários</b> no Simulador: cabeçalho com logo, <b>valor final</b> em destaque, parcelas com os <b>juros de parcelamento</b>, <b>prazo de validade</b> (você escolhe os dias) e campos de <b>assinatura</b> e aceite.'],
+    ['1.50', 'Proposta de honorários completa', 'Botão <b>Gerar proposta de honorários</b> no Simulador: cabeçalho com logo, <b>valor final</b> em destaque, parcelas com os <b>juros de parcelamento</b>, <b>prazo de validade</b> (você escolhe os dias) e campos de <b>assinatura</b> e aceite (o cliente pode responder <b>ACEITO</b> pelo WhatsApp ou pelo canal em que recebeu).'],
     ['1.49', 'Simulação em papel timbrado', 'A impressão do Simulador sai em <b>papel timbrado</b>, com logo, nome, conselho, documento, endereço, telefone e e-mail do Perfil.'],
     ['1.48', 'XML para nota fiscal (NFS-e)', 'Na aba Tributação, botão <b>XML para NFS-e</b>: gera os arquivos de cada pagamento no <b>padrão nacional</b> e em <b>lote RPS</b>, para importar no emissor da prefeitura.'],
     ['1.47', 'Faixa do IR opcional', 'A faixa de tributação do Perfil agora é <b>opcional</b>. Sem faixa, informe as alíquotas à mão em <b>Tributos padrão</b>.'],
