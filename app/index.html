@@ -871,7 +871,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.44 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.45 · atualiza sozinho ao abrir · <a href="#" id="verNov">Ver novidades</a></p>
     </div>
   </section>
 </main>
@@ -891,7 +891,18 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const pad2 = n => String(n).padStart(2, '0');
 const BRL = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
 const money = v => BRL.format(Number(v) || 0);
-const parseMoney = s => { s = String(s ?? '').trim(); if (!s) return 0; s = s.replace(/[^\d,.-]/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const n = parseFloat(s); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+const parseMoney = s => { s = String(s ?? '').trim(); if (!s) return 0; s = s.replace(/[^\d,.-]/g, '');
+  const c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+  if (c > -1 && d > -1) s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, ''); // 2.000,00 ou 2,000.00
+  else if (c > -1) s = /^\d{1,3}(,\d{3})+$/.test(s) && s.split(',').length > 2 ? s.replace(/,/g, '') : s.replace(/,(?=.*,)/g, '').replace(',', '.');
+  else if (d > -1 && /^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); // 2.000 = dois mil
+  const n = parseFloat(s); return isFinite(n) ? Math.round(n * 100) / 100 : 0; };
+// máscara de valor em reais: o usuário digita só os números e o campo se formata (2.000,00)
+const MONEY_SEL = '#s_valor,#k_total,#k_fixo,#c_mens,#e_fixo,#e_saldo,#e_fx,#g_valor,#p_renda,#p_livro,#p_rbt,input[data-f="valor"],input[data-sf="pro"],input[data-money]';
+const fmtCent = dg => { dg = dg.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 13); if (!dg) return ''; return (Number(dg) / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+document.addEventListener('input', e => { const el = e.target; if (!el.matches?.(MONEY_SEL)) return; const v = fmtCent(el.value); if (v !== el.value) { el.value = v; el.setSelectionRange?.(v.length, v.length); } }, true);
+document.addEventListener('focusin', e => { const el = e.target; if (!el.matches?.(MONEY_SEL) || !el.value.trim()) return; const n = parseMoney(el.value); el.value = n ? n.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : ''; });
+document.addEventListener('paste', e => { const el = e.target; if (!el.matches?.(MONEY_SEL)) return; e.preventDefault(); const n = parseMoney(e.clipboardData.getData('text')); el.value = n ? n.toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : ''; el.dispatchEvent(new Event('input', {bubbles: true})); }, true);
 const ymd = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
 const today = () => ymd(new Date());
 const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
@@ -979,7 +990,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.44';
+const APP_VER = '1.45';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -2539,6 +2550,40 @@ $('#sSoc').addEventListener('change', e => { if (e.target.dataset.sf === 'cpf' &
 $('#sSoc').addEventListener('click', async e => { const b = e.target.closest('[data-sdel]'); if (!b) return; const L = socios().map(x => ({...x})), [x] = L.splice(+b.dataset.sdel, 1); await salvaSocios(L); await logEv('perfil', `Sócio removido: ${x.nome || 'sem nome'}`); renderSocios(); });
 $('#sSocAdd').addEventListener('click', async () => { const L = socios().map(x => ({...x})); L.push({nome: '', cpf: '', pct: '', pro: ''}); await salvaSocios(L); renderSocios(); $('#sSoc').querySelector(`[data-sf="nome"][data-i="${L.length - 1}"]`).focus(); });
 $('#sDesp').addEventListener('input', async e => { await salvaSocios(socios(), e.target.value); });
+function simCreditos(r) {
+  const L = simLinhas(), cbs = (L.find(l => l.k === 'cbs') || {}).aliq || 0, rep = round2(r.cobrado - r.total), ir = IR_TAB.at(-1)[1];
+  return {rep, cbs, credCbs: round2(r.total * cbs / 100), dedPJ: round2(r.cobrado * .34), dedRep: round2(rep * .34), dedPF: round2(r.cobrado * ir / 100), ir};
+}
+function simBox(vals) {
+  $('#sTbGrid').innerHTML = tribLinhas().map(l => { const v = vals && vals[l.k] != null ? vals[l.k] : {aliq: l.aliq, on: l.soma && l.aliq > 0}; return `<label class="tbi" title="${esc(l.nota || '')}"><input type="checkbox" data-sk="${l.k}"${v.on ? ' checked' : ''}> <span>${esc(l.nome)}</span><input class="tba" data-sa="${l.k}" inputmode="decimal" value="${esc(String(r2p(v.aliq) || 0).replace('.', ','))}" aria-label="Alíquota de ${esc(l.nome)} (%)"><i>%</i></label>`; }).join('');
+  $('#s_trib').value = String(simSoma()).replace('.', ',');
+}
+let simNotas = {}; // observação de cada tributo quando a alíquota veio das tabelas da Receita ou foi informada por você
+const simLinhas = () => tribLinhas().map(l => { const c = document.querySelector(`#sTbGrid [data-sk="${l.k}"]`), a = document.querySelector(`#sTbGrid [data-sa="${l.k}"]`); return c ? {...l, aliq: pct(a.value), soma: c.checked, nota: simNotas[l.k] || l.nota} : l; });
+const simSoma = () => r2p(simLinhas().filter(l => l.soma).reduce((t, l) => t + l.aliq, 0));
+// alíquotas pelas tabelas da Receita Federal, sobre o valor mensal (a parcela)
+const SN_ANEXO = {simples4: [[180e3, 4.5, 0], [360e3, 9, 8100], [720e3, 10.2, 12420], [1.8e6, 14, 39780], [3.6e6, 22, 183780], [4.8e6, 33, 828000]], outro: [[180e3, 6, 0], [360e3, 11.2, 9360], [720e3, 13.5, 17640], [1.8e6, 16, 35640], [3.6e6, 21, 125640], [4.8e6, 33, 648000]]};
+function rfbAliq(mensal) {
+  const p = S.perfil, cfg = {...TRIB_CFG, ...(p.tribCfg || {})}, k = p.impRegimeK || '', out = {}, nt = [], nk = {}, pc = x => r2p(x / mensal * 100);
+  const add = (key, t) => { nt.push(t); if (key) nk[key] = 'Tabela da Receita Federal: ' + t.replace(/^[^:]*:\s*/, ''); };
+  if (!(mensal > 0)) return null;
+  if (ehCPFt(p)) {
+    const renda = parseMoney(p.rendaMensal || '') || 0, livro = parseMoney(p.livroCaixa || '') || 0, ir = x => x > 0 ? (irCPF(x, livro) || {ir: 0}).ir : 0;
+    const inc = round2(ir(renda + mensal) - ir(renda)); out.ir = pc(inc);
+    add('ir', `IRPF: progressiva mensal (com a redução da Lei 15.270/2025) sobre a parcela de ${money(mensal)}${renda ? ` somada à sua renda de ${money(renda)}` : ''}: ${money(inc)} de IR por parcela (${pctTxt(out.ir)} efetivo)`);
+    const teto = parseMoney(cfg.teto), ci = round2(.2 * Math.max(0, Math.min(renda + mensal, teto) - Math.min(renda, teto))); out.inss = pc(ci);
+    add('inss', `INSS: 20% até o teto de ${money(teto)}${renda >= teto ? ' (sua renda já atinge o teto, então a parcela não paga INSS a mais)' : ''}: ${money(ci)} por parcela (${pctTxt(out.inss)})`);
+    out.cbs = 1; add('cbs', 'CBS + IBS 2026: 0,9% + 0,1% (fase de teste)');
+  } else if (k === 'presumido') {
+    const adic = Math.max(0, .32 * mensal - 20000) * .1; out.ir = r2p(4.8 + 2.88 + adic / mensal * 100); out.pc = 3.65; out.cbs = 1;
+    add('ir', `IRPJ + CSLL: 15% e 9% sobre a presunção de 32% (4,8% + 2,88%)${adic ? ` + adicional de 10% sobre o lucro presumido acima de R$ 20 mil (${money(round2(adic))} por parcela)` : ''}`); add('pc', 'PIS + Cofins: 0,65% + 3% (cumulativo)'); add('cbs', 'CBS + IBS 2026: 0,9% + 0,1%');
+  } else if (/^simples/.test(k)) {
+    const rbtP = parseMoney(p.rbt12 || ''), rbt = rbtP > 0 ? rbtP : mensal * 12, e = snEfetiva(SN_TAB[k] ? k : 'simples3', rbt), nom = e.nom; out.das = e.ef;
+    add('das', `Simples Nacional: ${REG_NOME[k] || 'Anexo III'}, receita de 12 meses ${rbtP > 0 ? 'do Perfil' : 'estimada em 12 × a parcela'}: ${money(rbt)}, alíquota nominal ${pctTxt(nom)}, efetiva ${pctTxt(out.das)}`);
+  } else return null;
+  nt.push('ISS: alíquota do seu município (mantida)');
+  return {out, nt, nk};
+}
 function simLer() { const f = $('#fSim').elements; return {cli: f.cli.value.trim(), obj: f.obj.value.trim(), pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value}; }
 function renderSim() {
   const f = $('#fSim').elements; if (!f.trib.dataset.ok) { simNotas = {}; simBox(); f.trib.dataset.ok = 1; f.repassa.checked = !!S.perfil.tribRepassa; $('#sRfbNota').innerHTML = ''; }
@@ -2785,9 +2830,9 @@ function welcome() {
       <div><b class="n">4</b><p><strong>Não é boleto bancário</strong>É uma cobrança emitida por você, sem código de barras. O cliente paga pelo QR Code ou Pix copia e cola, e o dinheiro cai direto na sua chave Pix, sem taxas do app.</p></div>
       <div><b class="n">5</b><p><strong>Tributos do CPF técnico</strong>No Perfil, marque se a sua tributação é como CPF técnico (pessoa física, carnê-leão) ou CNPJ. Se for, o Lex Pay já calcula o imposto sobre o valor de cada cobrança, permite repassá-lo ao cliente e inclui a cláusula do repasse no termo de confissão de dívida.</p></div>
     </div>
-    <label class="chk"><input type="checkbox" id="wNo" checked> Não mostrar esta apresentação de novo</label>
+    <p class="hint" style="margin:0">Esta apresentação aparece uma vez só. Para rever, use <b>Como funciona</b> no topo.</p>
     <div class="actions" style="margin-top:14px"><button type="button" class="btn pri" id="wGo">${S.perfil.razao ? 'Continuar' : 'Começar pelo meu perfil'}</button><button type="button" class="btn" id="wMan">Ler o manual</button>${standalone() ? '' : '<button type="button" class="btn" id="wInst">Instalar no dispositivo</button>'}</div></div>`);
-  const done = () => { try { if ($('#wNo').checked) localStorage.setItem(WK, '1'); else localStorage.removeItem(WK); } catch {} };
+  const done = () => { try { localStorage.setItem(WK, '1'); } catch {} }; // a apresentação aparece uma vez só (reabre em "Como funciona")
   $('#wGo').onclick = () => { done(); closeSheet(); if (!S.perfil.razao) location.hash = 'perfil'; };
   if ($('#wInst')) $('#wInst').onclick = () => { done(); installGuide(); };
   $('#wMan').onclick = () => { done(); closeSheet(); abrirManual(); };
@@ -2812,33 +2857,40 @@ function novidadeCPF() {
   $('#overlay').querySelector('[data-close]').addEventListener('click', () => { try { localStorage.setItem(NK, '1'); } catch {} });
 }
 // splash com todas as novidades recentes (uma vez por pacote de novidades)
-const NOVK = 'lexpay.novidades.141';
-function novidades() {
+const NOVK = 'lexpay.novVista'; // última versão cujas novidades a pessoa já viu
+const verN = v => { const [a, b] = String(v).split('.').map(Number); return a * 1000 + (b || 0); };
+function novVista() { let v = localStorage.getItem(NOVK); if (v) return v; // migra das chaves antigas (lexpay.novidades.131, .136...)
+  const old = Object.keys(localStorage).filter(k => /^lexpay\.novidades\.\d+$/.test(k)).map(k => k.split('.').pop()).map(n => n[0] + '.' + n.slice(1)); return old.sort((a, b) => verN(b) - verN(a))[0] || ''; }
+function novidades(todas) {
   const itens = [
-    ['Simulador de honorários', 'Nova aba para precificar: valor, nº de parcelas, juros por parcela (Price ou simples) e os mesmos tributos da aba Tributação, com o líquido para você e comparação de parcelas.'],
-    ['Proposta, impressão e planilha', 'No Simulador: <b>Transformar em proposta (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
-    ['Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
-    ['Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
-    ['Termo: repasse do ISS, CBS e IBS', 'O termo de confissão de dívida ganhou a cláusula de <b>repasse do ISS, da CBS e do IBS</b>, que acompanha as alíquotas da reforma tributária. Vem marcada; desmarque se não quiser.'],
-    ['Tributação por categoria profissional', 'No Perfil, escolha a sua <b>categoria</b> (advogado, contador, médico, engenheiro...) e veja as regras de tributação da profissão. Nova opção <b>CPF</b> (pessoa física sem profissão regulamentada), além de CPF técnico e CNPJ.'],
-    ['Aba Sócios e lucro no Balanço', 'Nova aba <b>Sócios</b> (nome, CPF, participação e pró-labore). A <b>distribuição de lucro</b> saiu do Simulador e agora fica no <b>Balanço</b>, com as entradas e despesas reais do período.'],
-    ['Backup automático a cada 5 dias', 'Com a pasta de cópias escolhida no Perfil, um backup datado vai para a pasta <b>Backups</b> a cada 5 dias. Sem pasta, o Lex Pay avisa e permite baixar.'],
-    ['Perfil da empresa (CNPJ)', 'Regime tributário, receita de 12 meses com a alíquota efetiva do Simples, e ISS, direto no Perfil.'],
-    ['Cliente: histórico e termo', 'Ao abrir o cliente: botão <b>Histórico</b> com tudo o que foi lançado e alterado, e <b>Emitir termo de confissão de dívida</b>.'],
-    ['Janelas mais seguras', 'Janelas abertas só fecham pelo botão <b>Fechar</b>: clicar fora, a tecla Esc ou o voltar do navegador/celular não fecham nem trocam de aba.'],
-    ['Destaque dos tributos no boleto', 'Todo boleto mostra o <b>valor aproximado dos tributos</b> (Lei 12.741/2012): com repasse, o valor sem tributos, cada tributo e o valor com tributos.'],
-    ['Aba Tributação', '<b>Exportar planilha</b> para o contador e <b>Dados para nota fiscal (NFS-e)</b>: uma linha por pagamento, com os dados do tomador para o emissor da prefeitura.'],
-    ['Excluir parcela e cobrança', 'Cada parcela tem <b>Excluir parcela</b>, inclusive as pagas (o pagamento sai do Balanço). No topo do carnê, <b>Excluir cobrança</b>.'],
-    ['Manual completo', 'Manual reescrito com todas as rotinas, busca e <b>Imprimir / salvar em PDF</b>.']];
+    ['1.21', 'Simulador de honorários', 'Nova aba para precificar: valor, nº de parcelas, juros por parcela (Price ou simples) e os mesmos tributos da aba Tributação, com o líquido para você e comparação de parcelas.'],
+    ['1.22', 'Proposta, impressão e planilha', 'No Simulador: <b>Transformar em proposta (Word)</b>, <b>Imprimir</b> e <b>Exportar simulação</b>. Com repasse, mostra o que o cliente pode reaproveitar (o crédito de CBS + IBS só é liberado depois que o tributo da operação é pago).'],
+    ['1.27', 'Distribuição de lucro', 'Para CNPJ: sócios e percentuais, lucro distribuível, parte isenta sem escrituração e o IR na fonte de 10% acima de R$ 50 mil no mês por sócio (Lei 15.270/2025). No Simulador e na aba Tributação.'],
+    ['1.31', 'Tributos na Nova cobrança e no Simulador', 'Box para <b>marcar cada tributo</b> (IRPF/IRPJ, INSS, ISS, CBS + IBS, DAS) já com a alíquota padrão; o total é a soma dos marcados. No Simulador, o botão <b>Usar tabelas da Receita Federal</b> calcula as alíquotas pela parcela.'],
+    ['1.45', 'Valores digitados sem erro', 'Nos campos de valor (Simulador, cobranças, edição, pagamento) digite só os números: o Lex Pay põe o ponto e a vírgula sozinho. Ex.: 200000 vira <b>2.000,00</b>. Colar "2,000.00" também vira 2.000,00.'],
+    ['1.43', 'Termo: e-mail e telefone', 'Na qualificação das partes entram o <b>e-mail</b> e o <b>telefone</b>.'],
+    ['1.42', 'Novo nome do termo', 'O documento passa a se chamar <b>Contrato de Serviços Advocatícios · Termo de Confissão de Dívida</b>.'],
+    ['1.44', 'Termo: repasse do ISS, CBS e IBS', 'O termo de confissão de dívida ganhou a cláusula de <b>repasse do ISS, da CBS e do IBS</b>, que acompanha as alíquotas da reforma tributária. Vem marcada; desmarque se não quiser.'],
+    ['1.40', 'Tributação por categoria profissional', 'No Perfil, escolha a sua <b>categoria</b> (advogado, contador, médico, engenheiro...) e veja as regras de tributação da profissão. Nova opção <b>CPF</b> (pessoa física sem profissão regulamentada), além de CPF técnico e CNPJ.'],
+    ['1.39', 'Aba Sócios e lucro no Balanço', 'Nova aba <b>Sócios</b> (nome, CPF, participação e pró-labore). A <b>distribuição de lucro</b> saiu do Simulador e agora fica no <b>Balanço</b>, com as entradas e despesas reais do período.'],
+    ['1.36', 'Backup automático a cada 5 dias', 'Com a pasta de cópias escolhida no Perfil, um backup datado vai para a pasta <b>Backups</b> a cada 5 dias. Sem pasta, o Lex Pay avisa e permite baixar.'],
+    ['1.34', 'Perfil da empresa (CNPJ)', 'Regime tributário, receita de 12 meses com a alíquota efetiva do Simples, e ISS, direto no Perfil.'],
+    ['1.35', 'Cliente: histórico e termo', 'Ao abrir o cliente: botão <b>Histórico</b> com tudo o que foi lançado e alterado, e <b>Emitir termo de confissão de dívida</b>.'],
+    ['1.31', 'Janelas mais seguras', 'Janelas abertas só fecham pelo botão <b>Fechar</b>: clicar fora, a tecla Esc ou o voltar do navegador/celular não fecham nem trocam de aba.'],
+    ['1.24', 'Destaque dos tributos no boleto', 'Todo boleto mostra o <b>valor aproximado dos tributos</b> (Lei 12.741/2012): com repasse, o valor sem tributos, cada tributo e o valor com tributos.'],
+    ['1.27', 'Aba Tributação', '<b>Exportar planilha</b> para o contador e <b>Dados para nota fiscal (NFS-e)</b>: uma linha por pagamento, com os dados do tomador para o emissor da prefeitura.'],
+    ['1.20', 'Excluir parcela e cobrança', 'Cada parcela tem <b>Excluir parcela</b>, inclusive as pagas (o pagamento sai do Balanço). No topo do carnê, <b>Excluir cobrança</b>.'],
+    ['1.19', 'Manual completo', 'Manual reescrito com todas as rotinas, busca e <b>Imprimir / salvar em PDF</b>.']].filter(x => todas || !novVista() || verN(x[0]) > verN(novVista())).sort((a, b) => verN(b[0]) - verN(a[0])).map(x => x.slice(1));
+  if (!itens.length) { try { localStorage.setItem(NOVK, APP_VER); } catch {} return; }
   sheet(`<div class="welcome"><button class="btn sm x" data-close type="button">Fechar</button>
     <div class="ahero"><svg aria-hidden="true"><use href="#lpMark"/></svg><div><h2>Novidades do Lex Pay</h2><p class="hint" style="margin:4px 0 0">Versão ${APP_VER} · seus dados continuam intactos</p></div></div>
     <ol class="steps">${itens.map(([t, d]) => `<li><b>${t}.</b> ${d}</li>`).join('')}</ol>
     <div class="actions" style="margin-top:14px"><button type="button" class="btn pri" id="novSim">Abrir o Simulador</button><button type="button" class="btn" id="novMan">Ver no Manual</button><button type="button" class="btn" data-close>Entendi</button></div></div>`);
-  try { localStorage.setItem(NOVK, '1'); } catch {}
+  try { localStorage.setItem(NOVK, APP_VER); } catch {}
   $('#novSim').onclick = () => { closeSheet(); location.hash = 'simulador'; };
   $('#novMan').onclick = () => { closeSheet(); abrirManual('m-simulador'); };
 }
-$('#verNov').addEventListener('click', e => { e.preventDefault(); novidades(); });
+$('#verNov').addEventListener('click', e => { e.preventDefault(); novidades(true); });
 function installGuide() {
   const blocks = {
     ios: `<div class="dev${device === 'ios' ? ' me' : ''}"><h3>iPhone e iPad${device === 'ios' ? '<small>seu aparelho</small>' : ''}</h3><ol class="steps">
@@ -2866,7 +2918,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-open
 boot();
 let seen = false; try { seen = localStorage.getItem(WK) === '1'; } catch {}
 setTimeout(async () => { if (!(await backup5())) avisoBackup5(); }, 3000);
-if (!seen) { welcome(); try { localStorage.setItem(NOVK, '1'); } catch {} } else if (S.perfil.razao && !localStorage.getItem(NK)) setTimeout(novidadeCPF, 400); else if (!localStorage.getItem(NOVK)) setTimeout(novidades, 400);
+if (!seen) { welcome(); try { localStorage.setItem(NOVK, APP_VER); } catch {} } else if (S.perfil.razao && !localStorage.getItem(NK)) setTimeout(novidadeCPF, 400); else if (verN(novVista()) < verN(APP_VER)) setTimeout(novidades, 400);
 }
 </script>
 </body>
