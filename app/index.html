@@ -318,6 +318,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <a href="#historico" data-tab="historico">Histórico</a>
       <a href="#balanco" data-tab="balanco">Balanço</a>
       <a href="#tributacao" data-tab="tributacao">Tributação</a>
+      <a href="#simulador" data-tab="simulador">Simulador</a>
       <a href="#perfil" data-tab="perfil">Perfil</a>
       <a href="#manual" data-tab="manual">Manual</a>
       <a href="#sobre" data-tab="sobre">Sobre</a>
@@ -390,6 +391,23 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
     <div class="stats" id="tStats"></div>
     <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="tCsv" type="button">Exportar planilha (Excel / CSV)</button></div>
     <div id="tBody"></div>
+  </section>
+
+  <!-- SIMULADOR -->
+  <section id="v-simulador" hidden>
+    <div class="head"><div><h2>Simulador de honorários</h2><p>Uso interno: simule parcelas, juros e tributos antes de propor ao cliente. Nada é salvo até você criar a cobrança.</p></div></div>
+    <form id="fSim" class="card" novalidate style="margin-bottom:16px"><div class="grid">
+      <div class="f c2"><label for="s_valor">Valor dos honorários (R$)</label><input id="s_valor" name="valor" inputmode="decimal" placeholder="Ex.: 10.000,00"></div>
+      <div class="f c2"><label for="s_n">Nº de parcelas</label><input id="s_n" name="n" type="number" min="1" max="120" value="10"></div>
+      <div class="f c2"><label for="s_juros">Juros por parcela (% ao mês)</label><input id="s_juros" name="juros" inputmode="decimal" placeholder="0"></div>
+      <div class="f c2"><label for="s_modo">Cálculo dos juros</label><select id="s_modo" name="modo"><option value="price">Compostos (Tabela Price, parcelas iguais)</option><option value="simples">Simples (sobre o valor inicial)</option></select></div>
+      <div class="f c2"><label for="s_trib">Tributação (%)</label><input id="s_trib" name="trib" inputmode="decimal"><span class="hint" id="s_tribHint"></span></div>
+      <div class="f c2"><label for="s_venc">1º vencimento (opcional)</label><input id="s_venc" name="venc" type="date"></div>
+      <div class="f c4" style="justify-content:center"><label class="chk" style="margin:0"><input type="checkbox" name="repassa" id="s_rep"> <span><b>Repassar os tributos ao cliente</b><br><small class="hint">Somados ao valor das parcelas.</small></span></label></div>
+    </div></form>
+    <div class="stats s6" id="sStats"></div>
+    <div class="actions" style="margin:0 0 6px"><button class="btn pri" id="sCriar" type="button">Criar cobrança com esta simulação</button><button class="btn" id="sCopiar" type="button">Copiar resumo</button><button class="btn" id="sLimpar" type="button">Limpar</button></div>
+    <div id="sBody"></div>
   </section>
 
   <!-- PERFIL -->
@@ -692,6 +710,13 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
 </ol>
 </details>
 
+<details id="m-simulador"><summary>17-A. Simulador de honorários (uso interno)</summary>
+<p>Na aba <b>Simulador</b> você precifica antes de propor ao cliente. Nada é salvo.</p><ol>
+<li>Informe o <b>valor dos honorários</b>, o <b>nº de parcelas</b>, os <b>juros por parcela</b> (% ao mês; compostos pela Tabela Price ou simples) e a <b>tributação</b> (vem da aba Tributação). Marque se vai <b>repassar os tributos</b>.</li>
+<li>Veja a parcela, o total a cobrar, os juros, os tributos e o <b>líquido para você</b>.</li>
+<li>O quadro <b>Tributos na precificação</b> mostra os mesmos tributos da aba Tributação (IRPF/IRPJ, INSS, ISS, CBS + IBS), no total e por parcela, e quanto cobrar para receber o valor desejado líquido de tributos.</li>
+<li>A <b>Comparação rápida</b> mostra outras quantidades de parcelas; clique numa linha para usar.</li>
+<li><b>Criar cobrança com esta simulação</b> abre a Nova cobrança já preenchida (escolha o cliente). <b>Copiar resumo</b> copia o texto da proposta.</li></ol></details>
 <details id="m-tributacao"><summary>17. Aba Tributação: CBS + IBS, IRPF/IRPJ, INSS e ISS</summary>
 <p>A aba <b>Tributação</b> mostra os tributos <b>por cliente</b>, conforme o Perfil. As alíquotas definidas aqui valem nas novas cobranças e no Balanço.</p>
 <ol>
@@ -803,7 +828,7 @@ kbd{font:600 13px var(--f-body);background:var(--surface);border:1px solid var(-
       <h3>Criador</h3>
       <p>Desenvolvido por <b>Lex Tecnologias</b>. Código aberto sob a licença MIT: use, copie e adapte à vontade.</p>
       <div class="actions"><button type="button" class="btn pri" data-open="install">Instalar no dispositivo</button><button type="button" class="btn" data-open="welcome">Ver apresentação</button><a class="btn" href="https://github.com/oliveiracarlosadv/LexPay" target="_blank" rel="noopener">Código-fonte no GitHub</a></div>
-      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.20 · atualiza sozinho ao abrir</p>
+      <p class="hint">github.com/oliveiracarlosadv/LexPay · Versão 1.21 · atualiza sozinho ao abrir</p>
     </div>
   </section>
 </main>
@@ -911,7 +936,7 @@ async function put(kind, obj, quiet) {
 async function del(kind, id) { S[ARR[kind]] = S[ARR[kind]].filter(x => x.id !== id); writeLocal(); scheduleBackup(); render(); }
 function logEv(tipo, texto, ref = {}) { return put('log', {id: uid(), ts: new Date().toISOString(), tipo, texto, ...ref}, true); }
 async function replaceAll(data) { applyData(data); writeLocal(); scheduleBackup(); ferCache.clear(); fillPerfil(); render(); }
-const APP_VER = '1.20';
+const APP_VER = '1.21';
 async function boot() {
   const local = readLocal(); if (local) applyData(local);
   try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch {}
@@ -1454,14 +1479,14 @@ function mensagem(cob, p) {
 }
 
 /* ======================= telas ======================= */
-const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'tributacao', 'perfil', 'manual', 'sobre'];
+const TABS = ['cobrancas', 'clientes', 'historico', 'balanco', 'tributacao', 'simulador', 'perfil', 'manual', 'sobre'];
 function route() {
   let h = location.hash.slice(1); if (!TABS.includes(h)) h = S.perfil.razao ? 'cobrancas' : 'perfil';
   TABS.forEach(t => { $('#v-' + t).hidden = t !== h; const a = document.querySelector(`[data-tab="${t}"]`); if (t === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
-window.addEventListener('hashchange', () => { route(); if (location.hash === '#tributacao') renderTrib(); requestAnimationFrame(() => fitBol()); });
+window.addEventListener('hashchange', () => { route(); if (location.hash === '#tributacao') renderTrib(); if (location.hash === '#simulador') renderSim(); requestAnimationFrame(() => fitBol()); });
 window.addEventListener('resize', () => { clearTimeout(fitBol.t); fitBol.t = setTimeout(() => fitBol(), 150); });
-function render() { renderStats(); renderProx(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); if (typeof renderTrib === 'function' && location.hash === '#tributacao') renderTrib(); route(); if (openId) openCob(openId, true); }
+function render() { renderStats(); renderProx(); renderCob(); renderCli(); renderHist(); renderPreview(); if (typeof renderRel === 'function' && $('#rDe').value) renderRel(); if (typeof renderTrib === 'function' && location.hash === '#tributacao') renderTrib(); if (typeof renderSim === 'function' && location.hash === '#simulador') renderSim(); route(); if (openId) openCob(openId, true); }
 function renderStats() {
   const all = S.cobrancas.flatMap(c => c.parcelas), ab = all.filter(p => !p.pago), ven = ab.filter(p => p.venc < today());
   const mes = today().slice(0, 7), rec = all.filter(p => p.pago && (p.pagoEm || '').startsWith(mes)), sum = a => a.reduce((s, p) => s + Number(p.valor || 0), 0);
@@ -2223,6 +2248,66 @@ function renderTrib() {
 $('#tPer').addEventListener('change', e => { const p = periodo(e.target.value); if (p) { $('#tDe').value = p[0]; $('#tAte').value = p[1]; } renderTrib(); });
 for (const id of ['#tDe', '#tAte']) $(id).addEventListener('change', () => { $('#tPer').value = 'pers'; renderTrib(); });
 $('#tBase').addEventListener('change', renderTrib);
+
+// ===== Simulador de honorários (interno) =====
+function simCalc(pv, n, i, modo, a, rep, venc) {
+  i = i / 100; const linhas = []; let saldo = pv, pmt;
+  if (modo === 'simples') { const tot = round2(pv * (1 + i * n)); pmt = round2(tot / n); }
+  else pmt = i > 0 ? round2(pv * i / (1 - Math.pow(1 + i, -n))) : round2(pv / n);
+  for (let k = 1; k <= n; k++) {
+    const jur = round2(modo === 'simples' ? pv * i : saldo * i);
+    let amort = round2(modo === 'simples' ? pv / n : pmt - jur), parc = pmt;
+    if (k === n) { amort = round2(saldo); parc = round2(amort + jur); }
+    saldo = round2(saldo - amort);
+    const orig = venc ? addMonths(venc, k - 1) : '';
+    linhas.push({k, venc: orig ? diaUtil(orig) : '', parc, jur, amort, saldo: Math.max(0, saldo)});
+  }
+  const total = round2(linhas.reduce((t, l) => t + l.parc, 0)), juros = round2(total - pv), trib = round2(total * a / 100);
+  const fat = rep && a > 0 ? 1 + a / 100 : 1, cobrado = round2(total * fat);
+  return {linhas, pmt, total, juros, trib, cobrado, parcCli: round2(pmt * fat), liq: round2(cobrado - trib), fat, ef: pv ? round2((cobrado / pv - 1) * 100) : 0};
+}
+function simLer() { const f = $('#fSim').elements; return {pv: parseMoney(f.valor.value), n: Math.floor(+f.n.value), i: pct(f.juros.value), modo: f.modo.value, a: Math.min(pct(f.trib.value), 100), rep: f.repassa.checked, venc: f.venc.value}; }
+function renderSim() {
+  const f = $('#fSim').elements; if (!f.trib.dataset.ok) { f.trib.value = String(tribTotal() || '').replace('.', ','); f.trib.dataset.ok = 1; f.repassa.checked = !!S.perfil.tribRepassa; }
+  $('#s_tribHint').textContent = tribComp().length ? tribComp().join(' + ') + ' (aba Tributação)' : 'Defina na aba Tributação';
+  const v = simLer();
+  if (!(v.pv > 0) || !(v.n >= 1) || v.n > 120) { $('#sStats').innerHTML = ''; $('#sBody').innerHTML = '<div class="empty">Informe o valor dos honorários e o nº de parcelas (1 a 120).</div>'; $('#sCriar').disabled = $('#sCopiar').disabled = true; return; }
+  $('#sCriar').disabled = $('#sCopiar').disabled = false;
+  const r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc), ult = r.linhas.at(-1).parc;
+  $('#sStats').innerHTML = `<div class="stat"><span>Parcela${r.fat > 1 ? ' (com tributos)' : ''}</span><b class="okc">${v.n}× ${money(r.parcCli)}</b><small>${Math.abs(ult - r.pmt) >= .01 ? `última de ${money(round2(ult * r.fat))}` : v.i ? `juros de ${pctTxt(v.i)} por parcela` : 'sem juros'}</small></div>
+    <div class="stat"><span>Total a cobrar do cliente</span><b>${money(r.cobrado)}</b><small>${r.ef ? `${pctTxt(r.ef)} acima dos honorários` : 'igual aos honorários'}</small></div>
+    <div class="stat"><span>Juros</span><b>${money(r.juros)}</b><small>${v.modo === 'simples' ? 'simples' : 'compostos (Price)'} · ${pctTxt(v.i)} ao mês</small></div>
+    <div class="stat"><span>Tributos (${pctTxt(v.a)})</span><b>${money(r.trib)}</b><small>${r.fat > 1 ? 'repassados ao cliente' : 'pagos por você'} · sobre ${money(r.total)}</small></div>
+    <div class="stat"><span>Líquido para você</span><b class="okc">${money(r.liq)}</b><small>total cobrado − tributos</small></div>
+    <div class="stat"><span>Honorários</span><b>${money(v.pv)}</b><small>valor base da simulação</small></div>`;
+  const rapida = [1, 2, 3, 4, 5, 6, 8, 10, 12, 18, 24].filter(n => n <= 120).map(n => ({n, ...simCalc(v.pv, n, v.i, v.modo, v.a, v.rep, '')}));
+  const TL = tribLinhas(), base = r.total, difere = Math.abs(v.a - tribTotal()) >= .01;
+  const tribTab = `<h3>Tributos na precificação · ${esc(tribRegimeNome())}</h3><p class="hint" style="margin-top:0">Os mesmos tributos e alíquotas da aba <a href="#tributacao">Tributação</a>, sobre ${money(base)} (honorários + juros).${difere ? ` Você ajustou a tributação desta simulação para ${pctTxt(v.a)}; o detalhe abaixo usa as alíquotas da aba (${pctTxt(tribTotal())}).` : ''}</p>
+    <div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Tributo</th><th class="num">Alíquota</th><th class="num">No total</th><th class="num">Por parcela</th><th>Observação</th></tr></thead><tbody>
+    ${TL.map(l => `<tr><td><b>${esc(l.nome)}</b>${l.soma ? '' : '<span class="adj">não somado</span>'}</td><td class="num">${l.aliq || l.soma ? pctTxt(l.aliq) : '—'}</td><td class="num">${l.aliq || l.soma ? money(round2(base * l.aliq / 100)) : (/DAS/.test(l.nota) ? 'no DAS' : '—')}</td><td class="num">${l.aliq || l.soma ? money(round2(r.pmt * l.aliq / 100)) : '—'}</td><td class="hint" style="font-size:12px">${esc(l.nota)}</td></tr>`).join('')}
+    <tr><td><b>Total de tributos</b></td><td class="num"><b>${pctTxt(tribTotal())}</b></td><td class="num"><b>${money(round2(base * tribTotal() / 100))}</b></td><td class="num"><b>${money(round2(r.pmt * tribTotal() / 100))}</b></td><td class="hint" style="font-size:12px">${r.fat > 1 ? 'Repassados: somados às parcelas do cliente.' : 'Não repassados: saem do que você recebe.'}</td></tr></tbody></table></div>
+    <h3>Para precificar</h3><p style="margin-top:0">Para receber <b>${money(v.pv)}</b> líquidos de tributos${v.i ? ', sem contar os juros,' : ''} você precisaria cobrar <b>${money(round2(v.pv / (1 - Math.min(tribTotal(), 99) / 100)))}</b> (os tributos incidem sobre tudo o que você recebe). ${r.fat > 1 ? `Com o repasse de ${pctTxt(v.a)}, o cliente paga ${money(r.cobrado)} e os tributos estimados sobre esse total ficam em ${money(round2(r.cobrado * tribTotal() / 100))}.` : ''}</p>`;
+  $('#sBody').innerHTML = tribTab + `<h3>Parcelas</h3><div style="overflow-x:auto"><table class="rtab"><thead><tr><th>Nº</th>${v.venc ? '<th>Vencimento</th>' : ''}<th class="num">Parcela${r.fat > 1 ? ' (com tributos)' : ''}</th><th class="num">Juros</th><th class="num">Amortização</th><th class="num">Saldo dos honorários</th></tr></thead><tbody>
+    ${r.linhas.map(l => `<tr><td>${l.k}/${v.n}</td>${v.venc ? `<td>${br(l.venc)}</td>` : ''}<td class="num"><b>${money(round2(l.parc * r.fat))}</b></td><td class="num">${money(l.jur)}</td><td class="num">${money(l.amort)}</td><td class="num">${money(l.saldo)}</td></tr>`).join('')}</tbody></table></div>
+    <h3>Comparação rápida</h3><p class="hint" style="margin-top:0">Mesmo valor, juros e tributação, com outros números de parcelas. Clique numa linha para usar.</p>
+    <div style="overflow-x:auto"><table class="rtab clk"><thead><tr><th>Parcelas</th><th class="num">Valor da parcela</th><th class="num">Total a cobrar</th><th class="num">Juros</th><th class="num">Tributos</th><th class="num">Líquido</th></tr></thead><tbody>
+    ${rapida.map(x => `<tr data-simn="${x.n}" tabindex="0"${x.n === v.n ? ' style="font-weight:700"' : ''}><td>${x.n}×</td><td class="num">${money(x.parcCli)}</td><td class="num">${money(x.cobrado)}</td><td class="num">${money(x.juros)}</td><td class="num">${money(x.trib)}</td><td class="num">${money(x.liq)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">Simulação interna, sem valor de proposta. Os tributos são estimativas da aba Tributação.</p>`;
+}
+$('#fSim').addEventListener('input', renderSim); $('#fSim').addEventListener('change', renderSim);
+$('#fSim').addEventListener('submit', e => e.preventDefault());
+$('#sBody').addEventListener('click', e => { const r = e.target.closest('[data-simn]'); if (r) { $('#s_n').value = r.dataset.simn; renderSim(); } });
+$('#sBody').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-simn]')) e.target.click(); });
+$('#sLimpar').addEventListener('click', () => { const f = $('#fSim'); f.reset(); delete f.elements.trib.dataset.ok; renderSim(); });
+$('#sCopiar').addEventListener('click', () => {
+  const v = simLer(), r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc);
+  copy([`Simulação de honorários: ${money(v.pv)}`, `${v.n}× de ${money(r.parcCli)}${v.i ? ` (juros de ${pctTxt(v.i)} ao mês, ${v.modo === 'simples' ? 'simples' : 'Tabela Price'})` : ' sem juros'}`, r.fat > 1 ? `Inclui tributos de ${pctTxt(v.a)} repassados` : '', `Total: ${money(r.cobrado)}`, v.venc ? `1º vencimento: ${br(r.linhas[0].venc)}` : ''].filter(Boolean).join('\n'), 'Resumo copiado');
+});
+$('#sCriar').addEventListener('click', () => {
+  const v = simLer(), r = simCalc(v.pv, v.n, v.i, v.modo, v.a, v.rep, v.venc), br2 = x => x.toFixed(2).replace('.', ',');
+  cobForm({tipo: 'parcelado', descricao: 'Honorários advocatícios', total: br2(r.total), n: v.n, fixo: v.n > 1 ? br2(r.pmt) : '', venc: v.venc || addMonths(today(), 1), trib: String(v.a).replace('.', ','), repassa: v.rep});
+  toast('Confira o cliente e a descrição e gere os boletos');
+});
 $('#tCsv').addEventListener('click', async () => {
   const de = $('#tDe').value, ate = $('#tAte').value; if (!de || !ate || de > ate) { toast('Escolha um período válido.'); return; }
   const lan = $('#tBase').value === 'lan', d = tribDados(de, ate, $('#tBase').value), L = d.L, n2 = v => Number(v).toFixed(2).replace('.', ','), soma = L.filter(l => l.soma);
